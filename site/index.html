@@ -117,7 +117,7 @@ dialog#disc-modal::backdrop{background:rgba(8,14,24,.62)}
   <p class="meta" id="upd">Piura · cargando datos…</p>
   <h1 id="headline">Lluvia en Piura</h1>
   <p class="dek" id="dek"></p>
-  <p class="srcline"><strong>Fuentes:</strong> pronóstico del <strong>ECMWF</strong> (Centro Europeo de Previsiones Meteorológicas a Plazo Medio), 51 escenarios<sup class="fn"><a href="#n1">1</a></sup> · lluvia actual: <strong>radar de la Universidad de Piura (UDEP)</strong><sup class="fn"><a href="#n10">10</a></sup> · avisos oficiales: <strong>SENAMHI</strong><sup class="fn"><a href="#n8">8</a></sup> · caudal: <strong>GloFAS</strong> (Copernicus)<sup class="fn"><a href="#n13">13</a></sup>.</p>
+  <p class="srcline"><strong>Fuentes:</strong> pronóstico del <strong>ECMWF</strong> (Centro Europeo de Previsiones Meteorológicas a Plazo Medio), 51 escenarios<sup class="fn"><a href="#n1">1</a></sup> · lluvia actual: <strong>radar de la Universidad de Piura (UDEP)</strong><sup class="fn"><a href="#n10">10</a></sup> · avisos oficiales y caudal medido: <strong>SENAMHI</strong><sup class="fn"><a href="#n8">8</a></sup><sup class="fn"><a href="#n18">18</a></sup> · caudal: <strong>GloFAS</strong> (Copernicus)<sup class="fn"><a href="#n13">13</a></sup>.</p>
   <div class="banner" id="stale" role="status"></div>
   <div class="tiles" id="tiles"></div>
   <p class="note" id="tiles-note"></p>
@@ -144,6 +144,27 @@ dialog#disc-modal::backdrop{background:rgba(8,14,24,.62)}
   </div>
  </div>
  <div class="wrap"><p class="aviso-line"><strong>Aviso:</strong> este recuadro se actualiza a mano y puede ir con retraso. Si difiere de lo que publica el SENAMHI, vale siempre la publicación del SENAMHI.</p></div>
+</section>
+
+<section class="band" id="caudal-medido" aria-labelledby="h-cm">
+ <div class="wrap">
+  <h2 id="h-cm">Río Piura: caudal medido por el SENAMHI<sup class="fn"><a href="#n18">18</a></sup></h2>
+  <p class="note" style="margin-top:0">Para saber cómo está el río ahora, la fuente es el monitoreo hidrológico del SENAMHI: caudal medido cada hora en seis estaciones de la cuenca. Este sitio todavía no muestra esas lecturas de forma automática; ábralas en el SENAMHI con el botón.</p>
+  <ul class="links"><li><a href="https://www.senamhi.gob.pe/?p=monitoreo-hidrologico">Ver caudal en tiempo casi real (SENAMHI)</a></li></ul>
+  <div class="scroll"><table class="stack" id="est-tab">
+   <thead><tr><th>Orden en el río</th><th>Estación</th><th>Ubicación</th><th>Para qué mirarla</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Orden">1 · cabecera</td><td data-l="Estación"><strong>Hacienda Barrios</strong></td><td data-l="Ubicación">San Juan de Bigote (Morropón)</td><td data-l="Para qué">Primeras subidas en la parte alta de la cuenca.</td></tr>
+    <tr><td data-l="Orden">2 · cabecera</td><td data-l="Estación"><strong>Salitral</strong> (solo nivel)</td><td data-l="Ubicación">Salitral (Morropón)</td><td data-l="Para qué">Nivel del río en la parte alta; no reporta caudal.</td></tr>
+    <tr><td data-l="Orden">3</td><td data-l="Estación"><strong>San Pedro</strong></td><td data-l="Ubicación">Morropón</td><td data-l="Para qué">Aportes de la cuenca media.</td></tr>
+    <tr><td data-l="Orden">4</td><td data-l="Estación"><strong>Puente Ñácara</strong></td><td data-l="Ubicación">Chulucanas</td><td data-l="Para qué">Lo que baja de la cuenca alta hacia la ciudad.</td></tr>
+    <tr><td data-l="Orden">5</td><td data-l="Estación"><strong>Tambogrande</strong></td><td data-l="Ubicación">Tambogrande</td><td data-l="Para qué">Última estación de esta red antes de la ciudad.</td></tr>
+    <tr><td data-l="Orden">6 · ciudad</td><td data-l="Estación"><strong>Puente Eguiguren</strong></td><td data-l="Ubicación">Piura (ciudad)</td><td data-l="Para qué">Caudal en la ciudad. Umbrales del SENAMHI: <strong>amarillo 900</strong>, <strong>naranja 1290</strong> y <strong>rojo 1900&nbsp;m³/s</strong>.</td></tr>
+   </tbody>
+  </table></div>
+  <p class="note"><strong>Cómo leerlo:</strong> si el caudal sube con rapidez en Puente Ñácara o en Tambogrande, la crecida puede llegar a la ciudad horas después. Compare la lectura de Puente Eguiguren con los umbrales del SENAMHI, que figuran como líneas de color en su gráfico.</p>
+  <p class="aviso-line"><strong>Aviso:</strong> el SENAMHI publica estos datos en tiempo casi real y sujetos a revisión y validación. La decisión de evacuar corresponde a las autoridades (COER Piura, INDECI, municipalidad): siga sus indicaciones y no espere a que el río alcance un umbral si ellas recomiendan salir.</p>
+ </div>
 </section>
 
 <section class="band" aria-labelledby="h-radar">
@@ -226,6 +247,7 @@ dialog#disc-modal::backdrop{background:rgba(8,14,24,.62)}
    <li id="n15"><strong>Por qué no se compara con el umbral de 1900 m³/s.</strong> El umbral de inundación de 1900 m³/s (estudio de la ANIN, noviembre de 2025) se refiere a caudal medido en la ciudad. El modelo no reproduce bien las crecidas de Piura: el 27 de marzo de 2017, día del desborde, simuló 1467 m³/s, frente a 3100 a 3468 m³/s medidos según la fuente, y su pico de ese año lo ubicó el 10 de marzo. El 16 de marzo de 2023, con 1664 m³/s medidos en el puente Sánchez Cerro, simuló 795 m³/s. Entre las causas probables figuran las transferencias de agua del sistema Chira-Piura y las derivaciones de la presa Los Ejidos, que un modelo global no representa, y el paso diario del modelo. Por eso se usa como indicador de tendencia, no de nivel.</li>
    <li id="n16"><strong>Estado de los datos.</strong> En cada actualización se verifica, por fuente, que llegaron todos los campos esperados (por ejemplo, 15 campos del ECMWF: 3 umbrales por 5 periodos), que los valores estén en rango, cuántas celdas o días tienen dato y qué tan recientes son. La antigüedad se calcula en el navegador al abrir la página: corrida del ECMWF hasta 30 horas, correcta; hasta 48, advertencia; más, error. Página: hasta 13 horas, correcta. Revisión del SENAMHI: hasta 24 horas. Si una fuente falla, se muestran los datos de la actualización anterior y se indica aquí.</li>
    <li id="n17"><strong>Actualización.</strong> El sitio se actualiza automáticamente dos veces al día, poco después de que el ECMWF publica cada corrida. Entre una actualización y otra, los datos no cambian.</li>
+   <li id="n18"><strong>Caudal medido del SENAMHI.</strong> El SENAMHI mide el caudal cada hora en seis estaciones de la cuenca del río Piura, listadas de aguas arriba hacia aguas abajo según su mapa de monitoreo hidrológico. Los umbrales de Puente Eguiguren (amarillo 900, naranja 1290 y rojo 1900&nbsp;m³/s) son los que muestra el hidrograma del SENAMHI, consultado el 28 de noviembre de 2026. El umbral rojo coincide con el de inundación del estudio de la ANIN. Cada estación tiene sus propios umbrales en la página del SENAMHI. El tiempo que tarda una crecida en llegar a la ciudad varía según dónde llueva y cuánto. Este sitio solo mostrará las lecturas de forma automática si el SENAMHI lo autoriza o habilita un acceso para ello.</li>
   </ol>
  </div>
 </section>

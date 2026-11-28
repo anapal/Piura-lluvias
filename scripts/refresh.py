@@ -331,7 +331,8 @@ try:
     elif os.environ.get("PREVIOUS_URL"):
         prev = get_json(os.environ["PREVIOUS_URL"].rstrip("/") + "/data.json?t=%d" % time.time(), tries=2, timeout=30)
 except Exception as e:
-    result["errors"].append("previous: %s" % repr(e)[:150])
+    if "404" not in repr(e):                       # no previous site yet (first run) is not an error
+        result["errors"].append("previous: %s" % repr(e)[:150])
 
 LABEL = {"ecmwf": "Pronóstico ECMWF", "river": "Caudal GloFAS", "goes": "Satélite GOES-19", "udep": "Radar UDEP", "coast": "Línea de costa"}
 for name, fn in [("ecmwf", ecmwf), ("river", glofas), ("goes", goes), ("udep", udep), ("coast", coast)]:
