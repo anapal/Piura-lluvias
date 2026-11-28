@@ -1,9 +1,31 @@
 {
-  "_instrucciones": "Edite este archivo solo con información verificada en senamhi.gob.pe / gob.pe/senamhi o en un medio que cite el número del aviso. Para publicar un aviso, reemplace null en 'aviso' por un objeto con: numero, nivel (p. ej. 'Nivel rojo'), vigencia_inicio_utc y vigencia_fin_utc (formato AAAA-MM-DDTHH:MM, hora UTC = hora de Lima + 5), texto (una o dos frases sobre Piura) y fuente_url. Actualice siempre verified_at_utc. La página oculta el aviso cuando vence su vigencia y marca el bloque como no verificado si la revisión tiene más de 24 horas.",
-  "verified_at_utc": "2026-11-27T21:15",
-  "status": "not_verified",
-  "status_note": "No se pudo confirmar un aviso vigente del SENAMHI para Piura en la última revisión. Esto no significa que no haya avisos: consulte la fuente oficial antes de tomar decisiones.",
-  "aviso": null,
+  "_instrucciones": "Edite este archivo solo con información verificada en senamhi.gob.pe / gob.pe/senamhi o en un medio que cite el número del aviso. Para publicar un aviso, reemplace null en 'aviso' por un objeto con: numero, nivel (nivel máximo del aviso, p. ej. 'Rojo'), titulo, vigencia_inicio_utc y vigencia_fin_utc (formato AAAA-MM-DDTHH:MM, hora UTC = hora de Lima + 5), texto (una o dos frases), acumulados (rango regional que publica el aviso), dias (opcional: por cada día, fecha AAAA-MM-DD, nivel en la ciudad de Piura leído en el mapa del aviso y una nota breve) y fuente_url. Actualice siempre verified_at_utc. La página oculta el aviso cuando vence su vigencia, oculta los días ya pasados y no muestra ningún aviso si la revisión tiene más de 24 horas.",
+  "verified_at_utc": "2026-11-28T19:45",
+  "status": "verified",
+  "status_note": "No hay un aviso de lluvias vigente para Piura en la última revisión. Esto no significa que no vaya a llover: consulte la fuente oficial antes de tomar decisiones.",
+  "aviso": {
+    "numero": "Aviso meteorológico N° 486 (nacional)",
+    "nivel": "Rojo (nivel máximo del aviso)",
+    "titulo": "Precipitaciones en la costa norte y sierra",
+    "emitido": "2026-11-25",
+    "vigencia_inicio_utc": "2026-11-27T05:00",
+    "vigencia_fin_utc": "2026-11-30T04:59",
+    "texto": "Lluvias de moderada a extrema intensidad en la costa norte, principalmente en Tumbes y en sectores de la costa interior de Piura, con descargas eléctricas y ráfagas de viento cercanas a 45 km/h.",
+    "acumulados": "Acumulados previstos para el conjunto de la costa norte: entre 5 y 80 mm/día el viernes 27 y entre 5 y 100 mm/día el sábado 28 y el domingo 29. Son rangos para toda la región, no para la ciudad: los valores altos corresponden a las zonas más expuestas.",
+    "dias": [
+      {
+        "fecha": "2026-11-28",
+        "nivel": "Naranja",
+        "nota": "en toda la ciudad (Piura, Castilla y Veintiséis de Octubre). El nivel rojo empieza al noreste, hacia Sullana, Tambogrande y Morropón."
+      },
+      {
+        "fecha": "2026-11-29",
+        "nivel": "Naranja / amarillo",
+        "nota": "el límite entre ambos niveles cruza la ciudad: naranja en Castilla y el norte; amarillo hacia el sur (La Legua, Catacaos). El rojo sigue en la costa interior."
+      }
+    ],
+    "fuente_url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico-vigente&a=2026&b=29404&c=00&d=SENA"
+  },
   "enfen": {
     "estado": "Alerta de El Niño Costero",
     "comunicado": "Comunicado Oficial N° 20-2026",
@@ -12,9 +34,18 @@
     "verified_at_utc": "2026-11-27T21:15"
   },
   "links": [
-    {"label": "Portal de avisos del SENAMHI", "url": "http://www.senamhi.gob.pe/avisos"},
-    {"label": "SENAMHI Piura y Tumbes (Dirección Zonal 1)", "url": "https://www.gob.pe/institucion/senamhi/campa%C3%B1as/35280-servicios-de-la-direccion-zonal-n-1-senamhi-piura-tumbes"},
-    {"label": "Comunicados oficiales del ENFEN", "url": "https://www.gob.pe/institucion/senamhi/colecciones/1308-comunicados-enfen"}
+    {
+      "label": "Portal de avisos del SENAMHI",
+      "url": "http://www.senamhi.gob.pe/avisos"
+    },
+    {
+      "label": "SENAMHI Piura y Tumbes (Dirección Zonal 1)",
+      "url": "https://www.gob.pe/institucion/senamhi/campa%C3%B1as/35280-servicios-de-la-direccion-zonal-n-1-senamhi-piura-tumbes"
+    },
+    {
+      "label": "Comunicados oficiales del ENFEN",
+      "url": "https://www.gob.pe/institucion/senamhi/colecciones/1308-comunicados-enfen"
+    }
   ],
   "phone_note": "Pronóstico del SENAMHI Piura por WhatsApp (24 horas), según boletines de su Dirección Zonal 1: 949 559 198. Correo: dz101@senamhi.gob.pe"
 }

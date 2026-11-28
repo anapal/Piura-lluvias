@@ -52,10 +52,11 @@ Severity: **H** = could mislead a reader's decisions · **M** = inaccurate or un
 
 | 27 | River chart | The user asked for a model-equivalent line at about 1,400–1,500 m³/s, based on a 20–30 % peak-to-peak underestimate. Same-day comparisons show a much larger gap (the model gives 42–48 % of measured flow on flood days), so a line at 1,400–1,500 would understate the risk of forecasts around 800–1,400. | H | Drew a shaded **equivalence band** from 800 to 1,600 m³/s, computed in `refresh.py` from the two floods (lower edge from the same-day ratio, upper edge from the peak-to-peak ratio). Forecasts that enter the band are flagged in the tile and in the daily table. Note 15 rewritten. |
 | 28 | River caveats | The Maray transfer (670 m³/s in March 2017) and the Los Ejidos diversions were mentioned only in a note. | M | Stated in the section's warning line, together with the plan to build a forecast based on SENAMHI measurements. The 2017 measured flow is given as 3,100–3,500 m³/s, depending on the source. |
+| 29 | SENAMHI box | The box held no aviso while SENAMHI's national Aviso N° 486 (red, precipitation on the northern coast, 27–29 Nov) was in force. Its colour is the maximum level anywhere in the country, and its rainfall ranges (5–100 mm/day) cover the whole northern coast, so neither describes the city on its own. | H | Entered Aviso 486 from the SENAMHI page. Added an optional per-day field with the level for Piura city, read by hand from the aviso's map (28 Nov orange across the city; 29 Nov the orange/yellow boundary crosses it). The regional ranges are labelled as such, past days are hidden automatically, and SENAMHI's level definitions are shown. Note 8 extended. |
 
 ## Open items
 
-- **SENAMHI warnings cannot be automated.** The box depends on a person updating `senamhi_manual.json`.
+- **SENAMHI warnings cannot be automated yet.** The box depends on a person updating `senamhi_manual.json` at least every 24 hours while an aviso is in force. The aviso page offers a shapefile download of each day's warning areas, which would allow the city's level to be read automatically; this needs SENAMHI's agreement before the scheduled job uses it.
 - **The river model is uncorrected.** A proper bias correction (quantile mapping) needs SENAMHI's measured daily series at Sánchez Cerro. Until then, the river panel is a trend indicator only.
 - **The 20-year return level rests on 29 years of data.** Treat it as indicative.
 - **Town coordinates are approximate.** Verify them before relying on map positions.
