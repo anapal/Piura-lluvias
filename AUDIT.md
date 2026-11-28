@@ -50,6 +50,9 @@ Severity: **H** = could mislead a reader's decisions · **M** = inaccurate or un
 | 25 | Headline and tiles | The site led with the probability of **20 mm or more** (30 %) and never showed the probability of **any rain**. Readers took 30 % as "chance of rain" on a day when SENAMHI had warned that rain was near-certain. The same ECMWF run gave 99–100 % for 1 mm or more at the city grid points. | H | Added the 1 mm threshold. The headline and first tile now state the chance of rain, with heavy rain (20 mm or more) shown separately. Notes 2 and 6 rewritten. |
 | 26 | 24 h windows | With the 00 UTC run, the first window ran 19:00 to 19:00 Lima, so "today" excluded tonight, when rain usually falls. | H | Windows are now always 07:00 to 07:00 Lima (steps 12-36… for the 00 UTC run, 0-24… for the 12 UTC run). Note 3 rewritten. |
 
+| 27 | River chart | The user asked for a model-equivalent line at about 1,400–1,500 m³/s, based on a 20–30 % peak-to-peak underestimate. Same-day comparisons show a much larger gap (the model gives 42–48 % of measured flow on flood days), so a line at 1,400–1,500 would understate the risk of forecasts around 800–1,400. | H | Drew a shaded **equivalence band** from 800 to 1,600 m³/s, computed in `refresh.py` from the two floods (lower edge from the same-day ratio, upper edge from the peak-to-peak ratio). Forecasts that enter the band are flagged in the tile and in the daily table. Note 15 rewritten. |
+| 28 | River caveats | The Maray transfer (670 m³/s in March 2017) and the Los Ejidos diversions were mentioned only in a note. | M | Stated in the section's warning line, together with the plan to build a forecast based on SENAMHI measurements. The 2017 measured flow is given as 3,100–3,500 m³/s, depending on the source. |
+
 ## Open items
 
 - **SENAMHI warnings cannot be automated.** The box depends on a person updating `senamhi_manual.json`.

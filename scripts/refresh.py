@@ -193,9 +193,18 @@ def glofas():
     check("river", "Días pasados con dato (últimos 30)", "ok" if past_ok >= 28 else "warn", f"{past_ok} de 30 días")
     check("river", "Climatología del modelo", "ok" if clim["n_years"] >= 25 else "warn",
           f"{clim['n_years']} años ({clim['period']}); umbral de 20 años muy incierto")
+    # Model-equivalent of the measured 1900 m3/s threshold, from the two validation floods.
+    # Lower edge: same-day ratio (model on the measured peak day / highest measured value).
+    # Upper edge: peak-to-peak ratio (model annual peak / lowest measured value).
+    thr = 1900
+    val = [(1467, 3100, 3468, 2569), (795, 1664, 1664, 1204)]   # model same day, measured low, measured high, model peak
+    r_lo = min(m_day / m_hi for m_day, m_lo, m_hi, m_pk in val)
+    r_hi = max(m_pk / m_lo for m_day, m_lo, m_hi, m_pk in val)
+    band = {"low": int(math.floor(thr * r_lo / 100.0) * 100), "high": int(math.ceil(thr * r_hi / 100.0) * 100),
+            "ratio_low": round(r_lo, 2), "ratio_high": round(r_hi, 2)}
     return {"cell": [d["latitude"], d["longitude"]], "rows": rows, "today": today,
             "return_levels": rl, "clim_period": clim["period"], "clim_years": clim["n_years"],
-            "measured_threshold": 1900,
+            "measured_threshold": thr, "equiv_band": band,
             "validation": [
                 {"event": "2017", "measured": "3100–3468", "measured_date": "27 mar. 2017",
                  "model_same_day": 1467, "model_peak": 2569, "model_peak_date": "10 mar. 2017"},
