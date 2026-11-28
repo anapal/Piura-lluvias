@@ -1,6 +1,6 @@
 {
   "_instrucciones": "Edite este archivo solo con información verificada en senamhi.gob.pe / gob.pe/senamhi o en un medio que cite el número del aviso. Para publicar un aviso, reemplace null en 'aviso' por un objeto con: numero, nivel (nivel máximo del aviso, p. ej. 'Rojo'), titulo, vigencia_inicio_utc y vigencia_fin_utc (formato AAAA-MM-DDTHH:MM, hora UTC = hora de Lima + 5), texto (una o dos frases), acumulados (rango regional que publica el aviso), dias (opcional: por cada día, fecha AAAA-MM-DD, nivel en la ciudad de Piura leído en el mapa del aviso y una nota breve) y fuente_url. Actualice siempre verified_at_utc. La página oculta el aviso cuando vence su vigencia, oculta los días ya pasados y no muestra ningún aviso si la revisión tiene más de 24 horas.",
-  "verified_at_utc": "2026-11-28T19:45",
+  "verified_at_utc": "2026-11-28T19:35",
   "status": "verified",
   "status_note": "No hay un aviso de lluvias vigente para Piura en la última revisión. Esto no significa que no vaya a llover: consulte la fuente oficial antes de tomar decisiones.",
   "aviso": {
