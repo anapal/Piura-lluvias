@@ -42,8 +42,10 @@ TOWNS = [
     ["Máncora", -4.106, -81.047],
 ]
 RIVER_CELL = (-5.175, -80.675)               # GloFAS 0.05 deg cell carrying the main channel at the city
-ECMWF_STEPS = ["0-24", "24-48", "48-72", "72-96", "96-120"]
-ECMWF_PARAMS = ["tpg10", "tpg20", "tpg50"]
+# 24 h windows always run 07:00-07:00 Lima (12-12 UTC), so each one contains the afternoon and night of its day.
+STEPS_12UTC = ["0-24", "24-48", "48-72", "72-96", "96-120"]      # for the 12 UTC run
+STEPS_00UTC = ["12-36", "36-60", "60-84", "84-108", "108-132"]  # for the 00 UTC run
+ECMWF_PARAMS = ["tpg1", "tpg10", "tpg20", "tpg50"]
 
 result = {"schema": 2, "generated_utc": NOW.isoformat(timespec="minutes"), "extent": EXT,
           "towns": TOWNS, "errors": [], "carried_over": [], "checks": []}
@@ -75,11 +77,14 @@ def ecmwf():
     from ecmwf.opendata import Client
     import eccodes
     target = os.path.join(WORK, "ep.grib2")
-    used, run, last = None, None, None
+    used, run, last, steps = None, None, None, None
     for src in ("ecmwf", "aws", "azure", "google"):
         try:
-            r = Client(source=src).retrieve(type="ep", stream="enfo", param=ECMWF_PARAMS,
-                                            step=ECMWF_STEPS, target=target)
+            cl = Client(source=src)
+            latest = cl.latest(type="ep", stream="enfo", param="tpg20", step="0-24")
+            steps = STEPS_00UTC if latest.hour == 0 else STEPS_12UTC
+            r = cl.retrieve(type="ep", stream="enfo", param=ECMWF_PARAMS, step=steps,
+                            date=latest.strftime("%Y%m%d"), time=latest.hour, target=target)
             used, run = src, r.datetime.replace(tzinfo=UTC); break
         except Exception as e:
             last = e
@@ -115,11 +120,11 @@ def ecmwf():
     mi_b = (lats >= BASIN["lat0"]) & (lats <= BASIN["lat1"])
     mj_b = (lons_s >= BASIN["lon0"]) & (lons_s <= BASIN["lon1"])
     n_basin = int(mi_b.sum() * mj_b.sum())
-    expected = len(ECMWF_PARAMS) * len(ECMWF_STEPS)
-    got = sum(1 for p in ECMWF_PARAMS for s in ECMWF_STEPS if (p, s) in fields)
+    expected = len(ECMWF_PARAMS) * len(steps)
+    got = sum(1 for p in ECMWF_PARAMS for s in steps if (p, s) in fields)
     out_of_range = 0
     days = []
-    for st in ECMWF_STEPS:
+    for st in steps:
         a, b = [int(x) for x in st.split("-")]
         row = {"step": st,
                "start_lima": (run + dt.timedelta(hours=a)).astimezone(LIMA).isoformat(timespec="minutes"),
@@ -137,14 +142,14 @@ def ecmwf():
         days.append(row)
     mi = (lats >= EXT["lat0"] - .01) & (lats <= EXT["lat1"] + .01)
     mj = (lons_s >= EXT["lon0"] - .01) & (lons_s <= EXT["lon1"] + .01)
-    g20 = sub(fields[("tpg20", "0-24")])[np.ix_(mi, mj)]; g10 = sub(fields[("tpg10", "0-24")])[np.ix_(mi, mj)]
+    g20 = sub(fields[("tpg20", steps[0])])[np.ix_(mi, mj)]; g10 = sub(fields[("tpg10", steps[0])])[np.ix_(mi, mj)]
     n_cells = int(g20.size); n_nan = int(np.isnan(g20).sum())
     grid = {"lats": [round(float(x), 3) for x in lats[mi]], "lons": [round(float(x), 3) for x in lons_s[mj]],
             "p20": np.rint(np.clip(np.nan_to_num(g20, nan=-1), -1, 100)).astype(int).tolist(),
             "p10": np.rint(np.clip(np.nan_to_num(g10, nan=-1), -1, 100)).astype(int).tolist(),
-            "step": "0-24", "dx": 0.25}
+            "step": steps[0], "dx": 0.25}
     check("ecmwf", "Campos recibidos", "ok" if got == expected else "fail",
-          f"{got} de {expected} (3 umbrales × 5 periodos de 24 h)")
+          f"{got} de {expected} (4 umbrales × 5 periodos de 24 h)")
     check("ecmwf", "Valores dentro de 0–100 %", "ok" if out_of_range == 0 else "warn",
           f"{out_of_range} valores fuera de rango" if out_of_range else "todos en rango")
     check("ecmwf", "Celdas del mapa completas", "ok" if n_nan == 0 else "warn",

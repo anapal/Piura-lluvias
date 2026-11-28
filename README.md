@@ -76,7 +76,7 @@ Known operational risks:
 
 Full details are in the page's technical notes (Notas técnicas) and in `AUDIT.md`.
 
-- **Rain:** ECMWF IFS ensemble probability products (`tpg10/20/50`), 0.25° open-data grid. The city value is a bilinear interpolation. The basin value is the mean of 12 grid-point probabilities inside a rectangle approximating the upper basin.
+- **Rain:** ECMWF IFS ensemble probability products (`tpg1/10/20/50`), 0.25° open-data grid, in 24 h windows from 07:00 to 07:00 Lima time. The city value is a bilinear interpolation. The basin value is the mean of 12 grid-point probabilities inside a rectangle approximating the upper basin.
 - **River:** GloFAS v4 (HTESSEL + LISFLOOD, 0.05°), served through Open-Meteo, at grid cell 5.175°S, 80.675°W. The model misjudges both the size and the timing of Piura floods, so the forecast is compared with the model's **own** return levels (1997–2025, Gringorten plotting positions), not with the measured 1,900 m³/s threshold. `scripts/glofas_climatology.json` holds the annual maxima used.
 - **Satellite:** GOES-19 band 13 (10.3 µm). The share of the area within 50 km of the city with cloud tops below −50 °C.
 
