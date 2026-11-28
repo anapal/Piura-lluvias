@@ -1,0 +1,5 @@
+_site/
+out/
+**/_work/
+__pycache__/
+*.pyc

@@ -1,0 +1,52 @@
+# Audit log: Lluvia en Piura (27 Nov 2026)
+
+This audit was a line-by-line review of the page and the data pipeline for factual errors, misstatements, false precision and methodological weaknesses. All items below have been fixed in this version unless marked *open*.
+
+Severity: **H** = could mislead a reader's decisions · **M** = inaccurate or unclear · **L** = presentation or consistency.
+
+## Methodology
+
+| # | Component | Finding | Sev. | Fix |
+|---|---|---|---|---|
+| 1 | River chart | The measured flood threshold (1,900 m³/s, ANIN 2025) was drawn on a chart of *simulated* flow. Checks against observed floods show the model misjudges both size and timing: on 27 Mar 2017 (the day the river overflowed) it simulated 1,467 m³/s against 3,100–3,468 measured, and its 2017 peak fell on 10 Mar. On 16 Mar 2023 it simulated 795 m³/s against 1,664 measured at Puente Sánchez Cerro. | H | Removed the measured threshold from the chart. The forecast is now compared with the model's own 2-, 5- and 20-year return levels (481 / 1,239 / 2,704 m³/s, from the 1997–2025 annual maxima, Gringorten). Notes 14–15 explain why. |
+| 2 | River text | "The model tends to fall short in large floods" rested partly on 1998. Measured 1998 peaks vary by source (3,367 to about 4,400 m³/s) while the model gives 4,570, so 1998 cannot support the claim. | M | The claim now rests only on the 2017 and 2023 same-day comparisons. The 2017 measured value is given as a range by source (3,100–3,468), not "about 3,200". |
+| 3 | River tile | "Probable peak in 10 days" was in fact the highest daily ensemble *median*. "Today" used `river_discharge`, whose meaning on forecast days is not documented. | M | Relabelled "highest median in 10 days". "Today" now uses the ensemble median, and both values are placed against the model's return levels. |
+| 4 | Basin probability | Labelled "probability of ≥ 20 mm", but it is the *mean of 12 grid-point probabilities*. That is not the probability that basin-average rain exceeds 20 mm, which is usually lower. | H | Relabelled "probabilidad media … en 12 puntos", with the highest single point shown. Note 5 explains the difference. |
+| 5 | Headline | The "alta / moderada / baja" labels (≥60 / 30–59 / <30 %) were our own, undisclosed, and open to confusion with SENAMHI's yellow / orange / red levels. | H | Disclosed in note 6 as this site's own classification, distinct from SENAMHI levels. |
+| 6 | 24 h windows | Windows start at the model's base time (00/12 UTC), not at publication time, so the first window is partly over by the time anyone reads it. The table header hard-coded "07:00 a 07:00", which is wrong for 00 UTC runs. | M | Note 3 added. Window times are now read from the data. |
+| 7 | Grid resolution | "Each cell is about 28 km; the model cannot…" blurred two things: the model computes at about 9 km, and the open data comes on a 0.25° grid by interpolation. Values are point values, not area averages. | M | Note 2 corrected. Map cells are described as centred on grid points. |
+| 8 | City value | The bilinear interpolation of four grid points was not disclosed. | L | Note 4. |
+| 9 | Satellite tile | "No storms" overstated what the instrument shows: infrared measures cloud-top temperature, not rain, and rain can fall from warmer clouds. On a twice-daily site, the image is also not current. | H | The tile now shows the share of the area with tops below −50 °C, plus the coldest top. The image age is shown everywhere, with a link to NOAA's near-real-time viewer. Note 11 covers the threshold, parallax and age. |
+| 10 | Radar | A "rain now" snapshot republished only twice a day would be up to 12 hours old and still read as current. | H | The public site links to UDEP's live page (default) or loads UDEP's live image directly (with permission). Snapshot mode is kept only for private previews, with its age stated. |
+| 11 | Radar caveats | The page had none on rain-rate estimation, X-band attenuation, beam height or coverage. | M | Note 10 (beam centre about 2 km above the radar at 70 km, 1.5° elevation; coverage 70–100 km by source). |
+| 12 | ECMWF justification | "Best global centre" was stated without nuance. ECMWF's own evaluations show a clear lead for the large-scale flow, while other centres sometimes match or beat it for surface variables at short range. | M | Note 1 rewritten with that nuance and its source, and it states that AIFS-ENS is not used. |
+| 13 | River caveats | Daily means against instantaneous peaks, the grid cell being about 5 km west of the centre, lower-resolution forcing on days 16–30, and Chira–Piura transfers and Los Ejidos diversions were not mentioned. | M | Notes 13 and 15. |
+
+## Facts and wording
+
+| # | Component | Finding | Sev. | Fix |
+|---|---|---|---|---|
+| 14 | 14 mm reference | "4 November" was imprecise. | L | Now "21:00 on 3 Nov to 05:45 on 4 Nov 2026, Miraflores station (SENAMHI)" (note 7). |
+| 15 | Numbers | `Intl es-PE` printed "1,900" with a comma for thousands, while the text used commas for decimals ("0,25°"). A reader could take "1,239" for 1.239. | M | One convention: no thousands separator below 10,000, decimal comma throughout. |
+| 16 | SENAMHI box | No expiry logic: an old warning could stay up indefinitely. The WhatsApp line was unsourced. An earlier message named a zonal director who has since been replaced (Héctor Yauri Quispe is director per PerúCheck, 18 Nov 2026). | H | The warning is hidden once its validity ends, and the box shows "not verified" after 24 h. The phone line is attributed to DZ1 bulletins with a "verify" note. No personal names on the page. |
+| 17 | ENFEN | No indication of how old the statement was. | M | Statement date and review date shown; flagged after 16 days. |
+| 18 | Map | "Departamento de Piura" was wrong, because the frame includes neighbouring areas. The basin box was not marked as approximate. Huancabamba was shown although it drains to the Amazon. | L | "Región de Piura y alrededores", "Cuenca alta (aprox.)", Huancabamba removed. Coastline and town positions are marked approximate (note 12). The legend states that cells under 10 % are uncoloured. |
+| 19 | Satellite legend | The legend implied colours start at −25 °C, while the colour scale fades in from 0 °C. | L | "desde −25 °C" (colours become visible at about −24 °C). |
+| 20 | Safety advice | The safety tips were not attributed. | L | Reworded and attributed to "recomendaciones difundidas por las autoridades". |
+
+## Data integrity and transparency
+
+| # | Finding | Sev. | Fix |
+|---|---|---|---|
+| 21 | No completeness or freshness checks; a silent failure would have looked like valid data. | H | A health panel with per-source checks (fields received against expected, values in range, cells and days with data, valid pixels, server used) and freshness checks computed in the visitor's browser. Failures carry over the previous data, flagged as such; a banner appears for stale data or errors; the run aborts if all core sources fail. |
+| 22 | Single download source for ECMWF. | M | Falls back to ECMWF's AWS, Azure and Google mirrors. |
+| 23 | Disclaimers were limited to a single footer line. | H | Added a top banner, an "Aviso" line in every section, a full disclaimer (unofficial, no warranty, not for safety decisions, providers do not endorse), and licence attribution. |
+| 24 | UDEP imagery was copied without permission. | H | The public default is link-only. `live` mode is available once UDEP authorises it. |
+
+## Open items
+
+- **SENAMHI warnings cannot be automated.** The box depends on a person updating `senamhi_manual.json`.
+- **The river model is uncorrected.** A proper bias correction (quantile mapping) needs SENAMHI's measured daily series at Sánchez Cerro. Until then, the river panel is a trend indicator only.
+- **The 20-year return level rests on 29 years of data.** Treat it as indicative.
+- **Town coordinates are approximate.** Verify them before relying on map positions.
+- **Open-Meteo dependency.** If the free API rate-limits GitHub's shared runners, switch to Copernicus EWDS (free account and API key, stored as a repository secret).

@@ -1,0 +1,20 @@
+{
+  "_instrucciones": "Edite este archivo solo con información verificada en senamhi.gob.pe / gob.pe/senamhi o en un medio que cite el número del aviso. Para publicar un aviso, reemplace null en 'aviso' por un objeto con: numero, nivel (p. ej. 'Nivel rojo'), vigencia_inicio_utc y vigencia_fin_utc (formato AAAA-MM-DDTHH:MM, hora UTC = hora de Lima + 5), texto (una o dos frases sobre Piura) y fuente_url. Actualice siempre verified_at_utc. La página oculta el aviso cuando vence su vigencia y marca el bloque como no verificado si la revisión tiene más de 24 horas.",
+  "verified_at_utc": "2026-11-27T21:15",
+  "status": "not_verified",
+  "status_note": "No se pudo confirmar un aviso vigente del SENAMHI para Piura en la última revisión. Esto no significa que no haya avisos: consulte la fuente oficial antes de tomar decisiones.",
+  "aviso": null,
+  "enfen": {
+    "estado": "Alerta de El Niño Costero",
+    "comunicado": "Comunicado Oficial N° 20-2026",
+    "fecha": "2026-11-13",
+    "resumen": "El Niño Costero se mantendría con magnitud extraordinaria hasta febrero de 2027 y se debilitaría progresivamente hasta julio de 2027.",
+    "verified_at_utc": "2026-11-27T21:15"
+  },
+  "links": [
+    {"label": "Portal de avisos del SENAMHI", "url": "http://www.senamhi.gob.pe/avisos"},
+    {"label": "SENAMHI Piura y Tumbes (Dirección Zonal 1)", "url": "https://www.gob.pe/institucion/senamhi/campa%C3%B1as/35280-servicios-de-la-direccion-zonal-n-1-senamhi-piura-tumbes"},
+    {"label": "Comunicados oficiales del ENFEN", "url": "https://www.gob.pe/institucion/senamhi/colecciones/1308-comunicados-enfen"}
+  ],
+  "phone_note": "Pronóstico del SENAMHI Piura por WhatsApp (24 horas), según boletines de su Dirección Zonal 1: 949 559 198. Correo: dz101@senamhi.gob.pe"
+}

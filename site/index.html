@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lluvia en Piura</title>
+<meta name="description" content="Pronóstico probabilístico de lluvia, radar, satélite y caudal del río Piura, con fuentes abiertas. Sitio informativo independiente, no oficial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sober public-service bulletin, newspaper graphics desk; facts first, official sources on top, every number footnoted.
+   IDEA: a printed rain bulletin pinned at a municipal office, with its technical annex and fine print.
+   PICTURE: twin maps of the Piura region (storm tops now, 24 h rain probability) and the radar image.
+   COLOUR: white ground, deep ink, one blue ramp for rain, red reserved for official warnings and failures.
+   TYPE: Barlow Semi Condensed for headings and figures, Barlow for text. LAYOUT: one column of full-width bands. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#0e1a2b,#e7edf5);--mute:light-dark(#566375,#9aa7b8);
+--line:light-dark(#dfe5ec,#26313f);--panel:light-dark(#f3f6f9,#16202c);--sea:light-dark(#eef4fb,#132233);--crit:#dc3c3d;--warnc:light-dark(#a35d00,#fbb315);--okc:light-dark(#0b7a1e,#0aac23);
+--s1:light-dark(#cce3fd,#0e3d7e);--s2:light-dark(#9dc8f7,#1757ac);--s3:light-dark(#519ced,#2370cd);--s4:light-dark(#2370cd,#519ced);--s5:light-dark(#0f4a96,#9dc8f7);
+--ser:light-dark(#257de0,#338ced);--band1:light-dark(#d6e7fb,#1b2f47);--band2:light-dark(#a9cdf5,#244a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px);border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.fig-n{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);max-width:24ch}
+h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:8px}
+.disc-top{background:var(--panel);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);font-size:14px}
+.disc-top .wrap{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.meta{color:var(--mute);font-size:14px;margin:0 0 10px}
+.dek{font-size:17px;max-width:70ch;margin:14px 0 0}
+.srcline{font-size:14px;color:var(--mute);max-width:80ch;margin:10px 0 0}.srcline strong{color:var(--ink);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:24px}
+.tile{background:var(--panel);border-radius:8px;padding:16px 18px}
+.tile .lab{font-size:14px;color:var(--mute);margin:0}
+.fig-n{font-size:clamp(34px,4vw,46px);margin:4px 0 2px;white-space:nowrap}
+.tile .sub{font-size:14px;margin:0}
+sup.fn{font-size:11px;line-height:0;margin-left:1px}sup.fn a{text-decoration:none;font-weight:600;padding:0 2px}
+.official{background:var(--panel)}
+.off-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.status{border-left:4px solid var(--crit);padding:4px 0 4px 14px;margin:10px 0 14px}
+.status strong{display:block;font-size:17px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--crit);color:#fff;white-space:nowrap}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.links a:hover,.links a:focus-visible{border-color:var(--ser)}
+a{color:var(--ser)}a:focus-visible{outline:2px solid var(--ser);outline-offset:2px}
+ul.tips{margin:8px 0 0;padding-left:20px;font-size:15px}
+.aviso-line{font-size:13px;color:var(--mute);max-width:80ch;margin:14px 0 0;border-top:1px dashed var(--line);padding-top:8px}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;margin-top:18px}
+.map{position:relative;aspect-ratio:270/310;max-height:640px;width:100%}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
+figure{margin:0}figcaption{font-size:15px;margin:0 0 8px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.sw{display:inline-block;width:18px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.grad{width:150px;height:12px;border-radius:2px;background:linear-gradient(90deg,rgba(158,178,204,.4),#f2d94d 27%,#f58c26 51%,#d92633 75%,#8c1a99)}
+.note{font-size:14px;color:var(--mute);max-width:78ch;margin:10px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:12px 0}.seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 16px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.seg button:focus-visible{outline:2px solid var(--ser);outline-offset:-2px}
+.radar{max-width:900px;background:#fff;border-radius:6px;overflow:hidden;border:1px solid var(--line)}.radar img{display:block;width:100%;height:auto}
+.card{background:var(--panel);border-radius:8px;padding:18px 20px;max-width:760px}
+table{border-collapse:separate;border-spacing:2px;width:100%;font-size:15px;margin-top:14px}
+th{font-weight:600;text-align:left;font-size:14px;color:var(--mute);padding:6px 8px;white-space:nowrap}
+th.num,td.num{text-align:right}th.grp{text-align:center;color:var(--ink)}
+td{padding:9px 8px}
+td.day{font-weight:600;white-space:nowrap}
+td.p{text-align:right;font-variant-numeric:tabular-nums;border-radius:3px;font-weight:600;white-space:nowrap}
+.c0{background:var(--panel)}.c1{background:var(--s1)}.c2{background:var(--s2)}.c3{background:var(--s3)}.c4{background:var(--s4)}.c5{background:var(--s5)}
+.c0,.c1,.c2,.c3{color:light-dark(#0e1a2b,#eef3f9)}.c4,.c5{color:light-dark(#ffffff,#0b1220)}
+.scroll{overflow-x:auto}
+.fig{position:relative;min-height:360px;margin-top:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13px;line-height:1.35;box-shadow:0 2px 10px rgba(0,0,0,.12);display:none;z-index:3;white-space:nowrap}
+details{margin-top:14px;font-size:15px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.banner{border-radius:6px;padding:10px 14px;font-size:15px;margin-top:16px;display:none;border-left:4px solid var(--warnc);background:light-dark(#fff4e5,#2a2010)}
+.banner.bad{border-left-color:var(--crit);background:light-dark(#fdecec,#2c1414)}
+.st{white-space:nowrap;font-weight:600}.st.ok{color:var(--okc)}.st.warn{color:var(--warnc)}.st.fail{color:var(--crit)}
+.st::before{display:inline-block;width:1.2em;text-align:center}.st.ok::before{content:"✓"}.st.warn::before{content:"!"}.st.fail::before{content:"✕"}
+#htab td{vertical-align:top;font-size:14px}#htab td:first-child{white-space:nowrap;font-weight:600}
+.notes ol{padding-left:22px;max-width:82ch}.notes li{margin:0 0 14px;font-size:15px}.notes li strong{font-weight:600}
+.notes li:target{background:light-dark(#fff8d6,#2a2610);outline:6px solid light-dark(#fff8d6,#2a2610);border-radius:2px}
+.disc p,.disc li{max-width:82ch;font-size:15px}
+footer{padding:24px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+html{scroll-padding-top:20px}
+dialog#disc-modal{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:0;border-radius:10px;padding:24px 24px 20px;background:var(--bg);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+dialog#disc-modal::backdrop{background:rgba(8,14,24,.62)}
+#disc-modal h2{font-size:28px;margin:0 0 10px}#disc-modal p{margin:0;font-size:16px}#disc-modal ul{padding-left:20px;margin:12px 0 0}#disc-modal li{margin-bottom:6px;font-size:15px}
+.dm-actions{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:18px}
+#dm-ok{font:600 16px Barlow,sans-serif;min-height:44px;padding:10px 20px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);cursor:pointer}#dm-ok:focus-visible{outline:2px solid var(--ser);outline-offset:2px}
+.dm-small{font-size:13px;color:var(--mute);margin-top:12px!important}
+@media(max-width:760px){.off-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}td{padding:7px 5px}th{padding:5px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-weight:500}}
+@media(prefers-reduced-motion:no-preference){.tile{animation:rise .5s ease both}@keyframes rise{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<dialog id="disc-modal" aria-labelledby="dm-t" aria-describedby="dm-d">
+ <h2 id="dm-t">Antes de continuar</h2>
+ <div id="dm-d">
+  <p>Este es un <strong>sitio informativo independiente y no oficial</strong>. Reúne pronósticos de modelos y datos abiertos que pueden ser inexactos, incompletos o estar desactualizados.</p>
+  <ul>
+   <li>No reemplaza los avisos del <strong>SENAMHI</strong> ni las indicaciones de INDECI, el COER Piura o su municipalidad.</li>
+   <li>No lo use como única base para decisiones de seguridad, evacuación o protección de bienes.</li>
+   <li>Las probabilidades no son certezas, y el caudal del río es una simulación, no una medición.</li>
+   <li>Ante una emergencia, siga las indicaciones de las autoridades.</li>
+  </ul>
+ </div>
+ <div class="dm-actions">
+  <button type="button" id="dm-ok">Entiendo, continuar</button>
+  <a href="#descargo" id="dm-more">Leer el descargo completo</a>
+ </div>
+ <p class="dm-small">Este aviso vuelve a mostrarse cada 24 horas.</p>
+</dialog>
+<div class="disc-top" role="note"><div class="wrap"><strong>Sitio informativo independiente y no oficial.</strong><span>No reemplaza los avisos del SENAMHI ni las indicaciones de INDECI, el COER Piura o su municipalidad.</span><a href="#aviso-oficial">Aviso oficial</a><a href="#descargo">Descargo de responsabilidad</a></div></div>
+
+<header class="band" style="border-top:0">
+ <div class="wrap">
+  <p class="meta" id="upd">Piura · cargando datos…</p>
+  <h1 id="headline">Lluvia en Piura</h1>
+  <p class="dek" id="dek"></p>
+  <p class="srcline"><strong>Fuentes:</strong> pronóstico del <strong>ECMWF</strong> (Centro Europeo de Previsiones Meteorológicas a Plazo Medio), 51 escenarios<sup class="fn"><a href="#n1">1</a></sup> · lluvia actual: <strong>radar de la Universidad de Piura (UDEP)</strong><sup class="fn"><a href="#n10">10</a></sup> · avisos oficiales: <strong>SENAMHI</strong><sup class="fn"><a href="#n8">8</a></sup> · caudal: <strong>GloFAS</strong> (Copernicus)<sup class="fn"><a href="#n13">13</a></sup>.</p>
+  <div class="banner" id="stale" role="status"></div>
+  <div class="tiles" id="tiles"></div>
+  <p class="note" id="tiles-note"></p>
+ </div>
+</header>
+
+<section class="band official" id="aviso-oficial" aria-labelledby="h-off">
+ <div class="wrap off-grid">
+  <div>
+   <h2 id="h-off">Aviso oficial del SENAMHI<sup class="fn"><a href="#n8">8</a></sup></h2>
+   <div class="status" id="aviso"></div>
+   <p class="note" id="phone" style="color:var(--ink)"></p>
+   <ul class="links" id="links"></ul>
+  </div>
+  <div>
+   <h2>Estado de El Niño Costero<sup class="fn"><a href="#n9">9</a></sup></h2>
+   <p id="enfen" style="margin:10px 0 0"></p>
+   <p style="margin:18px 0 0;font-weight:600">Recomendaciones difundidas por las autoridades</p>
+   <ul class="tips">
+    <li>Evite transitar por calles o avenidas inundadas: el agua puede ocultar buzones abiertos y huecos.</li>
+    <li>No cruce quebradas ni zonas con corriente de agua.</li>
+    <li>Siga las indicaciones del COER Piura, INDECI y su municipalidad.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="wrap"><p class="aviso-line"><strong>Aviso:</strong> este recuadro se actualiza a mano y puede ir con retraso. Si difiere de lo que publica el SENAMHI, vale siempre la publicación del SENAMHI.</p></div>
+</section>
+
+<section class="band" aria-labelledby="h-radar">
+ <div class="wrap">
+  <h2 id="h-radar">Lluvia ahora: radar de la Universidad de Piura<sup class="fn"><a href="#n10">10</a></sup></h2>
+  <p class="note" style="margin-top:0">Lluvia que está cayendo, estimada por el radar de la Estación Científica Ramón Mugica Martínez (UDEP). No es un pronóstico.</p>
+  <div id="radar-box"></div>
+  <p class="aviso-line"><strong>Aviso:</strong> la intensidad que muestra un radar es una estimación indirecta y puede subestimar la lluvia fuerte o lejana. Las imágenes son de la UDEP; consulte su página para la versión en vivo.</p>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="h-maps">
+ <div class="wrap">
+  <h2 id="h-maps">Dónde hubo tormentas y dónde puede llover</h2>
+  <p class="note" style="margin-top:0">Mismo encuadre en ambos mapas: región de Piura y alrededores. El rectángulo punteado aproxima la cuenca alta del río Piura, cuya lluvia llega a la ciudad con horas de retraso.<sup class="fn"><a href="#n12">12</a></sup></p>
+  <div class="maps">
+   <figure>
+    <figcaption id="cap-sat">Topes de nubes de tormenta (satélite GOES-19)<sup class="fn"><a href="#n11">11</a></sup></figcaption>
+    <div class="map" id="map-sat"><svg role="img" aria-label="Mapa de temperatura de topes de nubes"></svg><div class="tip"></div></div>
+    <div class="legend"><span>Tope de nube</span><span class="grad" aria-hidden="true"></span><span>desde −25 °C hasta −80 °C: más frío, nube más alta</span></div>
+    <p class="note" id="sat-age"></p>
+   </figure>
+   <figure>
+    <figcaption id="cap-prob">Próximas 24 h: probabilidad de 20 mm o más (ECMWF)<sup class="fn"><a href="#n2">2</a></sup></figcaption>
+    <div class="map" id="map-prob"><svg role="img" aria-label="Mapa de probabilidad de lluvia"></svg><div class="tip"></div></div>
+    <div class="legend" id="leg-prob"></div>
+   </figure>
+  </div>
+  <p class="aviso-line"><strong>Aviso:</strong> el satélite no mide lluvia y su imagen es la de la última actualización del sitio, no de este momento. Las celdas del pronóstico (unos 28 km) no permiten saber en qué barrio lloverá. Los mapas no son mapas oficiales de peligro.</p>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="h-tab">
+ <div class="wrap">
+  <h2 id="h-tab">Probabilidad de lluvia, día por día<sup class="fn"><a href="#n2">2</a></sup></h2>
+  <p class="note" style="margin-top:0">Porcentaje de los 51 escenarios del ECMWF que dan al menos esa cantidad de lluvia acumulada en cada periodo de 24 horas (hora de Lima)<sup class="fn"><a href="#n3">3</a></sup>. Ciudad: valor interpolado en el centro de Piura<sup class="fn"><a href="#n4">4</a></sup>. Cuenca alta: promedio de los puntos de malla del rectángulo<sup class="fn"><a href="#n5">5</a></sup>. Referencia: 14 mm la noche del 3 al 4 de noviembre bastaron para anegar calles de la ciudad<sup class="fn"><a href="#n7">7</a></sup>.</p>
+  <div class="scroll"><table id="ptab"></table></div>
+  <p class="aviso-line"><strong>Aviso:</strong> una probabilidad no es una certeza. Un 20 % significa que 1 de cada 5 escenarios da esa lluvia; puede ocurrir igual. La fiabilidad baja con cada día de anticipación.</p>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="h-riv">
+ <div class="wrap">
+  <h2 id="h-riv">Río Piura: caudal simulado y pronóstico a 30 días<sup class="fn"><a href="#n13">13</a></sup></h2>
+  <p class="note" style="margin-top:0" id="riv-dek"></p>
+  <div class="legend" id="leg-riv"></div>
+  <div class="fig" id="riv"><svg role="img" aria-label="Gráfico de caudal del río Piura simulado por GloFAS"></svg><div class="tip"></div></div>
+  <p class="note" id="riv-ref"></p>
+  <details><summary>Valores diarios del pronóstico</summary><div class="scroll"><table id="rtab"></table></div></details>
+  <p class="aviso-line"><strong>Aviso:</strong> es una simulación de un modelo global, no una medición. En las crecidas de 2017 y 2023 el modelo se equivocó tanto en el tamaño como en la fecha del pico<sup class="fn"><a href="#n15">15</a></sup>. Para el caudal medido y las alertas hidrológicas, consulte al SENAMHI.</p>
+ </div>
+</section>
+
+<section class="band" id="estado" aria-labelledby="h-est">
+ <div class="wrap">
+  <h2 id="h-est">Estado de los datos<sup class="fn"><a href="#n16">16</a></sup></h2>
+  <p class="note" style="margin-top:0" id="est-sum"></p>
+  <table id="htab" class="stack"></table>
+ </div>
+</section>
+
+<section class="band notes" id="notas" aria-labelledby="h-not">
+ <div class="wrap">
+  <h2 id="h-not">Notas técnicas: cómo leer cada componente</h2>
+  <ol>
+   <li id="n1"><strong>Fuentes y por qué el ECMWF.</strong> El pronóstico proviene del sistema de conjunto (ENS) del Centro Europeo de Previsiones Meteorológicas a Plazo Medio. Según sus evaluaciones anuales, que incluyen las comparaciones de la OMM entre centros, el ECMWF mantiene la delantera en la previsión de la circulación general de la atmósfera a varios días; en variables de superficie, como la lluvia, y a plazos cortos, otros centros a veces lo igualan o superan. Se usan los productos de probabilidad del modelo físico IFS; el ECMWF también opera un modelo de inteligencia artificial (AIFS-ENS) que este sitio no utiliza. Datos abiertos bajo licencia CC BY 4.0.</li>
+   <li id="n2"><strong>Qué significa la probabilidad.</strong> El ENS corre 51 versiones del modelo (un control y 50 perturbadas) para representar la incertidumbre. La probabilidad de "20 mm o más" es el porcentaje de esas versiones que acumula al menos 20 mm en el periodo. El modelo calcula a unos 9 km; los datos abiertos se distribuyen en una malla de 0,25° (unos 28 km), por interpolación. Cada valor representa un punto de esa malla, no el promedio de un área ni la lluvia en una calle concreta. En el mapa, cada celda se dibuja centrada en su punto; las celdas con menos de 10 % no se colorean.</li>
+   <li id="n3"><strong>Periodos de 24 horas.</strong> Los periodos empiezan a la hora de inicio de la corrida del modelo (00:00 o 12:00 UTC, es decir 19:00 o 07:00 en Lima) y no a la hora de publicación. La corrida está disponible unas 8 horas después de su inicio, por lo que, al consultarse la página, parte del primer periodo puede haber pasado y la lluvia ya caída cuenta dentro de él. Todas las horas se muestran en hora de Lima (UTC−5).</li>
+   <li id="n4"><strong>Ciudad de Piura.</strong> Interpolación bilineal de los cuatro puntos de malla que rodean el centro de la ciudad (5,194°S, 80,632°O). Representa la ciudad en conjunto, no barrios concretos.</li>
+   <li id="n5"><strong>Cuenca alta (aproximación).</strong> Rectángulo entre 4,9°S y 5,6°S, y entre 79,5°O y 80,25°O (Chulucanas, Morropón, Canchaque), que contiene 12 puntos de malla. No sigue el contorno real de la cuenca. Se muestra el promedio de las probabilidades de esos puntos: indica qué fracción de la zona tiene probabilidad de recibir esa lluvia. No es la probabilidad de que la lluvia media de toda la cuenca supere el umbral, que suele ser menor. Entre paréntesis se indica el valor más alto en un solo punto.</li>
+   <li id="n6"><strong>Titular.</strong> La clasificación "alta" (60 % o más), "moderada" (30 % a 59 %) o "baja" (menos de 30 %) es propia de este sitio, se basa en el mayor valor entre la ciudad y la cuenca alta para 20 mm en el primer periodo, y no corresponde a los niveles de aviso del SENAMHI (amarillo, naranja, rojo).</li>
+   <li id="n7"><strong>Referencia de 14 mm.</strong> El SENAMHI registró 14 mm en la estación Miraflores de Piura entre las 21:00 del 3 de noviembre y las 05:45 del 4 de noviembre de 2026; las calles de la ciudad amanecieron anegadas. Sirve como orden de magnitud: el efecto de una lluvia depende también de su intensidad por hora, del estado del drenaje y del lugar.</li>
+   <li id="n8"><strong>Recuadro del SENAMHI.</strong> El SENAMHI no publica sus avisos como datos automatizables y su sitio web restringe accesos automáticos, por lo que este recuadro se revisa a mano. Solo se muestra un aviso si se leyó en el sitio del SENAMHI o en un medio que cite su número, y únicamente mientras está vigente. Si la última revisión tiene más de 24 horas, el recuadro se marca como no verificado. El número de WhatsApp proviene de boletines de la Dirección Zonal 1 del SENAMHI; verifíquelo en su sitio.</li>
+   <li id="n9"><strong>ENFEN.</strong> La Comisión Multisectorial del Estudio Nacional del Fenómeno El Niño emite comunicados oficiales cada dos semanas aproximadamente. Se muestra el último comunicado verificado y su fecha de revisión; si tiene más de 16 días, puede existir uno más reciente.</li>
+   <li id="n10"><strong>Radar de la UDEP.</strong> El radar emite pulsos y mide la energía que devuelven las gotas (reflectividad); la tasa de lluvia en mm/h se estima con una relación empírica, no se mide directamente. Por ser de banda X, la señal se atenúa con lluvia intensa, lo que puede ocultar o subestimar núcleos detrás de una tormenta fuerte. El haz sube con la distancia (a 70 km pasa a unos 2 km de altura), por lo que la lluvia baja y lejana puede no verse. La cobertura es de unos 70 a 100 km según la fuente. Las imágenes pertenecen a la Estación Científica Ramón Mugica Martínez de la UDEP; este sitio solo las reproduce si cuenta con su autorización y, si no, enlaza a su página.</li>
+   <li id="n11"><strong>Satélite GOES-19.</strong> Canal infrarrojo 13 (10,3 µm) del satélite geoestacionario GOES-19 de la NOAA. Mide la temperatura de la parte alta de las nubes: cuanto más fría, más alta la nube. Topes por debajo de −50 °C suelen asociarse a nubes de tormenta, pero el umbral es orientativo y el satélite no mide lluvia; puede llover de nubes más cálidas. La imagen es la última disponible al actualizar el sitio (dos veces al día), no la de este momento. Por el ángulo de visión, la posición de los topes puede desplazarse unos pocos kilómetros.</li>
+   <li id="n12"><strong>Mapas.</strong> La línea de costa es aproximada (máscara tierra-mar de 1 km) y la ubicación de las ciudades es aproximada. El rectángulo de la cuenca alta es una simplificación. Ningún mapa de este sitio delimita zonas de peligro; para eso, consulte al CENEPRED (SIGRID) y a su municipalidad.</li>
+   <li id="n13"><strong>Caudal GloFAS.</strong> El Sistema Global de Alerta de Inundaciones de Copernicus calcula la escorrentía con el modelo de superficie HTESSEL del ECMWF y la conduce por la red de ríos con el modelo hidrológico LISFLOOD, en una malla de 0,05° (unos 5 km), con los 51 escenarios del ECMWF como entrada. Los días 16 a 30 usan pronósticos de menor resolución y son menos fiables. Los valores son promedios diarios: los picos de unas horas aparecen suavizados. Se usa la celda de 5,175°S, 80,675°O, la de mayor caudal en el entorno de la ciudad. La línea de días pasados también es una simulación, no una medición. Datos obtenidos a través del servicio Open-Meteo (licencia CC BY 4.0).</li>
+   <li id="n14"><strong>Umbrales de 2, 5 y 20 años.</strong> Calculados a partir de los caudales máximos anuales que el propio modelo simuló en esa celda entre 1997 y 2025 (29 años), con posiciones de Gringorten. Un umbral de 5 años es un caudal que el modelo alcanza, en promedio, una vez cada 5 años. Comparar el pronóstico del modelo con su propia historia evita mezclar simulaciones con mediciones; es el mismo criterio que usa GloFAS. Con solo 29 años, el umbral de 20 años es muy incierto. Como referencia, el modelo simuló picos de 4570 m³/s en 1998 y de 2569 m³/s en 2017.</li>
+   <li id="n15"><strong>Por qué no se compara con el umbral de 1900 m³/s.</strong> El umbral de inundación de 1900 m³/s (estudio de la ANIN, noviembre de 2025) se refiere a caudal medido en la ciudad. El modelo no reproduce bien las crecidas de Piura: el 27 de marzo de 2017, día del desborde, simuló 1467 m³/s, frente a 3100 a 3468 m³/s medidos según la fuente, y su pico de ese año lo ubicó el 10 de marzo. El 16 de marzo de 2023, con 1664 m³/s medidos en el puente Sánchez Cerro, simuló 795 m³/s. Entre las causas probables figuran las transferencias de agua del sistema Chira-Piura y las derivaciones de la presa Los Ejidos, que un modelo global no representa, y el paso diario del modelo. Por eso se usa como indicador de tendencia, no de nivel.</li>
+   <li id="n16"><strong>Estado de los datos.</strong> En cada actualización se verifica, por fuente, que llegaron todos los campos esperados (por ejemplo, 15 campos del ECMWF: 3 umbrales por 5 periodos), que los valores estén en rango, cuántas celdas o días tienen dato y qué tan recientes son. La antigüedad se calcula en el navegador al abrir la página: corrida del ECMWF hasta 30 horas, correcta; hasta 48, advertencia; más, error. Página: hasta 13 horas, correcta. Revisión del SENAMHI: hasta 24 horas. Si una fuente falla, se muestran los datos de la actualización anterior y se indica aquí.</li>
+   <li id="n17"><strong>Actualización.</strong> El sitio se actualiza automáticamente dos veces al día, poco después de que el ECMWF publica cada corrida. Entre una actualización y otra, los datos no cambian.</li>
+  </ol>
+ </div>
+</section>
+
+<section class="band disc" id="descargo" aria-labelledby="h-desc">
+ <div class="wrap">
+  <h2 id="h-desc">Descargo de responsabilidad</h2>
+  <ul>
+   <li>Este sitio es una iniciativa informativa independiente y no oficial. No tiene vínculo con el SENAMHI, el ENFEN, INDECI, el COER Piura, la UDEP, el ECMWF, Copernicus, la NOAA ni Open-Meteo, y no habla en su nombre.</li>
+   <li>No debe usarse como base única para decisiones de seguridad, evacuación, protección de bienes o actividades económicas. Ante una emergencia, siga las indicaciones de las autoridades.</li>
+   <li>Los pronósticos son probabilísticos e inciertos y pueden fallar, en especial para tormentas locales y para más de dos o tres días. Los datos pueden estar incompletos, desactualizados o contener errores; se muestran tal como los entregan las fuentes, con el procesamiento descrito en las notas técnicas.</li>
+   <li>La información se ofrece sin garantía de ningún tipo. Ni los responsables de este sitio ni los proveedores de los datos aceptan responsabilidad por daños derivados de su uso. Los proveedores no respaldan este sitio ni el uso que hace de sus datos.</li>
+   <li>Los mapas, ubicaciones y límites son aproximados y no constituyen mapas oficiales de peligro ni de riesgo.</li>
+  </ul>
+ </div>
+</section>
+
+<footer><div class="wrap">Contiene datos modificados del ECMWF (CC BY 4.0); datos de GloFAS, Copernicus Emergency Management Service, obtenidos vía Open-Meteo (CC BY 4.0); imágenes del satélite GOES-19 de la NOAA (dominio público); información del SENAMHI y del ENFEN, enlazada a sus fuentes; radar de la Estación Científica Ramón Mugica Martínez, UDEP (ecrmm.udep.edu.pe). <span id="stamp"></span></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+// ---- disclaimer pop-up: shown on load unless accepted in the last 24 h (per browser)
+{const KEY='lluvia-piura-descargo',dlg=$('#disc-modal');let seen=0;
+ try{seen=+localStorage.getItem(KEY)||0;}catch(e){}
+ if(dlg&&Date.now()-seen>864e5){try{dlg.showModal();}catch(e){dlg.setAttribute('open','');}}
+ const accept=()=>{try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}if(dlg.open)dlg.close();};
+ $('#dm-ok').addEventListener('click',accept);$('#dm-more').addEventListener('click',accept);}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf={format:v=>{v=Math.round(v);const t=String(Math.abs(v));return (v<0?'−':'')+(t.length>4?t.replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f'):t);}};
+const dc=v=>String(v).replace('.',',');
+const fT=(iso,o)=>new Intl.DateTimeFormat('es-PE',Object.assign({timeZone:'America/Lima'},o)).format(new Date(iso));
+const fDT=iso=>fT(iso,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
+const fD=d=>fT(d+'T12:00:00-05:00',{day:'numeric',month:'short'});
+const fHM=iso=>fT(iso,{hour:'2-digit',minute:'2-digit',hour12:false});
+const utc=s=>s&&!/Z|[+-]\d\d:\d\d$/.test(s)?s+'Z':s;
+const ageH=iso=>(Date.now()-Date.parse(utc(iso)))/36e5;
+const fAge=h=>h<1?`hace ${Math.max(1,Math.round(h*60))} min`:h<48?`hace ${Math.round(h)} h`:`hace ${Math.round(h/24)} días`;
+const pc=v=>v==null?'s/d':v+'&nbsp;%';
+const fn=n=>`<sup class="fn"><a href="#n${n}">${n}</a></sup>`;
+const cls=p=>p==null||p<10?0:p<30?1:p<50?2:p<70?3:p<90?4:5;
+const CLS_LAB=['<10 %','10–30 %','30–50 %','50–70 %','70–90 %','≥90 %'];
+const SRC={page:'Página',ecmwf:'Pronóstico ECMWF',river:'Caudal GloFAS',goes:'Satélite GOES-19',udep:'Radar UDEP',senamhi:'Recuadro SENAMHI / ENFEN',coast:'Línea de costa'};
+const lvlRiver=(q,rl)=>!rl||q==null?'':q<rl['2']?'por debajo del umbral de 2 años del modelo':q<rl['5']?'entre los umbrales de 2 y 5 años del modelo':q<rl['20']?'entre los umbrales de 5 y 20 años del modelo':'por encima del umbral de 20 años del modelo';
+
+function drawMap(box,mode,D){
+ const svg=box.querySelector('svg'),tip=box.querySelector('.tip');
+ const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const E=D.extent,px=lo=>(lo-E.lon0)/(E.lon1-E.lon0)*W,py=la=>(E.lat1-la)/(E.lat1-E.lat0)*H;
+  let s='';const coast=D.coast||[];
+  coast.forEach(l=>{if(l.length<2)return;const a=l[0],b=l[l.length-1];
+   const pts=l.map(p=>px(p[0]).toFixed(1)+','+py(p[1]).toFixed(1));pts.push(px(E.lon0-1)+','+py(b[1]),px(E.lon0-1)+','+py(a[1]));
+   s+=`<polygon points="${pts.join(' ')}" fill="var(--sea)"/>`;});
+  if(mode==='sat'&&D.goes)s+=`<image href="${D.goes.png}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
+  if(mode==='prob'&&D.ecmwf){const g=D.ecmwf.grid,h=g.dx/2;
+   g.lats.forEach((la,i)=>g.lons.forEach((lo,j)=>{const p=g.p20[i][j],c=cls(p);if(!c)return;
+    const x0=px(lo-h),x1=px(lo+h),y0=py(la+h),y1=py(la-h);
+    s+=`<rect class="cell" data-p="${p}" data-q="${g.p10[i][j]}" data-la="${la}" data-lo="${lo}" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1-x0+.5).toFixed(1)}" height="${(y1-y0+.5).toFixed(1)}" fill="var(--s${c})" fill-opacity=".88"/>`;}));}
+  coast.forEach(l=>{s+=`<polyline points="${l.map(p=>px(p[0]).toFixed(1)+','+py(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="var(--mute)" stroke-width="1.2"/>`;});
+  const B=(D.ecmwf&&D.ecmwf.basin_box)||{lat0:-5.6,lat1:-4.9,lon0:-80.25,lon1:-79.5};
+  s+=`<rect x="${px(B.lon0)}" y="${py(B.lat1)}" width="${px(B.lon1)-px(B.lon0)}" height="${py(B.lat0)-py(B.lat1)}" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+  s+=`<text x="${px(B.lon0)+5}" y="${py(B.lat0)-6}" font-size="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="3" paint-order="stroke">Cuenca alta (aprox.)</text>`;
+  const keep=W<420?['Piura','Sullana','Chulucanas','Talara','Paita','Máncora']:null;
+  (D.towns||[]).forEach(([n,la,lo])=>{if(n==='Catacaos'||n==='Huancabamba')return;const x=px(lo),y=py(la),big=n==='Piura';
+   s+=`<circle cx="${x}" cy="${y}" r="${big?4.5:3}" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.5"/>`;
+   if(keep&&!keep.includes(n))return;const left=lo>-79.7;
+   s+=`<text x="${left?x-7:x+7}" y="${y+4}" text-anchor="${left?'end':'start'}" font-size="${big?14:12}" font-weight="${big?700:500}" fill="var(--ink)" stroke="var(--bg)" stroke-width="3.5" paint-order="stroke">${esc(n)}</text>`;});
+  svg.innerHTML=s;
+ };
+ const ro=new ResizeObserver(draw);ro.observe(svg);
+ if(mode==='prob'){
+  svg.addEventListener('mousemove',e=>{const t=e.target;if(!t.classList.contains('cell')){tip.style.display='none';return;}
+   const r=box.getBoundingClientRect();tip.innerHTML=`Punto ${esc(dc(Math.abs(t.dataset.la)))}°S, ${esc(dc(Math.abs(t.dataset.lo)))}°O<br>≥ 20 mm: <b>${esc(t.dataset.p)}&nbsp;%</b> · ≥ 10 mm: ${esc(t.dataset.q)}&nbsp;%`;
+   tip.style.display='block';let x=e.clientX-r.left+12;if(x>r.width-200)x-=220;tip.style.left=x+'px';tip.style.top=(e.clientY-r.top+12)+'px';});
+  svg.addEventListener('mouseleave',()=>tip.style.display='none');
+ }
+}
+
+function drawRiver(box,R){
+ const svg=box.querySelector('svg'),tip=box.querySelector('.tip');
+ const rows=R.rows.slice(-60),n=rows.length,ti=rows.findIndex(r=>r.fc),rl=R.return_levels||{};
+ let ymax=Math.max(rl['5']?rl['5']*1.15:0,...rows.map(r=>(r.fc?r.max:r.q)||0))*1.05;
+ const step=ymax>4000?1000:ymax>1500?500:250;ymax=Math.ceil(ymax/step)*step;
+ let G={};
+ const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const m={l:58,r:14,t:16,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const x=i=>m.l+i/(n-1)*iw,y=v=>m.t+ih-Math.min(v,ymax)/ymax*ih;G={x,m,iw};
+  let s='';
+  for(let v=0;v<=ymax;v+=step)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${nf.format(v)}</text>`;
+  const fc=rows.map((r,i)=>[i,r]).filter(([i,r])=>r.fc&&r.med!=null);
+  const area=(lo,hi)=>fc.map(([i,r])=>`${x(i)},${y(r[hi])}`).join(' ')+' '+fc.slice().reverse().map(([i,r])=>`${x(i)},${y(r[lo])}`).join(' ');
+  if(fc.length){s+=`<polygon points="${area('min','max')}" fill="var(--band1)"/><polygon points="${area('p25','p75')}" fill="var(--band2)"/>`;
+   s+=`<polyline points="${fc.map(([i,r])=>`${x(i)},${y(r.med)}`).join(' ')}" fill="none" stroke="var(--ser)" stroke-width="2"/>`;}
+  const past=rows.map((r,i)=>[i,r]).filter(([i,r])=>!r.fc&&r.q!=null);
+  if(past.length)s+=`<polyline points="${past.map(([i,r])=>`${x(i)},${y(r.q)}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  [['2','2 años',.45],['5','5 años',.7],['20','20 años (incierto)',.95]].forEach(([k,lab,o])=>{const v=rl[k];if(!v||v>ymax)return;
+   s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ink)" stroke-opacity="${o}" stroke-width="1.3" stroke-dasharray="6 4"/>`;
+   s+=`<text x="${W-m.r-4}" y="${y(v)-6}" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)" stroke="var(--bg)" stroke-width="3" paint-order="stroke">Umbral de ${lab} del modelo: ${nf.format(v)}</text>`;});
+  if(ti>0)s+=`<line x1="${x(ti)}" x2="${x(ti)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--mute)" stroke-dasharray="2 3"/><text x="${x(ti)+5}" y="${m.t+12}" font-size="12" fill="var(--mute)">hoy</text>`;
+  const every=W<520?15:7;
+  rows.forEach((r,i)=>{if(i%every)return;s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(fD(r.d))}</text>`;});
+  s+=`<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-width="1" visibility="hidden"/>`;
+  svg.innerHTML=s;
+ };
+ const ro=new ResizeObserver(draw);ro.observe(svg);
+ svg.addEventListener('mousemove',e=>{if(!G.x)return;const r=box.getBoundingClientRect(),cx=e.clientX-r.left;
+  const i=Math.round((cx-G.m.l)/G.iw*(n-1));if(i<0||i>=n){tip.style.display='none';return;}
+  const d=rows[i],xh=svg.querySelector('.xh');xh.setAttribute('x1',G.x(i));xh.setAttribute('x2',G.x(i));xh.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>${esc(fT(d.d+'T12:00:00-05:00',{weekday:'short',day:'numeric',month:'short'}))}</b><br>`+(d.fc?`Mediana: ${nf.format(d.med)} m³/s<br>50 % central: ${nf.format(d.p25)}–${nf.format(d.p75)}<br>Rango: ${nf.format(d.min)}–${nf.format(d.max)}`:`Simulado: ${d.q==null?'s/d':nf.format(d.q)+' m³/s'}`);
+  tip.style.display='block';let tx=cx+14;if(tx>r.width-200)tx=cx-200;tip.style.left=tx+'px';tip.style.top='22px';});
+ svg.addEventListener('mouseleave',()=>{tip.style.display='none';const xh=svg.querySelector('.xh');if(xh)xh.setAttribute('visibility','hidden');});
+}
+
+function radar(U){
+ const box=$('#radar-box');
+ const linkCard=extra=>`<div class="card"><p style="margin:0">El radar de la UDEP muestra la lluvia que está cayendo, con imágenes nuevas cada pocos minutos y una animación de las últimas 3 horas.${extra||''}</p><ul class="links"><li><a href="${esc(U?U.page:'https://ecrmm.udep.edu.pe/Radar/lluvia.html')}">Ver radar en vivo (UDEP)</a></li></ul></div>`;
+ if(!U||U.mode==='link'){box.innerHTML=linkCard(' Este sitio no reproduce sus imágenes sin autorización de la UDEP.');return;}
+ box.innerHTML=`<div class="seg" role="group" aria-label="Vista del radar"><button type="button" id="b-now" aria-pressed="true">Imagen actual</button><button type="button" id="b-3h" aria-pressed="false">Últimas 3 horas</button></div><div class="radar"><img id="radar-img" alt="Radar de lluvias de la UDEP: tasa de precipitación en milímetros por hora sobre Piura"></div><p class="note" id="radar-note"></p><ul class="links"><li><a href="${esc(U.page)}">Radar en vivo (UDEP)</a></li></ul>`;
+ const img=$('#radar-img'),btnN=$('#b-now'),btn3=$('#b-3h');
+ if(U.mode==='live'){
+  let view='now';const set=()=>{img.src=(view==='now'?U.live_img:U.live_anim)+'?t='+Date.now();};
+  btnN.onclick=()=>{view='now';btnN.setAttribute('aria-pressed',true);btn3.setAttribute('aria-pressed',false);set();};
+  btn3.onclick=()=>{view='3h';btnN.setAttribute('aria-pressed',false);btn3.setAttribute('aria-pressed',true);set();};
+  set();setInterval(()=>{if(view==='now')set();},120000);
+  img.onerror=()=>{box.innerHTML=linkCard(' La imagen no pudo cargarse desde el servidor de la UDEP.');};
+  $('#radar-note').textContent='Imagen servida directamente por la UDEP y renovada cada 2 minutos mientras la página está abierta; la hora exacta figura en el título de la imagen.';return;}
+ const urls={},load=(k,f)=>f?(urls[k]?Promise.resolve(urls[k]):fetch(f,{cache:'no-store'}).then(r=>r.ok?r.blob():null).then(b=>b?(urls[k]=URL.createObjectURL(b)):null).catch(()=>null)):Promise.resolve(null);
+ const show=k=>{btnN.setAttribute('aria-pressed',k==='now');btn3.setAttribute('aria-pressed',k==='3h');load(k,k==='now'?U.img:U.anim).then(u=>{if(u)img.src=u;});};
+ btnN.onclick=()=>show('now');if(U.anim)btn3.onclick=()=>show('3h');else btn3.hidden=true;show('now');
+ $('#radar-note').textContent=U.time_utc?`Copia del archivo que la UDEP publicó el ${fDT(U.time_utc)} (hora de Lima), ${fAge(ageH(U.time_utc))}; la hora exacta de la medición figura en el título de la imagen. No es la imagen de este momento: para la versión en vivo, abra la página del radar.`:'Copia de la imagen del radar; la hora de la medición figura en su título.';
+}
+
+function render(D){
+ const E=D.ecmwf,R=D.river,Gs=D.goes,S=D.senamhi,U=D.udep;
+ $('#upd').textContent=`Piura · datos actualizados el ${fDT(D.generated_utc)} (hora de Lima), ${fAge(ageH(D.generated_utc))}`;
+ // ---- client-side freshness checks
+ const live=[];const add=(src,check,st,det)=>live.push({source:src,check,status:st,detail:det});
+ const gA=ageH(D.generated_utc);add('page','Antigüedad de los datos',gA<=13?'ok':gA<=26?'warn':'fail',fAge(gA));
+ if(E){const a=ageH(E.run_utc);add('ecmwf','Antigüedad de la corrida',a<=30?'ok':a<=48?'warn':'fail',`corrida del ${fDT(E.run_utc)}, ${fAge(a)}`);}
+ if(R){const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima'}).format(new Date()),f=R.rows.find(r=>r.fc);
+  add('river','Pronóstico cubre el día de hoy',f&&f.d<=today?'ok':'warn',f?`primer día: ${fD(f.d)}`:'sin pronóstico');}
+ if(Gs){const a=ageH(Gs.scan_utc);add('goes','Antigüedad de la imagen',a<=13?'ok':a<=26?'warn':'fail',`${fDT(Gs.scan_utc)}, ${fAge(a)} (no es tiempo real)`);}
+ if(S){const a=ageH(S.verified_at_utc);add('senamhi','Última revisión del aviso',a<=24?'ok':'warn',fAge(a));
+  if(S.enfen&&S.enfen.verified_at_utc){const ea=(Date.now()-Date.parse(S.enfen.fecha+'T12:00:00-05:00'))/864e5;add('senamhi','Comunicado ENFEN',ea<=16?'ok':'warn',`del ${fD(S.enfen.fecha)}${ea>16?'; puede haber uno más reciente':''}`);}}
+ const all=[...live,...(D.checks||[])].sort((a,b)=>Object.keys(SRC).indexOf(a.source)-Object.keys(SRC).indexOf(b.source));
+ const nOk=all.filter(c=>c.status==='ok').length,nW=all.filter(c=>c.status==='warn').length,nF=all.filter(c=>c.status==='fail').length;
+ $('#est-sum').textContent=`${nOk} de ${all.length} verificaciones correctas, ${nW} con advertencia, ${nF} con error.`+(D.carried_over&&D.carried_over.length?` Datos arrastrados de la actualización anterior: ${D.carried_over.map(k=>SRC[k]||k).join(', ')}.`:'');
+ const L={ok:'Correcto',warn:'Advertencia',fail:'Error'};
+ $('#htab').innerHTML='<thead><tr><th>Fuente</th><th>Verificación</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>'+all.map(c=>`<tr><td data-l="Fuente">${esc(SRC[c.source]||c.source)}</td><td data-l="Verificación">${esc(c.check)}</td><td data-l="Estado"><span class="st ${esc(c.status)}">${L[c.status]||esc(c.status)}</span></td><td data-l="Detalle">${esc(c.detail)}</td></tr>`).join('')+'</tbody>';
+ const st=$('#stale');
+ const co=(D.carried_over||[]);
+ if(gA>13||nF||co.length){st.style.display='block';if(gA>26||nF)st.classList.add('bad');
+  st.innerHTML=(gA>13?`Los datos tienen ${esc(fAge(gA).replace('hace ',''))} de antigüedad; la actualización automática puede haber fallado. `:'')+(co.length?`En la última actualización no respondieron: ${esc(co.map(k=>SRC[k]||k).join(', '))}; se muestran sus datos anteriores. `:'')+(nF?`${nF} verificación(es) con error. `:'')+'<a href="#estado">Ver estado de los datos</a>.';}
+ // ---- headline and tiles
+ let tiles='';
+ if(E){const d0=E.days[0],c=d0.city,b=d0.basin,bm=d0.basin_max,end=fT(d0.end_lima,{weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});
+  const top=Math.max(c.tpg20??0,b.tpg20??0),lvl=top>=60?'alta':top>=30?'moderada':'baja';
+  $('#headline').innerHTML=`Piura: probabilidad ${lvl} de 20 mm o más de lluvia en 24 horas${fn(6)}`;
+  $('#dek').innerHTML=`El ${pc(c.tpg20)} de los 51 escenarios del ECMWF da 20 mm o más en la ciudad entre el ${esc(fDT(d0.start_lima))} y el ${esc(fDT(d0.end_lima))}${fn(3)}; en la cuenca alta, la probabilidad media es de ${pc(b.tpg20)}${fn(5)}. Es un pronóstico de modelo: el aviso oficial está en el recuadro del SENAMHI.`;
+  tiles+=`<div class="tile"><p class="lab">Ciudad de Piura, hasta ${esc(end)}${fn(4)}</p><p class="fig-n">${pc(c.tpg20)}</p><p class="sub">probabilidad de ≥ 20 mm · ≥ 10 mm: ${pc(c.tpg10)} · ≥ 50 mm: ${pc(c.tpg50)}</p></div>`;
+  tiles+=`<div class="tile"><p class="lab">Cuenca alta, hasta ${esc(end)}${fn(5)}</p><p class="fig-n">${pc(b.tpg20)}</p><p class="sub">probabilidad media de ≥ 20 mm en ${E.basin_points||12} puntos (máx. en un punto: ${pc(bm&&bm.tpg20)}) · ≥ 10 mm: ${pc(b.tpg10)}</p></div>`;}
+ else{$('#headline').textContent='Lluvia en Piura';$('#dek').textContent='El pronóstico del ECMWF no estuvo disponible en esta actualización. Consulte el aviso oficial del SENAMHI.';}
+ if(R){const rl=R.return_levels,fc=R.rows.filter(r=>r.fc&&r.med!=null),t0=fc[0],nx=fc.slice(0,10),pk=nx.reduce((a,r)=>r.med>a.med?r:a,nx[0]);
+  if(t0)tiles+=`<div class="tile"><p class="lab">Río Piura hoy, modelo GloFAS${fn(13)}</p><p class="fig-n">${nf.format(t0.med)}&nbsp;m³/s</p><p class="sub">mediana simulada, ${esc(lvlRiver(t0.med,rl))}${fn(14)}. Máximo de la mediana en 10 días: ${nf.format(pk.med)}&nbsp;m³/s (${esc(fD(pk.d))}), ${esc(lvlRiver(pk.med,rl))}.</p></div>`;}
+ if(Gs){const sh=Gs.cold_share_city_50km;
+  tiles+=`<div class="tile"><p class="lab">Satélite, ${esc(fHM(Gs.scan_utc))} h (${esc(fAge(ageH(Gs.scan_utc)))})${fn(11)}</p><p class="fig-n">${sh==null?'s/d':dc(sh)+'&nbsp;%'}</p><p class="sub">del área a 50 km de Piura con topes de nube bajo −50 °C · tope más frío: ${dc(Gs.min_top_city_C).replace('-','−')}&nbsp;°C</p></div>`;
+  $('#cap-sat').innerHTML=`Topes de nubes a las ${esc(fHM(Gs.scan_utc))} del ${esc(fT(Gs.scan_utc,{day:'numeric',month:'short'}))} (satélite GOES-19)${fn(11)}`;
+  $('#sat-age').innerHTML=`Imagen ${esc(fAge(ageH(Gs.scan_utc)))}: es la última disponible al actualizar el sitio. Para ver el satélite en tiempo casi real: <a href="https://www.star.nesdis.noaa.gov/GOES/sector.php?sat=G19&amp;sector=nsa">NOAA, GOES-19, norte de Sudamérica</a>.`;}
+ $('#tiles').innerHTML=tiles;
+ $('#tiles-note').innerHTML=`Las cifras de las tarjetas provienen de modelos y del satélite, no de mediciones en tierra. Detalles en las notas ${fn(2)}${fn(13)}${fn(11)}.`;
+ // ---- official box
+ if(S){const a=S.aviso,fresh=ageH(S.verified_at_utc)<=24,now=Date.now();
+  const valid=a&&fresh&&a.vigencia_fin_utc&&Date.parse(utc(a.vigencia_fin_utc))>now;
+  $('#aviso').innerHTML=valid?`<span class="chip">${esc(a.nivel)}</span><strong style="margin-top:6px">${esc(a.numero)}</strong><span>Vigencia: ${esc(fDT(utc(a.vigencia_inicio_utc)))} a ${esc(fDT(utc(a.vigencia_fin_utc)))} (hora de Lima)</span><p style="margin:6px 0 0">${esc(a.texto)}</p><p class="note">Revisado ${esc(fAge(ageH(S.verified_at_utc)))}. <a href="${esc(a.fuente_url)}">Ver la fuente del aviso</a></p>`
+   :`<strong>Consulte el aviso vigente en el SENAMHI</strong><span>${esc(fresh?S.status_note:'La última revisión de este recuadro tiene más de 24 horas; no se muestra ningún aviso para evitar información desactualizada.')}</span><p class="note">Última revisión: ${esc(fDT(utc(S.verified_at_utc)))} (hora de Lima), ${esc(fAge(ageH(S.verified_at_utc)))}.</p>`;
+  $('#phone').textContent=S.phone_note||'';
+  $('#links').innerHTML=(S.links||[]).map(l=>`<li><a href="${esc(l.url)}">${esc(l.label)}</a></li>`).join('');
+  const en=S.enfen;if(en)$('#enfen').innerHTML=`<span class="chip">${esc(en.estado)}</span><span style="display:block;margin-top:8px">${esc(en.comunicado)}, ${esc(fT(en.fecha+'T12:00:00-05:00',{day:'numeric',month:'long',year:'numeric'}))}: ${esc(en.resumen)}</span><span class="note" style="display:block">Revisado ${esc(fAge(ageH(en.verified_at_utc||S.verified_at_utc)))}.</span>`;}
+ radar(U);
+ drawMap($('#map-sat'),'sat',D);drawMap($('#map-prob'),'prob',D);
+ if(E)$('#cap-prob').innerHTML=`Del ${esc(fDT(E.days[0].start_lima))} al ${esc(fDT(E.days[0].end_lima))}: probabilidad de 20 mm o más (ECMWF)${fn(2)}`;
+ $('#leg-prob').innerHTML='<span>Probabilidad</span>'+[1,2,3,4,5].map(c=>`<span><i class="sw" style="background:var(--s${c})"></i>${CLS_LAB[c]}</span>`).join('')+'<span>sin color: menos de 10 %</span>';
+ if(E){let h=`<thead><tr><th rowspan="2">Periodo de 24 h (hora de Lima)</th><th colspan="3" class="grp">Ciudad de Piura</th><th colspan="3" class="grp">Cuenca alta (promedio)</th></tr><tr>`+['≥ 10 mm','≥ 20 mm','≥ 50 mm','≥ 10 mm','≥ 20 mm','≥ 50 mm'].map(t=>`<th class="num">${t}</th>`).join('')+`</tr></thead><tbody>`;
+  E.days.forEach(d=>{h+=`<tr><td class="day">${esc(fDT(d.start_lima))} → ${esc(fT(d.end_lima,{weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}))}</td>`+['city','basin'].map(k=>['tpg10','tpg20','tpg50'].map(p=>{const v=d[k][p];return `<td class="p c${cls(v)}" title="${k==='city'?'Ciudad':'Cuenca alta, promedio'}: ${p.slice(3)} mm o más, ${v==null?'sin dato':v+' %'}">${pc(v)}</td>`;}).join('')).join('')+'</tr>';});
+  $('#ptab').innerHTML=h+'</tbody>';}
+ else $('#ptab').innerHTML='<tbody><tr><td>Pronóstico no disponible en esta actualización.</td></tr></tbody>';
+ if(R){const rl=R.return_levels||{};
+  $('#riv-dek').innerHTML=`Caudal en la ciudad según el sistema GloFAS (Copernicus), comparado con los umbrales que el propio modelo alcanza cada 2, 5 y 20 años${fn(14)}. Línea oscura: simulación de los últimos 30 días. Azul: mediana de los escenarios; franjas: 50 % central y rango completo.`;
+  $('#leg-riv').innerHTML=`<span><i class="sw" style="background:var(--ink);height:3px"></i>Simulado (pasado)</span><span><i class="sw" style="background:var(--ser);height:3px"></i>Mediana del pronóstico</span><span><i class="sw" style="background:var(--band2)"></i>50 % central</span><span><i class="sw" style="background:var(--band1)"></i>Rango de escenarios</span><span><i class="sw" style="background:var(--ink);height:2px;opacity:.6"></i>Umbrales del modelo (2, 5, 20 años)</span>`;
+  drawRiver($('#riv'),R);
+  $('#riv-ref').innerHTML=`No se dibuja el umbral de inundación de ${nf.format(R.measured_threshold)} m³/s porque se refiere a caudal medido y el modelo no reproduce bien las crecidas de Piura: el día del desborde de 2017 simuló menos de la mitad del caudal medido${fn(15)}. Use este gráfico para ver si el modelo prevé un aumento, no para leer niveles.`;
+  const fc=R.rows.filter(r=>r.fc);
+  $('#rtab').innerHTML='<thead><tr><th>Día</th><th class="num">Mediana</th><th class="num">50 % central</th><th class="num">Rango</th><th>Respecto a los umbrales del modelo</th></tr></thead><tbody>'+fc.map(r=>`<tr><td>${esc(fT(r.d+'T12:00:00-05:00',{weekday:'short',day:'numeric',month:'short'}))}</td><td class="num">${r.med==null?'s/d':nf.format(r.med)}</td><td class="num">${r.p25==null?'s/d':nf.format(r.p25)+'–'+nf.format(r.p75)}</td><td class="num">${r.min==null?'s/d':nf.format(r.min)+'–'+nf.format(r.max)}</td><td>${esc(lvlRiver(r.med,rl))}</td></tr>`).join('')+'</tbody>';}
+ else{$('#riv-dek').textContent='El caudal simulado no estuvo disponible en esta actualización.';}
+ $('#stamp').textContent=[E&&`Corrida ECMWF: ${fDT(E.run_utc)}`,Gs&&`imagen GOES-19: ${fDT(Gs.scan_utc)}`,R&&`GloFAS: ${fD(R.today)}`,`generado: ${fDT(D.generated_utc)}`].filter(Boolean).join(' · ')+' (hora de Lima).';
+}
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(render).catch(()=>{$('#headline').textContent='No se pudieron cargar los datos';$('#dek').textContent='Intente recargar la página. Para avisos oficiales, consulte el sitio del SENAMHI.';});
+}
+</script>
+</body>
+</html>

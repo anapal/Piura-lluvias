@@ -1,0 +1,7 @@
+ecmwf-opendata>=0.3
+eccodes>=2.37
+netCDF4>=1.6
+numpy>=1.26
+matplotlib>=3.8
+global-land-mask>=1.0
+pillow>=10.0
