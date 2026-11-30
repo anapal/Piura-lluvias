@@ -1,12 +1,12 @@
 name: Actualizar sitio
 
-# Runs twice a day, shortly after each ECMWF ensemble run is published
-# (00 UTC run ~08:15 UTC; 12 UTC run ~20:15 UTC). Times are UTC:
-#   08:50 UTC = 03:50 Lima   ·   20:50 UTC = 15:50 Lima
+# Tries every hour, at minute 17. GitHub often starts scheduled runs hours late, or skips
+# them, so hourly attempts keep the site fresh. ECMWF publishes a new ensemble run only twice
+# a day (00 UTC run ~08:15 UTC; 12 UTC run ~20:15 UTC); in between, refresh.py reuses the run
+# already downloaded instead of fetching it again. Free for public repositories.
 on:
   schedule:
-    - cron: "50 8 * * *"
-    - cron: "50 20 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -61,8 +61,8 @@ jobs:
         if: github.event_name == 'schedule'
         run: |
           # GitHub disables scheduled workflows in public repos after 60 days without activity.
-          # Once a week (Monday morning run) record the last run in a small file.
-          if [ "$(date -u +%u)" = "1" ] && [ "$(date -u +%H)" -lt "12" ]; then
+          # Once a week (first scheduled run on Monday) record the last run in a small file.
+          if [ "$(date -u +%u)" = "1" ] && ! grep -q "$(date -u +%Y-%m-%d)" .last_run 2>/dev/null; then
             date -u +"%Y-%m-%dT%H:%MZ" > .last_run
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

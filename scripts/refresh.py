@@ -72,6 +72,33 @@ def maybe_fail(name):
 
 
 # ------------------------------------------------------------------ ECMWF ENS
+def run_age_check(run):
+    """The 00 UTC run is published about 8 h later and replaced about 20 h after its start."""
+    age = (dt.datetime.now(UTC) - run).total_seconds() / 3600
+    check("ecmwf", "Antigüedad de la corrida", "ok" if age <= 22 else "warn",
+          f"{age:.0f} h desde el inicio de la corrida" + ("" if age <= 22 else "; puede haber una más reciente sin publicar"))
+
+
+def reuse_ecmwf(latest):
+    """The site is rebuilt every hour, but ECMWF publishes a new run only twice a day.
+    If the latest run is the one already published and it was complete, reuse it
+    instead of downloading the same fields again."""
+    old = (prev or {}).get("ecmwf")
+    run = latest.replace(tzinfo=UTC)
+    if not old or old.get("run_utc") != run.isoformat(timespec="minutes"):
+        return None
+    if old.get("fields_received") != old.get("fields_expected"):
+        return None
+    keep = {"Campos recibidos", "Valores dentro de 0–100 %", "Celdas del mapa completas",
+            "Puntos de la cuenca alta promediados"}
+    for c in (prev or {}).get("checks", []):
+        if c.get("source") == "ecmwf" and c.get("check") in keep:
+            check("ecmwf", c["check"], c["status"], c["detail"])
+    check("ecmwf", "Servidor usado", "ok", "sin corrida nueva: se reutilizan los datos ya descargados de esta corrida")
+    run_age_check(run)
+    return old
+
+
 def ecmwf():
     maybe_fail("ecmwf")
     from ecmwf.opendata import Client
@@ -82,6 +109,9 @@ def ecmwf():
         try:
             cl = Client(source=src)
             latest = cl.latest(type="ep", stream="enfo", param="tpg20", step="0-24")
+            reused = reuse_ecmwf(latest)
+            if reused:
+                return reused
             steps = STEPS_00UTC if latest.hour == 0 else STEPS_12UTC
             r = cl.retrieve(type="ep", stream="enfo", param=ECMWF_PARAMS, step=steps,
                             date=latest.strftime("%Y%m%d"), time=latest.hour, target=target)
@@ -157,6 +187,7 @@ def ecmwf():
     check("ecmwf", "Puntos de la cuenca alta promediados", "ok" if n_basin >= 9 else "warn",
           f"{n_basin} puntos de malla de 0,25°")
     check("ecmwf", "Servidor usado", "ok", "ECMWF" if used == "ecmwf" else f"espejo en la nube ({used})")
+    run_age_check(run)
     return {"run_utc": run.isoformat(timespec="minutes"), "days": days, "grid": grid,
             "basin_box": BASIN, "basin_points": n_basin, "city": CITY, "server": used,
             "fields_expected": expected, "fields_received": got}

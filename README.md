@@ -1,6 +1,6 @@
 # Lluvia en Piura
 
-A static, public dashboard on rain and river conditions for Piura, Peru, built entirely from open data. It rebuilds itself twice a day on GitHub's free infrastructure: **no server, no API keys, no paid services and no Claude usage.**
+A static, public dashboard on rain and river conditions for Piura, Peru, built entirely from open data. It rebuilds itself every hour on GitHub's free infrastructure: **no server, no API keys, no paid services and no Claude usage.**
 
 What the page shows:
 - **Rain probabilities** for Piura city and the upper Piura basin: the share of ECMWF's 51 ensemble scenarios giving at least 10, 20 or 50 mm per 24 h, over 5 days.
@@ -26,7 +26,7 @@ The workflow finds the site's own address automatically. If a data source fails 
 
 A disclaimer pop-up appears when the page loads. It returns every 24 hours per browser, and the full disclaimer stays at the bottom of the page.
 
-From then on the site updates by itself at **03:50 and 15:50 Lima time**, shortly after each new ECMWF run is published. To change the times, edit the two `cron` lines in `.github/workflows/actualizar.yml`. The times are in UTC (Lima + 5 h).
+From then on the site tries to update itself every hour (at minute 17). GitHub often starts scheduled runs late or skips them, so hourly attempts keep the data fresh. ECMWF publishes a new run only twice a day; between runs, the script reuses the forecast it already downloaded instead of fetching it again. To change the frequency, edit the `cron` line in `.github/workflows/actualizar.yml`.
 
 ## Updating the SENAMHI box (by hand)
 
