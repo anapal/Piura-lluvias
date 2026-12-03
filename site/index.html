@@ -291,7 +291,7 @@ const pc=v=>v==null?'s/d':v+'&nbsp;%';
 const fn=n=>`<sup class="fn"><a href="#n${n}">${n}</a></sup>`;
 const cls=p=>p==null||p<10?0:p<30?1:p<50?2:p<70?3:p<90?4:5;
 const CLS_LAB=['<10 %','10–30 %','30–50 %','50–70 %','70–90 %','≥90 %'];
-const SRC={page:'Página',ecmwf:'Pronóstico ECMWF',river:'Caudal GloFAS',goes:'Satélite GOES-19',udep:'Radar UDEP',senamhi:'Recuadro SENAMHI / ENFEN',coast:'Línea de costa'};
+const SRC={page:'Página',ecmwf:'Pronóstico ECMWF',river:'Caudal GloFAS',goes:'Satélite GOES-19',udep:'Radar UDEP',senamhi:'Recuadro SENAMHI / ENFEN',coast:'Línea de costa',metar:'Lluvia medida en el aeropuerto',senamhi_open:'Avisos del SENAMHI (servicios abiertos)'};
 const inBand=(q,b)=>b&&q!=null&&q>=b.low?(q>b.high?'por encima de la zona equivalente al umbral de inundación':'dentro de la zona equivalente al umbral de inundación'):'';
 const lvlRiver=(q,rl)=>!rl||q==null?'':q<rl['2']?'por debajo del umbral de 2 años del modelo':q<rl['5']?'entre los umbrales de 2 y 5 años del modelo':q<rl['20']?'entre los umbrales de 5 y 20 años del modelo':'por encima del umbral de 20 años del modelo';
 

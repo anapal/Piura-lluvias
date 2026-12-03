@@ -47,5 +47,180 @@
       "url": "https://www.gob.pe/institucion/senamhi/colecciones/1308-comunicados-enfen"
     }
   ],
-  "phone_note": "Pronóstico del SENAMHI Piura por WhatsApp (24 horas), según boletines de su Dirección Zonal 1: 949 559 198. Correo: dz101@senamhi.gob.pe"
+  "phone_note": "Pronóstico del SENAMHI Piura por WhatsApp (24 horas), según boletines de su Dirección Zonal 1: 949 559 198. Correo: dz101@senamhi.gob.pe",
+  "_instrucciones_rio": "Bloque 'rio': caudal copiado a mano de https://www.senamhi.gob.pe/?p=monitoreo-hidrologico (Dirección Zonal 01 > estación > 'Datos Horarios'). leido_lima = hora de Lima de la lectura (AAAA-MM-DDTHH:MM). serie = pares [hora de Lima, m3/s] de las últimas 48 horas, al menos uno cada 3 horas; el último par es el dato actual. pico = el máximo de la ventana que muestra el gráfico. La página oculta el bloque si leido_lima tiene más de 24 horas.",
+  "rio": {
+    "fuente": "SENAMHI, plataforma de monitoreo hidrológico (lectura manual)",
+    "leido_lima": "2026-12-03T14:30",
+    "estaciones": [
+      {
+        "id": "eguiguren",
+        "nombre": "Puente Eguiguren",
+        "donde": "en la ciudad",
+        "umbrales": {
+          "amarillo": 900,
+          "naranja": 1290,
+          "rojo": 1900
+        },
+        "pico": {
+          "t": "2026-12-01T21:00",
+          "q": 396.8
+        },
+        "serie": [
+          [
+            "2026-12-01T15:00",
+            335.5
+          ],
+          [
+            "2026-12-01T18:00",
+            375.1
+          ],
+          [
+            "2026-12-01T21:00",
+            396.8
+          ],
+          [
+            "2026-12-02T00:00",
+            378.4
+          ],
+          [
+            "2026-12-02T03:00",
+            341.6
+          ],
+          [
+            "2026-12-02T06:00",
+            298.5
+          ],
+          [
+            "2026-12-02T09:00",
+            268.1
+          ],
+          [
+            "2026-12-02T12:00",
+            257.6
+          ],
+          [
+            "2026-12-02T15:00",
+            265.5
+          ],
+          [
+            "2026-12-02T18:00",
+            298.5
+          ],
+          [
+            "2026-12-02T21:00",
+            307.1
+          ],
+          [
+            "2026-12-03T00:00",
+            301.4
+          ],
+          [
+            "2026-12-03T03:00",
+            290.0
+          ],
+          [
+            "2026-12-03T06:00",
+            272.2
+          ],
+          [
+            "2026-12-03T09:00",
+            260.2
+          ],
+          [
+            "2026-12-03T12:00",
+            242.2
+          ],
+          [
+            "2026-12-03T14:00",
+            249.8
+          ]
+        ]
+      },
+      {
+        "id": "nacara",
+        "nombre": "Puente Ñácara",
+        "donde": "río arriba",
+        "umbrales": {
+          "amarillo": 647,
+          "naranja": 830,
+          "rojo": 1100
+        },
+        "pico": {
+          "t": "2026-12-01T05:00",
+          "q": 406.6
+        },
+        "serie": [
+          [
+            "2026-12-01T15:00",
+            185.1
+          ],
+          [
+            "2026-12-01T18:00",
+            174.2
+          ],
+          [
+            "2026-12-01T21:00",
+            168.9
+          ],
+          [
+            "2026-12-02T00:00",
+            168.9
+          ],
+          [
+            "2026-12-02T03:00",
+            168.9
+          ],
+          [
+            "2026-12-02T06:00",
+            170.7
+          ],
+          [
+            "2026-12-02T09:00",
+            196.1
+          ],
+          [
+            "2026-12-02T12:00",
+            190.6
+          ],
+          [
+            "2026-12-02T15:00",
+            179.6
+          ],
+          [
+            "2026-12-02T18:00",
+            170.7
+          ],
+          [
+            "2026-12-02T21:00",
+            158.3
+          ],
+          [
+            "2026-12-03T00:00",
+            205.4
+          ],
+          [
+            "2026-12-03T03:00",
+            240.1
+          ],
+          [
+            "2026-12-03T06:00",
+            290.7
+          ],
+          [
+            "2026-12-03T09:00",
+            244.0
+          ],
+          [
+            "2026-12-03T12:00",
+            192.4
+          ],
+          [
+            "2026-12-03T13:00",
+            185.1
+          ]
+        ]
+      }
+    ]
+  }
 }

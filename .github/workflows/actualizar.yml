@@ -50,6 +50,7 @@ jobs:
         run: |
           mkdir -p _site
           cp site/index.html _site/
+          cp -r site/hoy _site/
           python scripts/refresh.py _site
           rm -rf _site/_work
 

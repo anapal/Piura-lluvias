@@ -6,7 +6,11 @@ Open sources, no API keys:
   - GloFAS v4 river discharge (Copernicus CEMS) via the Open-Meteo Flood API (CC BY 4.0)
   - NOAA GOES-19 ABI band 13 (10.3 um) cloud-top brightness temperature (public domain)
   - UDEP (ECRMM) weather radar: link only by default; embed only with permission
-SENAMHI warnings and the ENFEN status are not available as a feed; they come from
+  - Piura airport (SPUR) hourly METAR via NOAA's Aviation Weather Center (public domain)
+  - SENAMHI open OGC services (IDESEP GeoServer, declared "acceso libre" on SENAMHI's
+    interoperability platform): 24 h rain warning, very-short-term rain warning
+    (nowcasting) and active hydrological warnings
+The national SENAMHI avisos, the ENFEN status and the river flow readings come from
 senamhi_manual.json, edited by hand after verification.
 
 Usage:  python3 refresh.py OUTDIR
@@ -18,7 +22,7 @@ Environment (all optional):
   PREVIOUS_FILE local path of a previous data.json (same purpose, for testing)
   FORCE_FAIL    comma-separated source names to fail on purpose (testing)
 """
-import base64, io, json, math, os, re, sys, time, urllib.request, datetime as dt
+import base64, io, json, math, os, re, sys, time, urllib.parse, urllib.request, datetime as dt
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -353,6 +357,100 @@ def udep():
 
 
 # ------------------------------------------------------------------ coastline
+# ------------------------------------------------------------------ Piura airport (METAR)
+def metar():
+    maybe_fail("metar")
+    data = get_json("https://aviationweather.gov/api/data/metar?ids=SPUR&format=json&hours=30", tries=3, timeout=60)
+    obs = []
+    for m in data:
+        pp = re.search(r"\bPP(\d{3}|TRZ)\b", m.get("rawOb", ""))
+        mm = None if not pp else (0.05 if pp.group(1) == "TRZ" else int(pp.group(1)) / 10.0)
+        t = dt.datetime.fromisoformat(m["reportTime"].replace("Z", "+00:00"))
+        obs.append({"t": t.astimezone(UTC).isoformat(timespec="minutes"), "wx": m.get("wxString") or "", "mm": mm})
+    obs.sort(key=lambda o: o["t"], reverse=True)
+    if not obs:
+        raise RuntimeError("no METAR reports")
+    last = dt.datetime.fromisoformat(obs[0]["t"])
+    age = (NOW - last).total_seconds() / 3600
+    with_pp = sum(1 for o in obs if o["mm"] is not None)
+    check("metar", "Último reporte", "ok" if age <= 2 else "warn", f"{age:.1f} h de antigüedad")
+    check("metar", "Reportes con lluvia horaria", "ok" if with_pp >= 0.8 * len(obs) else "warn", f"{with_pp} de {len(obs)}")
+    return {"station": "SPUR", "obs": obs}
+
+
+# ------------------------------------------------------------------ SENAMHI open services (IDESEP GeoServer)
+IDESEP = "https://idesep.senamhi.gob.pe/geoserver"
+CITY_BOX = "POLYGON((-80.72 -5.26,-80.56 -5.26,-80.56 -5.12,-80.72 -5.12,-80.72 -5.26))"   # Piura, Castilla, 26 de Octubre
+
+
+def wfs(ws, layer, **kw):
+    q = {"service": "WFS", "version": "1.0.0", "request": "GetFeature", "typeName": f"{ws}:{layer}",
+         "outputFormat": "application/json", "srsName": "EPSG:4326"}
+    q.update(kw)
+    url = f"{IDESEP}/{ws}/ows?" + "&".join(f"{k}={urllib.parse.quote(str(v), safe=':,()-_.')}" for k, v in q.items())
+    return get_json(url, tries=3, timeout=60)
+
+
+def senamhi_open():
+    maybe_fail("senamhi_open")
+    out, okc = {}, 0
+    # 24 h rain warning: level at the city centre (the layer is replaced with each daily issue)
+    try:
+        j = wfs("g_prono_pp_24h", "view_aviso24h", propertyName="nivel,fecha",
+                CQL_FILTER=f"INTERSECTS(geom,POINT({CITY[1]} {CITY[0]}))")
+        lv = [int(re.sub(r"\D", "", f["properties"]["nivel"]) or 0) for f in j["features"]]
+        fecha = (j["features"][0]["properties"]["fecha"] or "")[:10] if j["features"] else None
+        out["aviso24h"] = {"nivel": max(lv) if lv else 1, "fecha": fecha}
+        age_d = (NOW.astimezone(LIMA).date() - dt.date.fromisoformat(fecha)).days if fecha else None
+        check("senamhi_open", "Aviso de lluvias 24 h", "ok" if (fecha and age_d <= 1) else "warn",
+              f"nivel {out['aviso24h']['nivel']} en la ciudad; emitido el {fecha}" if fecha else "la ciudad no está en ninguna zona con aviso")
+        okc += 1
+    except Exception as e:
+        out["aviso24h"] = None; check("senamhi_open", "Aviso de lluvias 24 h", "fail", repr(e)[:120])
+    # Active hydrological warnings in the department of Piura (Piura and Chira basins)
+    try:
+        j = wfs("g_dbphisis", "aviso_hidro_pub", CQL_FILTER="nom_departamento='PIURA'")
+        keep = ("nom_estacion", "nom_cuenca", "nivel", "color_text", "fecha_hora", "num_aviso", "titulo",
+                "peligro_nivel", "recomendacion_nivel", "nom_provincia", "nom_distrito")
+        out["hidro"] = [{k: f["properties"].get(k) for k in keep} for f in j["features"]]
+        check("senamhi_open", "Avisos hidrológicos (Piura)", "ok", f"{len(out['hidro'])} vigentes")
+        okc += 1
+    except Exception as e:
+        out["hidro"] = None; check("senamhi_open", "Avisos hidrológicos (Piura)", "fail", repr(e)[:120])
+    # Very-short-term rain warning (nowcasting): newest run that has data anywhere in Peru,
+    # then the strongest level touching the city now, in 1 h and in 2 h. Levels: 1 moderate, 2 heavy, 3 extreme.
+    try:
+        lima = NOW.astimezone(LIMA).replace(tzinfo=None)
+        run = None
+        for k in range(1, 13):                                          # up to 2 h back, every 10 min
+            t = lima - dt.timedelta(minutes=10 * k); t = t.replace(minute=t.minute // 10 * 10, second=0, microsecond=0)
+            st = t.strftime("%Y%m%d-%H%M")
+            j = wfs("g_nowcasting", "view_nowcasting", maxFeatures=1, propertyName="nivel",
+                    viewparams=f"fichero:nowcasting_{st}_analysis_{st}_web")
+            if j["features"]:
+                run = t; break
+        if run is None:
+            raise RuntimeError("no nowcasting run found in the last 2 hours")
+        st = run.strftime("%Y%m%d-%H%M"); res = {}
+        for key, mins, kind in (("ahora", 0, "analysis"), ("h1", 60, "forecast"), ("h2", 120, "forecast")):
+            vt = (run + dt.timedelta(minutes=mins)).strftime("%Y%m%d-%H%M")
+            j = wfs("g_nowcasting", "view_nowcasting", propertyName="nivel,ppmin,ppmax",
+                    viewparams=f"fichero:nowcasting_{st}_{kind}_{vt}_web",
+                    CQL_FILTER=f"nivel>=1 AND INTERSECTS(geom,{CITY_BOX})")
+            lv = [int(f["properties"]["nivel"] or 0) for f in j["features"]]
+            res[key] = max(lv) if lv else 0
+        out["nowcast"] = {"run_lima": run.isoformat(timespec="minutes"), **res}
+        age = (lima - run).total_seconds() / 60
+        check("senamhi_open", "Aviso de lluvia a muy corto plazo", "ok" if age <= 60 else "warn",
+              f"análisis de las {run:%H:%M} (hora de Lima), {age:.0f} min antes de esta actualización")
+        okc += 1
+    except Exception as e:
+        out["nowcast"] = None; check("senamhi_open", "Aviso de lluvia a muy corto plazo", "fail", repr(e)[:120])
+    if okc == 0:
+        raise RuntimeError("none of the SENAMHI open services answered")
+    return out
+
+
 def coast():
     cache = os.path.join(HERE, "coast.json")
     if os.path.exists(cache):
@@ -379,8 +477,10 @@ except Exception as e:
     if "404" not in repr(e):                       # no previous site yet (first run) is not an error
         result["errors"].append("previous: %s" % repr(e)[:150])
 
-LABEL = {"ecmwf": "Pronóstico ECMWF", "river": "Caudal GloFAS", "goes": "Satélite GOES-19", "udep": "Radar UDEP", "coast": "Línea de costa"}
-for name, fn in [("ecmwf", ecmwf), ("river", glofas), ("goes", goes), ("udep", udep), ("coast", coast)]:
+LABEL = {"ecmwf": "Pronóstico ECMWF", "river": "Caudal GloFAS", "goes": "Satélite GOES-19", "udep": "Radar UDEP", "coast": "Línea de costa",
+         "metar": "Lluvia medida en el aeropuerto", "senamhi_open": "Avisos del SENAMHI (servicios abiertos)"}
+for name, fn in [("ecmwf", ecmwf), ("river", glofas), ("goes", goes), ("udep", udep), ("coast", coast),
+                 ("metar", metar), ("senamhi_open", senamhi_open)]:
     try:
         result[name] = fn(); print("ok", name)
     except Exception as e:

@@ -8,7 +8,15 @@ What the page shows:
 - **A 30-day river forecast** from Copernicus GloFAS, read against the model's own 2-, 5- and 20-year flood levels.
 - **The UDEP radar**: a link to UDEP's live page by default, or its live image once UDEP gives permission.
 - **A SENAMHI / ENFEN box**, kept up to date by hand.
+- **SENAMHI's open warnings**, read each hour from its open OGC services: the 24 h rain warning, the very-short-term rain warning (nowcasting) and the hydrological warnings for the department.
+- **Rain measured at Piura airport** (hourly METAR).
 - **A data-health panel**, technical notes and disclaimers.
+
+## Plain-language page (test version)
+
+`site/hoy/` is a second page for readers who are not used to technical reports. It is published at `/hoy/`, carries a "versión de prueba" banner, is not linked from the main page and asks search engines not to index it. It shows, in plain Spanish: SENAMHI's 24 h warning level for the city and any river warnings; whether it is raining now at the airport; SENAMHI's nowcast for the next 2 hours, with SENAMHI's own map layers drawn live over OpenStreetMap; the chance of rain by day and part of day; the river flow read by hand; and heavy rain in the upper basin.
+
+The day-by-day forecast is fetched from Open-Meteo's ensemble API by each visitor's browser (122 members from ECMWF, NOAA GFS and DWD ICON), so it is current when the page is opened and costs nothing. Everything else comes from `data.json`, which the hourly job writes.
 
 ## Cost
 
@@ -30,7 +38,7 @@ From then on the site tries to update itself every hour (at minute 17). GitHub o
 
 ## Updating the SENAMHI box (by hand)
 
-SENAMHI does not publish its warnings in a machine-readable form, and its website blocks automated access, so the box is maintained by a person. Edit `scripts/senamhi_manual.json` directly on GitHub (the pencil icon), then commit. The site rebuilds within minutes.
+SENAMHI's numbered national avisos have no open service, and its website blocks automated access, so the box is maintained by a person. (The 24 h warning, nowcasting and hydrological warnings are read automatically from SENAMHI's open services.) Edit `scripts/senamhi_manual.json` directly on GitHub (the pencil icon), then commit. The site rebuilds within minutes.
 
 To show a warning, replace `"aviso": null` with an object like this:
 
@@ -51,6 +59,10 @@ The page enforces three safeguards:
 - It hides the warning automatically once its validity ends.
 - It marks the box as unverified when the last review is more than 24 hours old.
 - It flags the ENFEN statement as possibly outdated after 16 days.
+
+### River flow (by hand)
+
+The `rio` block in `senamhi_manual.json` holds the flow at Puente Eguiguren and Puente Ñácara, read from SENAMHI's hydrological monitoring page (Dirección Zonal 01, station, then "Datos Horarios" under the chart). Update `leido_lima` (Lima time of the reading), add the latest pairs to each `serie` (Lima time, m³/s; keep the last 48 hours, at least one every 3 hours) and update `pico` if the chart shows a new maximum. The plain-language page hides the block when `leido_lima` is more than 24 hours old.
 
 ## The UDEP radar
 
@@ -85,6 +97,10 @@ Full details are in the page's technical notes (Notas técnicas) and in `AUDIT.m
 - **ECMWF open data:** CC BY 4.0.
 - **GloFAS (Copernicus Emergency Management Service) via Open-Meteo:** CC BY 4.0.
 - **NOAA GOES-19 imagery:** public domain.
+- **SENAMHI open services** (IDESEP GeoServer, declared open access on SENAMHI's interoperability platform): attributed to SENAMHI on the page.
+- **Piura airport METAR** (CORPAC), via NOAA's Aviation Weather Center: public domain.
+- **Open-Meteo ensemble API** (plain-language page): CC BY 4.0, free for non-commercial use.
+- **OpenStreetMap** base map (plain-language page): © OpenStreetMap contributors, ODbL.
 - **SENAMHI, ENFEN and UDEP** content is linked or quoted with attribution.
 
 The site is independent and unofficial; see the disclaimer on the page.

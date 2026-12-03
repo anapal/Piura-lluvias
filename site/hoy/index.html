@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lluvia en Piura, hoy</title>
+<meta name="description" content="Lluvia ahora, avisos del SENAMHI, pronóstico por día y caudal del río Piura, en lenguaje sencillo. Sitio informativo independiente, no oficial.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+/* Same voice and palette as the technical dashboard: a sober public-service bulletin.
+   White ground, deep ink, one blue ramp for rain; yellow, orange and red only for SENAMHI warning levels.
+   Barlow Semi Condensed for headings and figures, Barlow for text. One column of bands. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#0e1a2b,#e7edf5);--mute:light-dark(#566375,#9aa7b8);
+--line:light-dark(#dfe5ec,#26313f);--panel:light-dark(#f3f6f9,#16202c);--crit:#dc3c3d;--warnc:light-dark(#a35d00,#fbb315);--warnbg:light-dark(#fff4e5,#2a2010);
+--s1:light-dark(#cce3fd,#0e3d7e);--s2:light-dark(#9dc8f7,#1757ac);--s3:light-dark(#519ced,#2370cd);--s4:light-dark(#2370cd,#519ced);--s5:light-dark(#0f4a96,#9dc8f7);
+--ser:light-dark(#257de0,#338ced);--yel:#e8c21b;--ora:#f08a24;--red:#dc3c3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif}
+.disc-top{background:var(--panel);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);font-size:14px}
+.band{padding:clamp(22px,4vw,40px) max(5vw,16px);border-top:1px solid var(--line)}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,h3,.fig-n,.say{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,46px)}
+h2{font-size:clamp(23px,4vw,30px);margin-bottom:10px}
+h3{font-size:20px;margin:18px 0 6px}
+.meta{color:var(--mute);font-size:14px;margin:0 0 8px}
+.dek{font-size:18px;margin:12px 0 0;max-width:62ch}
+.test{background:var(--warnbg);border-left:4px solid var(--warnc);border-radius:6px;padding:10px 14px;font-size:15px;margin-top:14px}
+.official{background:var(--panel)}
+.warn{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.warn:first-of-type{border-top:0}
+.lvl{flex:none;display:inline-block;min-width:86px;text-align:center;font:700 14px Barlow,sans-serif;padding:4px 8px;border-radius:4px;color:#1a1a1a;background:var(--line)}
+.lvl.l2{background:var(--yel)}.lvl.l3{background:var(--ora)}.lvl.l4{background:var(--red);color:#fff}.lvl.l1{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.warn strong{display:block;font-size:18px;line-height:1.25}
+.say{font-size:clamp(26px,5vw,34px);margin:2px 0 6px}
+.sub{font-size:15px;color:var(--mute);margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:14px}
+.tile{background:var(--panel);border-radius:8px;padding:12px 14px}
+.tiles.t3{grid-template-columns:repeat(3,1fr);gap:8px}.tiles.t3 .tile{padding:10px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line)}
+.tile .lab{font-size:14px;color:var(--mute);margin:0}
+.fig-n{font-size:clamp(26px,5vw,34px);margin:2px 0 0}
+.tile .s{font-size:14px;margin:0}
+sup.fn{font-size:11px;line-height:0;margin-left:1px}sup.fn a{text-decoration:none;font-weight:600;padding:0 2px}
+a{color:var(--ser)}a:focus-visible,button:focus-visible{outline:2px solid var(--ser);outline-offset:2px}
+.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:56px;margin:14px 0 2px}
+.strip i{display:block;background:var(--s3);border-radius:3px 3px 0 0;min-height:2px}.strip i.z{background:var(--line)}
+.stripx{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font-size:12px;color:var(--mute);text-align:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.seg button,.tab{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:8px 12px;font:600 15px Barlow,sans-serif;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"],.tab[aria-selected="true"]{border-color:var(--ser);box-shadow:0 0 0 2px var(--ser) inset}
+#nmap{height:340px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:4px -2px 14px}
+.tab{flex:none;min-width:84px;text-align:center}
+.tab b{display:block;font:700 22px "Barlow Semi Condensed",sans-serif}
+.tab .hv{display:block;font-size:12px;line-height:1.15;color:var(--warnc);min-height:28px;max-width:88px;margin:2px auto 0}
+.drops{display:flex;gap:3px;margin:6px 0 2px}.drops svg{width:22px;height:22px}
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 4px}
+.part{background:var(--panel);border-radius:6px;padding:8px 6px;text-align:center;font-size:14px}
+.part b{display:block;font:700 22px "Barlow Semi Condensed",sans-serif;margin:2px 0}
+.part .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.part .bar i{display:block;height:100%;background:var(--s3)}
+.part.past{opacity:.45}
+.water{display:flex;gap:12px;align-items:flex-start;margin-top:12px;background:var(--panel);border-radius:8px;padding:12px 14px}
+.water svg{flex:none;margin-top:2px}
+.heavy{margin-top:12px;border-radius:8px;padding:12px 14px;border-left:4px solid var(--warnc);background:var(--warnbg)}
+.heavy.low{border-left-color:var(--line);background:var(--panel)}
+.gauge{position:relative;height:16px;border-radius:3px;background:var(--panel);margin:12px 0 24px;border:1px solid var(--line)}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--s3);border-radius:3px 0 0 3px}
+.gauge .tk{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:1px}
+.gauge .tl{position:absolute;top:20px;font-size:12px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.station{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.station:first-child{border-top:0;margin-top:4px;padding-top:0}
+.spark{width:100%;height:56px;display:block;margin-top:4px}
+.steps{margin:8px 0 0;padding-left:22px;font-size:15px}
+.basin{width:100%;border-collapse:separate;border-spacing:2px;font-size:15px;margin-top:8px}
+.basin td{padding:7px 8px}.basin td.p{text-align:right;font-weight:600;border-radius:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.c0{background:var(--panel)}.c1{background:var(--s1)}.c2{background:var(--s2)}.c3{background:var(--s3)}.c4{background:var(--s4);color:light-dark(#fff,#0b1220)}.c5{background:var(--s5);color:light-dark(#fff,#0b1220)}
+details{margin-top:12px;font-size:15px}summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.notes ol{padding-left:22px}.notes li{margin:0 0 12px;font-size:15px}
+.notes li:target{background:light-dark(#fff8d6,#2a2610);outline:6px solid light-dark(#fff8d6,#2a2610)}
+.foot{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="disc-top"><div class="wrap"><b>Sitio informativo independiente, no oficial.</b> En una emergencia, siga las indicaciones de las autoridades · Defensa Civil 115 · Bomberos 116 · SAMU 106 · Policía 105</div></div>
+
+<header class="band" style="border-top:0">
+ <div class="wrap">
+  <p class="meta" id="updated">Cargando…</p>
+  <h1>Lluvia en Piura, hoy</h1>
+  <p class="dek">Lo esencial para planificar el día: los avisos del SENAMHI, si llueve ahora, si va a llover y cómo está el río.</p>
+  <div class="test"><b>Versión de prueba.</b> Esta página está en revisión; la información puede tener errores. El SENAMHI y las autoridades prevalecen siempre.</div>
+ </div>
+</header>
+
+<section class="band official">
+ <div class="wrap">
+  <h2>Avisos del SENAMHI</h2>
+  <div id="warn24"></div>
+  <div id="manual"></div>
+  <h3>Ríos de Piura</h3>
+  <div id="hidro"></div>
+  <p class="sub" id="enfen" style="margin-top:10px"></p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>¿Está lloviendo ahora?</h2>
+  <div id="nowbox">Cargando…</div>
+  <p class="sub" id="clouds" style="margin-top:12px"></p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>En las próximas 2 horas</h2>
+  <div id="nowcast">Cargando…</div>
+  <div class="seg" id="nseg" role="group" aria-label="Capa del mapa"></div>
+  <div id="nmap" aria-label="Mapa de Piura con el aviso seleccionado"></div>
+  <div class="leg" id="nleg" aria-label="Leyenda del mapa"></div>
+  <p class="sub" id="nmapnote" style="margin-top:6px"></p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>¿Va a llover en la ciudad?</h2>
+  <div class="tabs" role="tablist" id="tabs" aria-label="Días"></div>
+  <div id="day">Cargando el pronóstico…</div>
+  <details><summary>¿Qué significa «8 de cada 10»?</summary>
+   <p>El pronóstico se calcula muchas veces con pequeñas variaciones: aquí, 122 pronósticos de tres centros meteorológicos. «8 de cada 10» quiere decir que 8 de cada 10 de esos pronósticos dan lluvia: es probable, pero no seguro.<sup class="fn"><a href="#n5">5</a></sup></p>
+  </details>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>El río Piura</h2>
+  <div id="rio"></div>
+  <details><summary>Ver el caudal ahora en la web del SENAMHI</summary>
+   <ol class="steps">
+    <li>Abra la <a href="https://www.senamhi.gob.pe/?p=monitoreo-hidrologico" target="_blank" rel="noopener">plataforma de monitoreo hidrológico del SENAMHI</a>.</li>
+    <li>En el mapa, elija «Dirección Zonal 01» y la estación «Puente Eguiguren» (ciudad) o «Puente Ñácara» (río arriba), y pulse el punto.</li>
+    <li>En el gráfico, pulse «Datos Horarios» debajo de las curvas: sin ese paso solo se ven las líneas de los umbrales.</li>
+   </ol>
+  </details>
+  <h3>Lluvia fuerte en la sierra de la cuenca</h3>
+  <p class="sub">Cuando llueve fuerte en la parte alta de la cuenca, el río puede crecer en la ciudad en las horas o el día siguientes.<sup class="fn"><a href="#n8">8</a></sup></p>
+  <table class="basin" id="basin"></table>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2 style="font-size:22px">Más información</h2>
+  <ul class="links"><li><a href="../" target="_blank" rel="noopener">Panel técnico</a></li><li><a href="https://ecrmm.udep.edu.pe/Radar/lluvia.html" target="_blank" rel="noopener">Radar de la UDEP (lluvia en vivo)</a></li><li><a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico-vigente" target="_blank" rel="noopener">Avisos meteorológicos del SENAMHI</a></li></ul>
+ </div>
+</section>
+
+<section class="band notes">
+ <div class="wrap">
+  <h2 style="font-size:22px">Cómo leer esta página</h2>
+  <ol>
+   <li id="n1"><strong>Aviso de lluvias para 24 horas.</strong> Producto diario del SENAMHI con el nivel de peligro por lluvia intensa para las próximas 24 horas, tomado de sus servicios abiertos (geoservidor IDESEP) y consultado cada hora. Se muestra el nivel que corresponde al centro de la ciudad. Niveles del SENAMHI: amarillo, fenómenos peligrosos pero normales en la región; naranja, se predicen fenómenos peligrosos; rojo, se predicen fenómenos de gran magnitud.</li>
+   <li id="n2"><strong>Avisos de ríos.</strong> Avisos hidrológicos vigentes que emite la Dirección Zonal 1 del SENAMHI cuando el caudal o el nivel de un río cruza un umbral en una estación del departamento de Piura (cuencas del Piura y del Chira). Se consultan cada hora en los servicios abiertos del SENAMHI.</li>
+   <li id="n3"><strong>Lluvia ahora.</strong> Medición del aeropuerto de Piura (CORPAC), que informa cada hora la lluvia caída en la última hora. Es un solo punto: puede llover en un barrio y no en el aeropuerto. El radar de la UDEP muestra la lluvia en toda la ciudad.</li>
+   <li id="n4"><strong>Próximas 2 horas.</strong> Aviso de lluvia a muy corto plazo del SENAMHI (nowcasting): zonas con lluvia moderada, fuerte o extrema según datos del satélite GOES-19, ahora y a 1 y 2 horas. El SENAMHI lo calcula cada 10 minutos y lo describe como un producto referencial, en etapa de calibración. Esta página toma el último análisis disponible en su revisión horaria y comprueba si alguna zona con aviso toca el área urbana de Piura, Castilla y Veintiséis de Octubre.</li>
+   <li id="n5"><strong>Pronóstico por día.</strong> 122 pronósticos del ECMWF (51), la NOAA de EE. UU. (31) y el servicio meteorológico alemán DWD (40), obtenidos de Open-Meteo en el momento en que se abre la página, para los cuatro puntos de su malla más cercanos, e interpolados al centro de Piura. Lluvia en un día: 1 mm o más entre las 0:00 y las 24:00; en cada parte del día: 0,5 mm o más en esas seis horas; «hoy» cuenta solo las horas que faltan. Los modelos ven la región en cuadros de unos 25 km y pueden fallar con tormentas pequeñas.</li>
+   <li id="n6"><strong>Cantidad de lluvia.</strong> «Lo más probable» es el valor central de los pronósticos que dan lluvia; «en un día malo» es el valor que solo 1 de cada 10 pronósticos supera. 1 mm de lluvia es 1 litro por metro cuadrado. Las frases sobre charcos y calles anegadas son orientativas.</li>
+   <li id="n7"><strong>Caudal del río.</strong> Caudal medido por el SENAMHI en Puente Eguiguren (ciudad) y Puente Ñácara (río arriba), copiado a mano de su plataforma de monitoreo hidrológico, con sus umbrales amarillo, naranja y rojo. Lo que pasa por Ñácara llega a la ciudad unas 8 a 12 horas después. El dato se oculta si tiene más de 24 horas.</li>
+   <li id="n8"><strong>Sierra.</strong> Probabilidad del ECMWF de que el promedio de la cuenca alta del río Piura reciba 20 mm o más en 24 horas, de 7:00 a 7:00 como el SENAMHI. Es la misma cifra del panel técnico.</li>
+   <li id="n9"><strong>Nubes de tormenta.</strong> Satélite GOES-19 de la NOAA: proporción de la zona con topes de nube más fríos que −50 °C, que suelen asociarse a tormentas. El satélite no mide lluvia.</li>
+  </ol>
+  <p class="foot" id="foot"></p>
+ </div>
+</section>
+
+<script src="leaflet.js"></script>
+<script>
+// ------------------------------------------------------------ settings
+const CITY = {lat: -5.195, lon: -80.632};
+const GRID = [[-5.0, -80.75], [-5.0, -80.5], [-5.25, -80.75], [-5.25, -80.5]];
+const ENS_URL = "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=" + GRID.map(g => g[0]).join(",") +
+  "&longitude=" + GRID.map(g => g[1]).join(",") + "&hourly=precipitation&models=gfs025,ecmwf_ifs025,icon_seamless&forecast_days=7&timezone=America%2FLima";
+const IDESEP = "https://idesep.senamhi.gob.pe/geoserver";
+const T_DAY = 1, T_PART = 0.5, T_HEAVY = 20;
+const PARTS = [["Madrugada", 0], ["Mañana", 6], ["Tarde", 12], ["Noche", 18]];
+const RADAR = "https://ecrmm.udep.edu.pe/Radar/lluvia.html", MONITOREO = "https://www.senamhi.gob.pe/?p=monitoreo-hidrologico";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const dc = (x, d = 1) => x.toFixed(d).replace(".", ",");
+const nf = x => { const r = Math.round(x); return r < 10000 ? String(r) : String(r).replace(/\B(?=(\d{3})+(?!\d))/g, " "); };
+const fn = n => `<sup class="fn"><a href="#n${n}">${n}</a></sup>`;
+const lp = d => Object.fromEntries(new Intl.DateTimeFormat("en-CA", {timeZone: "America/Lima", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false}).formatToParts(d).map(p => [p.type, p.value]));
+const limaDate = d => { const p = lp(d); return `${p.year}-${p.month}-${p.day}`; };
+const limaHour = d => +lp(d).hour % 24;
+const fT = (d, o) => new Intl.DateTimeFormat("es-PE", {timeZone: "America/Lima", ...o}).format(d);
+const hm = d => fT(d, {hour: "2-digit", minute: "2-digit", hourCycle: "h23"});
+const lima = s => new Date(s.length <= 16 ? s + ":00-05:00" : s);          // "AAAA-MM-DDTHH:MM" in Lima time
+const wday = iso => fT(new Date(iso + "T12:00:00-05:00"), {weekday: "long"});
+const dayLong = d => fT(d, {weekday: "long", day: "numeric", month: "long"});
+const cap = s => s.replace(/^./, c => c.toUpperCase());
+const title = s => String(s || "").toLowerCase().split(" ").map(w => ["de", "del", "la", "el", "y"].includes(w) ? w : cap(w)).join(" ");
+const words = n => n >= 9 ? "casi seguro que llueve" : n >= 6 ? "probablemente llueva" : n >= 3 ? "puede llover" : n >= 1 ? "es poco probable que llueva" : "casi seguro que no llueve";
+const tenth = p => Math.round(p * 10);
+const ofTen = n => n >= 10 ? "10 de cada 10" : n <= 0 ? "menos de 1 de cada 10" : `${n} de cada 10`;
+const ago = h => h < 1 ? `hace ${Math.max(1, Math.round(h * 60))} min` : h < 36 ? `hace ${Math.round(h)} h` : `hace ${Math.round(h / 24)} días`;
+const LV = {1: ["Sin aviso", "l1"], 2: ["Amarillo", "l2"], 3: ["Naranja", "l3"], 4: ["Rojo", "l4"]};
+const LVTXT = {2: "fenómenos peligrosos pero normales en la región", 3: "se predicen fenómenos peligrosos", 4: "se predicen fenómenos de gran magnitud"};
+const NOWTXT = ["sin lluvia moderada ni más intensa", "lluvia moderada", "lluvia fuerte", "lluvia extrema"];
+const NOWSHORT = ["Sin aviso", "Lluvia moderada", "Lluvia fuerte", "Lluvia extrema"];
+const LEG = {now: [["#f5ea0d", "Lluvia moderada"], ["#ec7c28", "Lluvia fuerte"], ["#ff0000", "Lluvia extrema"]],
+  a24: [["#ffff50", "Amarillo"], ["#fec66e", "Naranja"], ["#fc5050", "Rojo"]]};   // colours of SENAMHI's own map styles
+
+// ------------------------------------------------------------ forecast (Open-Meteo ensemble, loaded in the browser)
+// Each hourly value is the rain in the hour that ENDS at the time label (Lima time).
+function summarize(points) {
+  const wts = points.map(p => {
+    const ty = (CITY.lat + 5.0) / -0.25, tx = (CITY.lon + 80.75) / 0.25;
+    return (p.latitude === -5.0 ? 1 - ty : ty) * (p.longitude === -80.75 ? 1 - tx : tx);
+  });
+  const keys = Object.keys(points[0].hourly).filter(k => k.startsWith("precipitation"));
+  const n = points[0].hourly.time.length, members = [];
+  for (const k of keys) {
+    const series = points.map(p => p.hourly[k]);
+    if (series.some(s => !s || s.some(v => v == null))) continue;
+    const v = new Float64Array(n);
+    series.forEach((s, j) => { for (let i = 0; i < n; i++) v[i] += wts[j] * s[i]; });
+    members.push(v);
+  }
+  const start = points[0].hourly.time.map(t => { const d = new Date(t + ":00-05:00"); d.setHours(d.getHours() - 1); return d; });
+  const days = {};
+  start.forEach((d, i) => { const iso = limaDate(d); ((days[iso] ||= {iso, hour: []}).hour[limaHour(d)] = i); });
+  const out = [];
+  for (const day of Object.values(days)) {
+    if (day.hour.filter(i => i != null).length < 24) continue;
+    out.push({iso: day.iso, m: members.map(m => Float32Array.from(day.hour, i => m[i]))});
+  }
+  return {members: members.length, days: out};
+}
+function stats(day, h0 = 0) {
+  const sumH = (m, a, b) => { let t = 0; for (let h = a; h < b; h++) t += m[h]; return t; };
+  const tot = day.m.map(m => sumH(m, h0, 24)).sort((a, b) => a - b);
+  const wet = tot.filter(x => x >= (h0 ? T_PART : T_DAY));
+  return {pRain: wet.length / tot.length, pHeavy: tot.filter(x => x >= T_HEAVY).length / tot.length,
+    mmIfRain: wet.length ? wet[Math.floor(wet.length / 2)] : 0, mmBad: tot[Math.floor(0.9 * (tot.length - 1))],
+    parts: PARTS.map(([, a]) => day.m.filter(m => sumH(m, Math.max(a, h0), a + 6) >= T_PART).length / day.m.length)};
+}
+
+// ------------------------------------------------------------ airport observation (METAR)
+function wxWords(wx) {
+  if (/TS/.test(wx)) return "Hay tormenta";
+  if (/\+(SH)?RA/.test(wx)) return "Está lloviendo fuerte";
+  if (/-(SH)?RA/.test(wx)) return "Está lloviendo débil";
+  if (/(^|\s)(SH)?RA/.test(wx)) return "Está lloviendo";
+  if (/DZ/.test(wx)) return "Está lloviznando";
+  if (/VCSH|VCTS/.test(wx)) return "Hay lluvia cerca del aeropuerto";
+  return null;
+}
+const amountWords = mm => mm < 0.1 ? "" : mm < 2 ? "poca lluvia" : mm < 10 ? "lluvia moderada" : mm < 20 ? "bastante lluvia" : "lluvia fuerte";
+
+// ------------------------------------------------------------ icons
+const drop = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5z" fill="${f ? "var(--s3)" : "none"}" stroke="var(--s3)" stroke-width="1.6"/></svg>`;
+const bucket = `<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M9 11h22l-3 23H12z" fill="var(--s1)" stroke="var(--s4)" stroke-width="2"/><path d="M11 19h18" stroke="var(--s4)" stroke-width="2"/></svg>`;
+
+// ------------------------------------------------------------ SENAMHI warnings
+function renderWarnings(D, nowD) {
+  const O = D.senamhi_open || {}, a = O.aviso24h;
+  if (a) {
+    const f = a.fecha ? new Date(a.fecha + "T12:00:00-05:00") : null;
+    const old = f && (new Date(limaDate(nowD) + "T12:00:00-05:00") - f) / 864e5 > 1;
+    const [lab, cls] = LV[a.nivel] || LV[1];
+    $("#warn24").innerHTML = `<div class="warn"><span class="lvl ${cls}">${esc(lab)}</span><div><strong>${a.nivel > 1 ? `Aviso de lluvias para las próximas 24 horas: nivel ${esc(lab.toLowerCase())} en la ciudad de Piura` : "Sin aviso de lluvias para las próximas 24 horas en la ciudad de Piura"}</strong>
+      <span class="sub">${a.nivel > 1 ? esc(cap(LVTXT[a.nivel])) + ". " : ""}${f ? `Emitido el ${esc(dayLong(f))}; se renueva cada día.` : ""}${old ? " Puede no ser el más reciente." : ""}${fn(1)}</span></div></div>`;
+  } else {
+    $("#warn24").innerHTML = `<p class="sub">No se pudo consultar el aviso de lluvias para 24 horas. Revise la <a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico-vigente" target="_blank" rel="noopener">web del SENAMHI</a>.</p>`;
+  }
+  // national aviso entered by hand: only if verified in the last 24 h and in force
+  const S = D.senamhi, m = S && S.aviso;
+  const okm = m && (nowD - new Date(S.verified_at_utc + "Z")) / 36e5 <= 24 && nowD >= new Date(m.vigencia_inicio_utc + "Z") && nowD <= new Date(m.vigencia_fin_utc + "Z");
+  const mc = {amarillo: "l2", naranja: "l3", rojo: "l4"}[(m && m.nivel.split(" ")[0].toLowerCase()) || ""] || "l2";
+  $("#manual").innerHTML = okm ? `<div class="warn"><span class="lvl ${mc}">${esc(m.nivel.split(" ")[0])}</span><div><strong>${esc(m.numero)}: ${esc(m.titulo)}</strong><span class="sub">${esc(m.texto)}</span></div></div>` : "";
+  // hydrological warnings in the department
+  const H = O.hidro;
+  if (!H) $("#hidro").innerHTML = `<p class="sub">No se pudo consultar los avisos de ríos.${fn(2)}</p>`;
+  else if (!H.length) $("#hidro").innerHTML = `<p class="sub">No hay avisos de crecida vigentes en los ríos del departamento de Piura.${fn(2)}</p>`;
+  else $("#hidro").innerHTML = H.slice().sort((a, b) => b.nivel - a.nivel).map(h => {
+    const lvl = {1: 2, 2: 3, 3: 4}[h.nivel] || 2, [lab, cls] = LV[lvl];
+    const rio = (h.titulo || "").match(/R[ÍI]O\s+([A-ZÁÉÍÓÚÑ ]+?)\s+-/i), est = title((h.nom_estacion || "").replace(/\bPTE\.?\s/i, "puente "));
+    const where = h.nom_distrito ? ` (distrito de ${title(h.nom_distrito)}, ${title(h.nom_provincia)})` : "";
+    const fecha = h.fecha_hora ? dayLong(new Date(h.fecha_hora.slice(0, 10) + "T12:00:00-05:00")) : "";
+    return `<div class="warn"><span class="lvl ${cls}">${esc(h.color_text ? cap(h.color_text.toLowerCase()) : lab)}</span><div><strong>Río ${esc(rio ? title(rio[1]) : "")}, estación ${esc(est)}${esc(where)}</strong>
+      <span class="sub">${esc(h.peligro_nivel || "")} ${esc(h.recomendacion_nivel || "")} Aviso N.° ${esc(h.num_aviso)}${fecha ? ", emitido el " + esc(fecha) : ""}.${fn(2)}</span></div></div>`;
+  }).join("");
+  if (S && S.enfen) $("#enfen").innerHTML = `Contexto: ${esc(S.enfen.estado)} (ENFEN, ${esc(S.enfen.comunicado)}, ${esc(fT(new Date(S.enfen.fecha + "T12:00:00-05:00"), {day: "numeric", month: "long"}))}).`;
+}
+
+// ------------------------------------------------------------ rain now
+function renderNow(D, nowD) {
+  const obs = D.metar && D.metar.obs ? D.metar.obs.map(o => ({t: new Date(o.t), wx: o.wx, mm: o.mm})) : [];
+  if (!obs.length || (nowD - obs[0].t) / 36e5 > 2.5) {
+    $("#nowbox").innerHTML = `<p class="say">Sin medición reciente</p><p class="sub">${obs.length ? "El último dato del aeropuerto es de las " + esc(hm(obs[0].t)) + ". " : ""}Para ver la lluvia ahora, abra el <a href="${RADAR}" target="_blank" rel="noopener">radar de la UDEP</a>.${fn(3)}</p>`;
+  } else {
+    const last = obs[0], w = wxWords(last.wx) || ((last.mm || 0) >= 0.1 ? "Llovió en la última hora" : null);
+    const sum24 = obs.filter(o => (nowD - o.t) / 36e5 < 24 && o.mm != null).reduce((a, o) => a + o.mm, 0);
+    const lastWet = obs.find(o => (o.mm || 0) >= 0.1 || wxWords(o.wx));
+    const since = lastWet ? (nowD - lastWet.t) / 36e5 : null;
+    const hrs = [];
+    for (let k = 11; k >= 0; k--) { const t = new Date(last.t.getTime() - k * 36e5), o = obs.find(x => Math.abs(x.t - t) < 12e5); hrs.push({t, mm: o && o.mm != null ? o.mm : null}); }
+    const mx = Math.max(2, ...hrs.map(h => h.mm || 0));
+    $("#nowbox").innerHTML = `
+     <p class="say">${esc(w || "No está lloviendo")}</p>
+     <p class="sub">En el aeropuerto de Piura, a las ${esc(hm(last.t))}.${fn(3)}</p>
+     <div class="tiles">
+      <div class="tile"><p class="lab">Última hora</p><p class="fig-n">${(last.mm || 0) >= 0.1 ? dc(last.mm) + " mm" : "0 mm"}</p></div>
+      <div class="tile"><p class="lab">Últimas 24 horas</p><p class="fig-n">${sum24 >= 0.1 ? dc(sum24) + " mm" : "0 mm"}</p><p class="s">${esc(amountWords(sum24))}</p></div>
+      ${since != null && since >= 0.9 && since < 48 ? `<div class="tile"><p class="lab">Última lluvia</p><p class="fig-n">${esc(ago(since))}</p></div>` : ""}
+     </div>
+     <div class="strip" aria-label="Lluvia medida en cada una de las últimas 12 horas">${hrs.map(h => `<i class="${(h.mm || 0) < 0.1 ? "z" : ""}" style="height:${h.mm == null ? 0 : Math.max(4, h.mm / mx * 100)}%" title="${esc(hm(h.t))}: ${h.mm == null ? "sin dato" : dc(h.mm) + " mm"}"></i>`).join("")}</div>
+     <div class="stripx">${hrs.map((h, i) => `<span>${i % 3 === 2 ? limaHour(h.t) + " h" : ""}</span>`).join("")}</div>
+     <p class="sub" style="margin-top:6px">Lluvia medida en cada una de las últimas 12 horas. Puede llover en su barrio aunque en el aeropuerto no: mire el <a href="${RADAR}" target="_blank" rel="noopener">radar de la UDEP</a>.</p>`;
+  }
+  const g = D.goes;
+  if (g && g.scan_utc) {
+    const t = new Date(g.scan_utc), age = (nowD - t) / 36e5;
+    const lvl = s => s <= 0 ? "no se ven" : s < 0.05 ? "hay algunas" : s < 0.25 ? "hay en parte de la zona" : "hay muchas";
+    $("#clouds").innerHTML = age <= 6 ? `Nubes de tormenta (satélite, ${esc(hm(t))}): ${esc(lvl(g.cold_share_city_50km))} cerca de la ciudad; en la sierra de la cuenca, ${esc(lvl(g.cold_share_basin))}.${fn(9)}` : "";
+  }
+}
+
+// ------------------------------------------------------------ next 2 hours (SENAMHI nowcasting) and map
+function renderNowcast(D, nowD) {
+  const N = D.senamhi_open && D.senamhi_open.nowcast;
+  const run = N ? lima(N.run_lima) : null, age = run ? (nowD - run) / 6e4 : 1e9;
+  if (!N || age > 100) {
+    $("#nowcast").innerHTML = `<p class="say">Sin análisis reciente</p><p class="sub">No hay un aviso de lluvia a muy corto plazo del SENAMHI de la última hora y media. Para ver la lluvia ahora, abra el <a href="${RADAR}" target="_blank" rel="noopener">radar de la UDEP</a>.${fn(4)}</p>`;
+  } else {
+    const any = Math.max(N.ahora, N.h1, N.h2);
+    const head = any === 0 ? "Sin aviso de lluvia para la ciudad" : N.ahora > 0 ? `Aviso de ${NOWTXT[N.ahora]} en la ciudad` : `Aviso de ${NOWTXT[any]} en la ciudad en ${N.h1 > 0 ? "1 hora" : "2 horas"}`;
+    const t1 = new Date(run.getTime() + 36e5), t2 = new Date(run.getTime() + 72e5);
+    $("#nowcast").innerHTML = `<p class="say">${esc(head)}</p>
+     <p class="sub">Aviso de lluvia a muy corto plazo del SENAMHI, análisis de las ${esc(hm(run))}. No incluye la lluvia débil. Producto referencial, en calibración.${fn(4)}</p>
+     <div class="tiles t3">${[["Ahora", N.ahora], ["A las " + hm(t1), N.h1], ["A las " + hm(t2), N.h2]].map(([l, v]) => `<div class="tile"><p class="lab">${esc(l)}</p><p class="s" style="font-size:17px;font-weight:600;margin-top:4px">${esc(NOWSHORT[v] || NOWSHORT[0])}</p></div>`).join("")}</div>`;
+  }
+  // map: OpenStreetMap base + SENAMHI WMS layers, drawn live in the browser
+  const map = L.map("nmap", {zoomSnap: .5, scrollWheelZoom: false}).setView([CITY.lat, CITY.lon], 9.5);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 16, attribution: "© OpenStreetMap"}).addTo(map);
+  L.circleMarker([CITY.lat, CITY.lon], {radius: 5, color: "#0e1a2b", weight: 2, fillColor: "#fff", fillOpacity: 1}).addTo(map).bindTooltip("Piura");
+  const pad = n => String(n).padStart(2, "0"), stamp = d => { const p = lp(d); return `${p.year}${p.month}${p.day}-${pad(+p.hour % 24)}${fT(d, {minute: "2-digit"}).padStart(2, "0")}`; };
+  const opts = [];
+  if (N && age <= 100) {
+    const st = stamp(run);
+    opts.push(["Ahora", "g_nowcasting", "g_nowcasting:view_nowcasting", `fichero:nowcasting_${st}_analysis_${st}_web`, `Aviso de lluvia a muy corto plazo, análisis de las ${hm(run)}.`, "now"]);
+    [1, 2].forEach(h => { const v = new Date(run.getTime() + h * 36e5); opts.push([`En ${h} hora${h > 1 ? "s" : ""}`, "g_nowcasting", "g_nowcasting:view_nowcasting", `fichero:nowcasting_${st}_forecast_${stamp(v)}_web`, `Pronóstico del aviso de lluvia a muy corto plazo para las ${hm(v)}.`, "now"]); });
+  }
+  opts.push(["Aviso 24 h", "g_prono_pp_24h", "g_prono_pp_24h:view_aviso24h", null, "Aviso de lluvias para las próximas 24 horas, por zonas; sin color, sin aviso.", "a24"]);
+  let layer = null;
+  const show = i => {
+    const [, ws, lyr, vp, note, lg] = opts[i];
+    if (layer) map.removeLayer(layer);
+    const p = {layers: lyr, format: "image/png", transparent: true, version: "1.1.1", opacity: .65, attribution: "SENAMHI"};
+    if (vp) p.viewparams = vp;
+    if (lg === "a24") p.CQL_FILTER = "nivel IN ('Nivel 2','Nivel 3','Nivel 4')";   // leave out the "no warning" zones
+    layer = L.tileLayer.wms(`${IDESEP}/${ws}/wms`, p).addTo(map);
+    $("#nleg").innerHTML = LEG[lg].map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join("");
+    $("#nmapnote").textContent = note + " Mapa del SENAMHI sobre OpenStreetMap.";
+    [...$("#nseg").children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+  };
+  $("#nseg").innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(o[0])}</button>`).join("");
+  $("#nseg").onclick = e => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); };
+  show(0);
+}
+
+// ------------------------------------------------------------ forecast
+function waterText(mm) {
+  if (mm < 1) return `<b>Menos de 1 mm</b>: apenas moja las calles.`;
+  mm = Math.round(mm); const l = mm * 60, dr = l / 200;
+  const drums = dr < 0.75 ? "menos de un cilindro de 200 litros" : dr < 1.5 ? "un cilindro de 200 litros" : `unos ${Math.round(dr)} cilindros de 200 litros`;
+  const impact = mm < 2 ? "Moja las calles." : mm < 10 ? "Deja charcos; las calles sin buen drenaje pueden anegarse." : mm < 20 ? "Pueden anegarse calles en las zonas bajas." : "Es probable que se aneguen calles en las zonas bajas y que haya inundaciones.";
+  return `<b>${mm} mm</b>: ${mm === 1 ? "1 litro" : mm + " litros"} por metro cuadrado. Un techo de 60 m² recibiría unos ${nf(l)} litros, ${drums}. ${impact}`;
+}
+function renderDay(day, todayIso, nowD, soFar) {
+  const isToday = day.iso === todayIso, h = limaHour(nowD), d = stats(day, isToday ? h : 0), n = tenth(d.pRain), nh = tenth(d.pHeavy);
+  const tomorrow = Math.round((new Date(day.iso + "T12:00:00-05:00") - new Date(todayIso + "T12:00:00-05:00")) / 864e5) === 1;
+  const name = isToday ? (h >= 18 ? "De aquí a medianoche" : "Lo que queda de hoy") : tomorrow ? "Mañana, " + wday(day.iso) : cap(wday(day.iso)) + " " + +day.iso.slice(8);
+  $("#day").innerHTML = `
+   <p class="say">${esc(name)}: ${esc(words(n))}</p>
+   <div class="drops" aria-label="${esc(ofTen(n))} pronósticos dan lluvia">${Array.from({length: 10}, (_, i) => drop(i < n)).join("")}</div>
+   <p class="sub">${esc(ofTen(n))} pronósticos dan lluvia ${isToday ? "de aquí a medianoche" : "ese día"}.${isToday && soFar != null ? ` Hoy ya cayeron ${soFar >= 0.1 ? dc(soFar) : "0"} mm en el aeropuerto.` : ""}${fn(5)}</p>
+   <div class="parts">${PARTS.map(([lab, a], i) => { const past = isToday && h >= a + 6, now = isToday && h >= a && !past, k = tenth(d.parts[i]);
+     return `<div class="part${past ? " past" : ""}">${esc(lab)}<b>${past ? "–" : k + "/10"}</b><span class="sub" style="font-size:13px">${past ? "ya pasó" : (now ? h : a) + ":00 a " + (a + 6) + ":00"}</span><div class="bar"><i style="width:${past ? 0 : k * 10}%"></i></div></div>`; }).join("")}</div>
+   ${n >= 1 ? `<div class="water">${bucket}<div><span class="sub">Si llueve, lo más probable${fn(6)}</span><br>${waterText(d.mmIfRain)}</div></div>` : ""}
+   <div class="heavy${nh < 2 ? " low" : ""}"><b>Lluvia fuerte (20 mm o más):</b> ${esc(ofTen(nh))} pronósticos.${d.mmBad >= 5 ? ` En un día malo (1 de cada 10 pronósticos) podrían caer ${dc(d.mmBad, 0)} mm o más.` : ""}</div>`;
+}
+function renderForecast(sum, nowD, D) {
+  const todayIso = limaDate(nowD), days = sum.days.filter(d => d.iso >= todayIso).slice(0, 6);
+  const st = days.map(d => stats(d, d.iso === todayIso ? limaHour(nowD) : 0));
+  const obs = D && D.metar && D.metar.obs ? D.metar.obs.map(o => ({t: new Date(o.t), mm: o.mm})) : [];
+  const soFar = obs.length && (nowD - obs[0].t) / 36e5 < 2.5 ? obs.filter(o => limaDate(new Date(o.t.getTime() - 36e5)) === todayIso && o.mm != null).reduce((a, o) => a + o.mm, 0) : null;
+  $("#tabs").innerHTML = days.map((d, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" data-i="${i}">${esc(i === 0 ? "Hoy" : cap(wday(d.iso)))}<b>${tenth(st[i].pRain)}/10</b><span class="hv">${tenth(st[i].pHeavy) >= 2 ? "posible lluvia fuerte" : ""}</span></button>`).join("");
+  $("#tabs").onclick = e => { const b = e.target.closest(".tab"); if (!b) return; [...$("#tabs").children].forEach(x => x.setAttribute("aria-selected", x === b)); renderDay(days[+b.dataset.i], todayIso, nowD, soFar); };
+  if (days.length) renderDay(days[0], todayIso, nowD, soFar);
+}
+
+// ------------------------------------------------------------ river
+function spark(serie, color) {
+  const v = serie.map(p => p[1]), t = serie.map(p => lima(p[0]).getTime());
+  const x0 = t[0], x1 = t[t.length - 1], y1 = Math.max(...v) * 1.1, W = 600, H = 56;
+  const pts = v.map((y, i) => `${((t[i] - x0) / (x1 - x0) * W).toFixed(1)},${(H - 4 - y / y1 * (H - 8)).toFixed(1)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function renderRiver(D, nowD) {
+  const R = D.senamhi && D.senamhi.rio, H = (D.senamhi_open && D.senamhi_open.hidro) || [];
+  const norm = s => (s || "").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\bPTE\.?\s/, "PUENTE ").trim();
+  if (!R) { $("#rio").innerHTML = ""; return; }
+  const read = lima(R.leido_lima), age = Math.max(0, (nowD - read) / 36e5);
+  if (age > 24) { $("#rio").innerHTML = `<p class="sub">No hay una lectura reciente del caudal. Consulte la <a href="${MONITOREO}" target="_blank" rel="noopener">plataforma del SENAMHI</a>.${fn(7)}</p>`; return; }
+  $("#rio").innerHTML = R.estaciones.map(s => {
+    const last = s.serie[s.serie.length - 1], t = lima(last[0]), q = last[1], U = s.umbrales;
+    const ref = s.serie.slice().reverse().find(p => (t - lima(p[0])) / 36e5 >= 6);
+    const ch = ref ? (q - ref[1]) / ref[1] : 0, trend = ch > 0.03 ? "subiendo" : ch < -0.03 ? "bajando" : "estable";
+    const lvl = q >= U.rojo ? "por encima del umbral rojo del SENAMHI" : q >= U.naranja ? "por encima del umbral naranja del SENAMHI" : q >= U.amarillo ? "por encima del umbral amarillo del SENAMHI" : `por debajo de los umbrales de alerta del SENAMHI (el primero es ${nf(U.amarillo)} m³/s)`;
+    const w = H.find(h => norm(h.nom_estacion) === norm(s.nombre));
+    const top = U.rojo * 1.15, pct = x => Math.min(100, x / top * 100), pk = lima(s.pico.t);
+    return `<div class="station">
+     <p class="sub" style="margin:0">${esc(s.nombre)}, ${esc(s.donde)}${w ? ` · <b style="color:var(--crit)">aviso ${esc((w.color_text || "").toLowerCase())} vigente</b>` : ""}</p>
+     <p class="say" style="font-size:clamp(24px,4.4vw,30px)">${nf(q)} m³/s, ${esc(trend)}</p>
+     <p class="sub">Dato de las ${esc(hm(t))} del ${esc(fT(t, {weekday: "long", day: "numeric"}))}; ${esc(lvl)}.${fn(7)}</p>
+     <div class="gauge" role="img" aria-label="${nf(q)} metros cúbicos por segundo; umbrales amarillo ${U.amarillo}, naranja ${U.naranja}, rojo ${U.rojo}">
+      <i style="width:${pct(q)}%"></i>
+      ${[["amarillo", "var(--yel)"], ["naranja", "var(--ora)"], ["rojo", "var(--red)"]].map(([k, c]) => `<span class="tk" style="left:${pct(U[k])}%;background:${c}"></span><span class="tl" style="left:${pct(U[k])}%">${nf(U[k])}</span>`).join("")}
+     </div>
+     ${spark(s.serie, "var(--s4)")}
+     <p class="sub" style="font-size:13px">Últimas 48 horas. Máximo de los últimos días: ${nf(s.pico.q)} m³/s el ${esc(fT(pk, {weekday: "long", day: "numeric"}))} a las ${esc(hm(pk))}.</p>
+    </div>`;
+  }).join("") + `<p class="sub" style="margin-top:12px">Lo que pasa por Ñácara llega a la ciudad unas 8 a 12 horas después. Datos copiados a mano de la web del SENAMHI ${esc(ago(age))}; pueden no ser los más recientes.</p>`;
+}
+function renderBasin(D, nowD) {
+  const rows = ((D.ecmwf && D.ecmwf.days) || []).filter(r => new Date(r.end_lima) > nowD);
+  const cls = p => p >= 80 ? "c5" : p >= 60 ? "c4" : p >= 40 ? "c3" : p >= 20 ? "c2" : p >= 5 ? "c1" : "c0";
+  $("#basin").innerHTML = rows.map(r => { const a = new Date(r.start_lima), b = new Date(r.end_lima), p = r.basin.tpg20, n = tenth(p / 100);
+    const lab = a <= nowD ? `Desde ahora hasta el ${fT(b, {weekday: "long"})} a las 7:00` : `${cap(fT(a, {weekday: "long", day: "numeric"}))}, de 7:00 a 7:00 del día siguiente`;
+    return `<tr><td>${esc(lab)}</td><td class="p ${cls(p)}">${esc(ofTen(n))}</td></tr>`; }).join("");
+}
+
+// ------------------------------------------------------------ load
+(async () => {
+  const nowD = new Date();
+  let D = {};
+  try { D = await fetch("../data.json?t=" + Date.now()).then(r => r.json()); } catch (e) { /* the forecast below still loads */ }
+  const gen = D.generated_utc ? new Date(D.generated_utc) : null;
+  $("#updated").textContent = `${cap(dayLong(nowD))}, ${hm(nowD)} (hora de Lima)` + (gen ? ` · avisos y mediciones revisados a las ${hm(gen)}` : "");
+  try { renderWarnings(D, nowD); } catch (e) { console.error(e); }
+  try { renderNow(D, nowD); } catch (e) { console.error(e); }
+  try { renderNowcast(D, nowD); } catch (e) { console.error(e); }
+  try { renderRiver(D, nowD); } catch (e) { console.error(e); }
+  try { renderBasin(D, nowD); } catch (e) { console.error(e); }
+  $("#foot").innerHTML = `Avisos y caudal: SENAMHI (servicios abiertos y plataforma de monitoreo). Pronóstico: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), con modelos del ECMWF, la NOAA y el DWD. Lluvia medida: aeropuerto de Piura (CORPAC), vía el Aviation Weather Center de la NOAA. Sierra: ECMWF. Satélite: GOES-19, NOAA. Mapa base: © OpenStreetMap.`;
+  try {
+    const ens = await fetch(ENS_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    renderForecast(summarize(ens), nowD, D);
+  } catch (e) {
+    $("#day").innerHTML = `<p class="sub">No se pudo cargar el pronóstico en este momento. Vuelva a intentarlo en unos minutos o vea el <a href="../">panel técnico</a>.</p>`;
+  }
+})();
+</script>
+</body>
+</html>
