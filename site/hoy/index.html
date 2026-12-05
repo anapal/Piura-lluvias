@@ -206,7 +206,7 @@ const lima = s => new Date(s.length <= 16 ? s + ":00-05:00" : s);          // "A
 const wday = iso => fT(new Date(iso + "T12:00:00-05:00"), {weekday: "long"});
 const dayLong = d => fT(d, {weekday: "long", day: "numeric", month: "long"});
 const cap = s => s.replace(/^./, c => c.toUpperCase());
-const title = s => String(s || "").toLowerCase().split(" ").map(w => ["de", "del", "la", "el", "y"].includes(w) ? w : cap(w)).join(" ");
+const title = s => String(s || "").toLowerCase().split(" ").map((w, i) => i > 0 && ["de", "del", "la", "el", "y"].includes(w) ? w : cap(w)).join(" ");
 const words = n => n >= 9 ? "casi seguro que llueve" : n >= 6 ? "probablemente llueva" : n >= 3 ? "puede llover" : n >= 1 ? "es poco probable que llueva" : "casi seguro que no llueve";
 const tenth = p => Math.round(p * 10);
 const ofTen = n => n >= 10 ? "10 de cada 10" : n <= 0 ? "menos de 1 de cada 10" : `${n} de cada 10`;
@@ -294,7 +294,9 @@ function renderWarnings(D, nowD) {
     const lvl = {1: 2, 2: 3, 3: 4}[h.nivel] || 2, [lab, cls] = LV[lvl];
     const rio = (h.titulo || "").match(/R[ÍI]O\s+([A-ZÁÉÍÓÚÑ ]+?)\s+-/i), est = title((h.nom_estacion || "").replace(/\bPTE\.?\s/i, "puente "));
     const where = h.nom_distrito ? ` (distrito de ${title(h.nom_distrito)}, ${title(h.nom_provincia)})` : "";
-    const fecha = h.fecha_hora ? dayLong(new Date(h.fecha_hora.slice(0, 10) + "T12:00:00-05:00")) : "";
+    // fecha_hora is UTC (a 00:00Z issue on 5 Dec appeared at 19:00 on 4 Dec, Lima time)
+    const fd = h.fecha_hora ? new Date(/Z$|[+-]\d\d:?\d\d$/.test(h.fecha_hora) ? h.fecha_hora : h.fecha_hora + "Z") : null;
+    const fecha = fd && !isNaN(fd) ? `${dayLong(fd)} a las ${hm(fd)}` : "";
     return `<div class="warn"><span class="lvl ${cls}">${esc(h.color_text ? cap(h.color_text.toLowerCase()) : lab)}</span><div><strong>Río ${esc(rio ? title(rio[1]) : "")}, estación ${esc(est)}${esc(where)}</strong>
       <span class="sub">${esc(h.peligro_nivel || "")} ${esc(h.recomendacion_nivel || "")} Aviso N.° ${esc(h.num_aviso)}${fecha ? ", emitido el " + esc(fecha) : ""}.${fn(2)}</span></div></div>`;
   }).join("");
