@@ -359,23 +359,51 @@ def udep():
 # ------------------------------------------------------------------ coastline
 # ------------------------------------------------------------------ Piura airport (METAR)
 def metar():
+    """Hourly METAR from Piura airport. The PPxxx remark is the rain in the hour ending at the report
+    (tenths of mm; PPTRZ = trace). The service keeps about 15 days, so each run rebuilds the daily
+    totals of the last 7 days from scratch; days missing from the service are carried over from the
+    previous data.json."""
     maybe_fail("metar")
-    data = get_json("https://aviationweather.gov/api/data/metar?ids=SPUR&format=json&hours=30", tries=3, timeout=60)
-    obs = []
+    data = get_json("https://aviationweather.gov/api/data/metar?ids=SPUR&format=json&hours=200", tries=3, timeout=90)
+    seen, obs = set(), []
     for m in data:
+        if m.get("metarType", "METAR") != "METAR" or m["reportTime"] in seen:
+            continue                                          # routine reports only, no duplicates
+        seen.add(m["reportTime"])
         pp = re.search(r"\bPP(\d{3}|TRZ)\b", m.get("rawOb", ""))
         mm = None if not pp else (0.05 if pp.group(1) == "TRZ" else int(pp.group(1)) / 10.0)
-        t = dt.datetime.fromisoformat(m["reportTime"].replace("Z", "+00:00"))
-        obs.append({"t": t.astimezone(UTC).isoformat(timespec="minutes"), "wx": m.get("wxString") or "", "mm": mm})
+        t = dt.datetime.fromisoformat(m["reportTime"].replace("Z", "+00:00")).astimezone(UTC)
+        obs.append({"t": t, "wx": m.get("wxString") or "", "mm": mm})
     obs.sort(key=lambda o: o["t"], reverse=True)
     if not obs:
         raise RuntimeError("no METAR reports")
-    last = dt.datetime.fromisoformat(obs[0]["t"])
+    # daily totals, calendar day in Lima time; each value belongs to the hour that ends at the report
+    today = NOW.astimezone(LIMA).date()
+    want = [today - dt.timedelta(days=k) for k in range(7, -1, -1)]
+    acc = {d: {"mm": 0.0, "n": 0, "wet": False} for d in want}
+    for o in obs:
+        d = (o["t"].astimezone(LIMA) - dt.timedelta(minutes=30)).date()
+        if d in acc and o["mm"] is not None:
+            acc[d]["mm"] += o["mm"] if o["mm"] >= 0.1 else 0.0; acc[d]["n"] += 1      # a trace counts as 0 in totals
+            acc[d]["wet"] |= o["mm"] >= 0.1 or bool(re.search(r"RA|DZ|TS", o["wx"]))
+    old = {x["d"]: x for x in ((prev or {}).get("metar") or {}).get("days", [])}
+    days = []
+    for d in want:
+        a = acc[d]; iso = d.isoformat()
+        if a["n"] == 0 and iso in old:
+            days.append(old[iso]); continue                   # not served any more: keep what we had
+        days.append({"d": iso, "mm": round(a["mm"], 1), "n": a["n"], "wet": a["wet"]})
+    last = obs[0]["t"]
     age = (NOW - last).total_seconds() / 3600
-    with_pp = sum(1 for o in obs if o["mm"] is not None)
+    recent = [o for o in obs if (NOW - o["t"]).total_seconds() <= 30 * 3600]
+    with_pp = sum(1 for o in recent if o["mm"] is not None)
+    gaps = [x["d"][5:] for x in days[:-1] if x["n"] < 20]
     check("metar", "Último reporte", "ok" if age <= 2 else "warn", f"{age:.1f} h de antigüedad")
-    check("metar", "Reportes con lluvia horaria", "ok" if with_pp >= 0.8 * len(obs) else "warn", f"{with_pp} de {len(obs)}")
-    return {"station": "SPUR", "obs": obs}
+    check("metar", "Reportes con lluvia horaria", "ok" if with_pp >= 0.8 * len(recent) else "warn", f"{with_pp} de {len(recent)} en 30 h")
+    check("metar", "Lluvia por día (7 días)", "ok" if not gaps else "warn",
+          "días completos" if not gaps else "menos de 20 horas con dato: " + ", ".join(gaps))
+    return {"station": "SPUR", "days": days,
+            "obs": [{"t": o["t"].isoformat(timespec="minutes"), "wx": o["wx"], "mm": o["mm"]} for o in recent]}
 
 
 # ------------------------------------------------------------------ SENAMHI open services (IDESEP GeoServer)

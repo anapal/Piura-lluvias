@@ -9,7 +9,7 @@ What the page shows:
 - **The UDEP radar**: a link to UDEP's live page by default, or its live image once UDEP gives permission.
 - **A SENAMHI / ENFEN box**, kept up to date by hand.
 - **SENAMHI's open warnings**, read each hour from its open OGC services: the 24 h rain warning, the very-short-term rain warning (nowcasting) and the hydrological warnings for the department.
-- **Rain measured at Piura airport** (hourly METAR).
+- **Rain measured at Piura airport** (hourly METAR), with daily totals for the last 7 days. The service keeps about 15 days of reports, so each run rebuilds the totals; a day no longer served is carried over from the previous `data.json`.
 - **A data-health panel**, technical notes and disclaimers.
 
 ## Plain-language page (test version)

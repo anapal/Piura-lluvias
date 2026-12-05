@@ -49,6 +49,15 @@ a{color:var(--ser)}a:focus-visible,button:focus-visible{outline:2px solid var(--
 .strip{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:56px;margin:14px 0 2px}
 .strip i{display:block;background:var(--s3);border-radius:3px 3px 0 0;min-height:2px}.strip i.z{background:var(--line)}
 .stripx{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font-size:12px;color:var(--mute);text-align:center}
+.wk{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
+.wd{display:flex;flex-direction:column;align-items:center;min-width:0}
+.wb{height:96px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.wb i{display:block;width:100%;background:var(--s3);border-radius:4px 4px 0 0;min-height:2px}
+.wd.z .wb i{background:var(--line)}.wd.now .wb i{background:var(--s2)}
+.wd.inc .wb i{background:repeating-linear-gradient(45deg,var(--s3) 0 3px,var(--s1) 3px 6px)}
+.wv{font:600 14px "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;margin-bottom:2px;white-space:nowrap}
+.wl{font-size:12px;color:var(--mute);margin-top:4px;white-space:nowrap;text-align:center;line-height:1.2}
+.wd.now .wl{color:var(--ink);font-weight:600}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
 .seg button,.tab{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:8px 12px;font:600 15px Barlow,sans-serif;cursor:pointer;min-height:44px}
 .seg button[aria-pressed="true"],.tab[aria-selected="true"]{border-color:var(--ser);box-shadow:0 0 0 2px var(--ser) inset}
@@ -113,6 +122,7 @@ details{margin-top:12px;font-size:15px}summary{cursor:pointer;font-weight:600;mi
  <div class="wrap">
   <h2>¿Está lloviendo ahora?</h2>
   <div id="nowbox">Cargando…</div>
+  <div id="week"></div>
   <p class="sub" id="clouds" style="margin-top:12px"></p>
  </div>
 </section>
@@ -169,7 +179,7 @@ details{margin-top:12px;font-size:15px}summary{cursor:pointer;font-weight:600;mi
   <ol>
    <li id="n1"><strong>Aviso de lluvias para 24 horas.</strong> Producto diario del SENAMHI con el nivel de peligro por lluvia intensa para las próximas 24 horas, tomado de sus servicios abiertos (geoservidor IDESEP) y consultado cada hora. Se muestra el nivel que corresponde al centro de la ciudad. Niveles del SENAMHI: amarillo, fenómenos peligrosos pero normales en la región; naranja, se predicen fenómenos peligrosos; rojo, se predicen fenómenos de gran magnitud.</li>
    <li id="n2"><strong>Avisos de ríos.</strong> Avisos hidrológicos vigentes que emite la Dirección Zonal 1 del SENAMHI cuando el caudal o el nivel de un río cruza un umbral en una estación del departamento de Piura (cuencas del Piura y del Chira). Se consultan cada hora en los servicios abiertos del SENAMHI.</li>
-   <li id="n3"><strong>Lluvia ahora.</strong> Medición del aeropuerto de Piura (CORPAC), que informa cada hora la lluvia caída en la última hora. Es un solo punto: puede llover en un barrio y no en el aeropuerto. El radar de la UDEP muestra la lluvia en toda la ciudad.</li>
+   <li id="n3"><strong>Lluvia ahora y por día.</strong> Medición del aeropuerto de Piura (CORPAC), que informa cada hora la lluvia caída en la última hora. La lluvia de cada día es la suma de esos reportes horarios entre las 0:00 y las 24:00, hora de Lima; si faltan reportes, la suma se queda corta y se marca con un asterisco. Es un solo punto: puede llover en un barrio y no en el aeropuerto, y los totales no son los datos oficiales del SENAMHI. El radar de la UDEP muestra la lluvia en toda la ciudad.</li>
    <li id="n4"><strong>Próximas 2 horas.</strong> Aviso de lluvia a muy corto plazo del SENAMHI (nowcasting): zonas con lluvia moderada, fuerte o extrema según datos del satélite GOES-19, ahora y a 1 y 2 horas. El SENAMHI lo calcula cada 10 minutos y lo describe como un producto referencial, en etapa de calibración. Esta página toma el último análisis disponible en su revisión horaria y comprueba si alguna zona con aviso toca el área urbana de Piura, Castilla y Veintiséis de Octubre.</li>
    <li id="n5"><strong>Pronóstico por día.</strong> 122 pronósticos del ECMWF (51), la NOAA de EE. UU. (31) y el servicio meteorológico alemán DWD (40), obtenidos de Open-Meteo en el momento en que se abre la página, para los cuatro puntos de su malla más cercanos, e interpolados al centro de Piura. Lluvia en un día: 1 mm o más entre las 0:00 y las 24:00; en cada parte del día: 0,5 mm o más en esas seis horas; «hoy» cuenta solo las horas que faltan. Los modelos ven la región en cuadros de unos 25 km y pueden fallar con tormentas pequeñas.</li>
    <li id="n6"><strong>Cantidad de lluvia.</strong> «Lo más probable» es el valor central de los pronósticos que dan lluvia; «en un día malo» es el valor que solo 1 de cada 10 pronósticos supera. 1 mm de lluvia es 1 litro por metro cuadrado. Las frases sobre charcos y calles anegadas son orientativas.</li>
@@ -336,6 +346,26 @@ function renderNow(D, nowD) {
   }
 }
 
+// ------------------------------------------------------------ rain per day, last 7 days (airport)
+function renderWeek(D, nowD) {
+  const W = (D.metar && D.metar.days) || [], todayIso = limaDate(nowD);
+  const days = W.filter(x => x.d <= todayIso).slice(-8);
+  if (days.length < 2) { $("#week").innerHTML = ""; return; }
+  const past = days.filter(x => x.d < todayIso), today = days.find(x => x.d === todayIso);
+  const tot = past.reduce((a, x) => a + x.mm, 0), mx = Math.max(5, ...days.map(x => x.mm));
+  const obs = (D.metar.obs || [])[0], upto = obs ? hm(new Date(obs.t)) : null;
+  const lab = mm => mm >= 0.1 ? dc(mm) : "0";
+  const inc = x => x.d < todayIso && x.n < 20;
+  const wd = iso => fT(new Date(iso + "T12:00:00-05:00"), {weekday: "short"}).replace(".", "");
+  $("#week").innerHTML = `<h3>Lluvia por día en el aeropuerto</h3>
+   <div class="wk" role="img" aria-label="Lluvia medida en el aeropuerto cada día de los últimos 7 días y hoy">${days.map(x => {
+     const now = x.d === todayIso, h = x.mm < 0.1 ? 0 : Math.max(4, x.mm / mx * 100);
+     return `<div class="wd${x.mm < 0.1 ? " z" : ""}${now ? " now" : ""}${inc(x) ? " inc" : ""}" title="${esc(cap(dayLong(new Date(x.d + "T12:00:00-05:00"))))}: ${lab(x.mm)} mm (${x.n} horas con dato)">
+       <div class="wb"><span class="wv">${lab(x.mm)}${inc(x) ? "*" : ""}</span><i style="height:${h}%"></i></div>
+       <span class="wl">${now ? "hoy" : esc(wd(x.d))}<br>${+x.d.slice(8)}</span></div>`; }).join("")}</div>
+   <p class="sub" style="margin-top:6px">Milímetros por día, de 0:00 a 24:00. Últimos 7 días: ${lab(tot)} mm en total${today ? `; hoy${upto ? ", hasta las " + esc(upto) : ""}: ${lab(today.mm)} mm` : ""}.${past.some(inc) ? " * Faltan horas de medición ese día: la cifra real puede ser mayor." : ""} Es una estimación de un solo punto.${fn(3)}</p>`;
+}
+
 // ------------------------------------------------------------ next 2 hours (SENAMHI nowcasting) and map
 function renderNowcast(D, nowD) {
   const N = D.senamhi_open && D.senamhi_open.nowcast;
@@ -460,6 +490,7 @@ function renderBasin(D, nowD) {
   $("#updated").textContent = `${cap(dayLong(nowD))}, ${hm(nowD)} (hora de Lima)` + (gen ? ` · avisos y mediciones revisados a las ${hm(gen)}` : "");
   try { renderWarnings(D, nowD); } catch (e) { console.error(e); }
   try { renderNow(D, nowD); } catch (e) { console.error(e); }
+  try { renderWeek(D, nowD); } catch (e) { console.error(e); }
   try { renderNowcast(D, nowD); } catch (e) { console.error(e); }
   try { renderRiver(D, nowD); } catch (e) { console.error(e); }
   try { renderBasin(D, nowD); } catch (e) { console.error(e); }
