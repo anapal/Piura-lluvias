@@ -455,7 +455,7 @@ function renderRiver(D, nowD) {
   if (age > 24) { $("#rio").innerHTML = `<p class="sub">No hay una lectura reciente del caudal. Consulte la <a href="${MONITOREO}" target="_blank" rel="noopener">plataforma del SENAMHI</a>.${fn(7)}</p>`; return; }
   $("#rio").innerHTML = R.estaciones.map(s => {
     const last = s.serie[s.serie.length - 1], t = lima(last[0]), q = last[1], U = s.umbrales;
-    const ref = s.serie.slice().reverse().find(p => (t - lima(p[0])) / 36e5 >= 6);
+    const ref = s.serie.slice().reverse().find(p => (t - lima(p[0])) / 36e5 >= 2);   // trend over the last 2 to 3 hours
     const ch = ref ? (q - ref[1]) / ref[1] : 0, trend = ch > 0.03 ? "subiendo" : ch < -0.03 ? "bajando" : "estable";
     const lvl = q >= U.rojo ? "por encima del umbral rojo del SENAMHI" : q >= U.naranja ? "por encima del umbral naranja del SENAMHI" : q >= U.amarillo ? "por encima del umbral amarillo del SENAMHI" : `por debajo de los umbrales de alerta del SENAMHI (el primero es ${nf(U.amarillo)} m³/s)`;
     const w = H.find(h => norm(h.nom_estacion) === norm(s.nombre));
