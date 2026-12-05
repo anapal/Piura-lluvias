@@ -51,7 +51,7 @@
   "_instrucciones_rio": "Bloque 'rio': caudal copiado a mano de https://www.senamhi.gob.pe/?p=monitoreo-hidrologico (Dirección Zonal 01 > estación > 'Datos Horarios'). leido_lima = hora de Lima de la lectura (AAAA-MM-DDTHH:MM). serie = pares [hora de Lima, m3/s] de las últimas 48 horas, al menos uno cada 3 horas; el último par es el dato actual. pico = el máximo de la ventana que muestra el gráfico. La página oculta el bloque si leido_lima tiene más de 24 horas.",
   "rio": {
     "fuente": "SENAMHI, plataforma de monitoreo hidrológico (lectura manual)",
-    "leido_lima": "2026-12-04T21:20",
+    "leido_lima": "2026-12-05T10:07",
     "estaciones": [
       {
         "id": "eguiguren",
@@ -63,30 +63,10 @@
           "rojo": 1900
         },
         "pico": {
-          "t": "2026-12-04T21:00",
-          "q": 493.1
+          "t": "2026-12-05T10:00",
+          "q": 549.3
         },
         "serie": [
-          [
-            "2026-12-02T21:00",
-            307.1
-          ],
-          [
-            "2026-12-03T00:00",
-            301.4
-          ],
-          [
-            "2026-12-03T03:00",
-            290
-          ],
-          [
-            "2026-12-03T06:00",
-            272.2
-          ],
-          [
-            "2026-12-03T09:00",
-            260.2
-          ],
           [
             "2026-12-03T12:00",
             242.2
@@ -134,6 +114,26 @@
           [
             "2026-12-04T21:00",
             493.1
+          ],
+          [
+            "2026-12-05T00:00",
+            520.7
+          ],
+          [
+            "2026-12-05T03:00",
+            539
+          ],
+          [
+            "2026-12-05T06:00",
+            543.1
+          ],
+          [
+            "2026-12-05T09:00",
+            543.1
+          ],
+          [
+            "2026-12-05T10:00",
+            549.3
           ]
         ]
       },
@@ -147,26 +147,10 @@
           "rojo": 1100
         },
         "pico": {
-          "t": "2026-12-04T05:00",
-          "q": 392.9
+          "t": "2026-12-05T07:00",
+          "q": 543.1
         },
         "serie": [
-          [
-            "2026-12-02T21:00",
-            158.3
-          ],
-          [
-            "2026-12-03T00:00",
-            205.4
-          ],
-          [
-            "2026-12-03T03:00",
-            240.1
-          ],
-          [
-            "2026-12-03T06:00",
-            290.7
-          ],
           [
             "2026-12-03T09:00",
             244
@@ -216,8 +200,24 @@
             240.1
           ],
           [
-            "2026-12-04T20:00",
-            278.3
+            "2026-12-04T21:00",
+            299
+          ],
+          [
+            "2026-12-05T00:00",
+            411.2
+          ],
+          [
+            "2026-12-05T03:00",
+            481.8
+          ],
+          [
+            "2026-12-05T06:00",
+            538.1
+          ],
+          [
+            "2026-12-05T09:00",
+            496.3
           ]
         ]
       }
