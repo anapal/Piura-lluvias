@@ -51,7 +51,7 @@
   "_instrucciones_rio": "Bloque 'rio': caudal copiado a mano de https://www.senamhi.gob.pe/?p=monitoreo-hidrologico (Dirección Zonal 01 > estación > 'Datos Horarios'). leido_lima = hora de Lima de la lectura (AAAA-MM-DDTHH:MM). serie = pares [hora de Lima, m3/s] de las últimas 48 horas, al menos uno cada 3 horas; el último par es el dato actual. pico = el máximo de la ventana que muestra el gráfico. La página oculta el bloque si leido_lima tiene más de 24 horas.",
   "rio": {
     "fuente": "SENAMHI, plataforma de monitoreo hidrológico (lectura manual)",
-    "leido_lima": "2026-12-05T10:07",
+    "leido_lima": "2026-12-05T17:52",
     "estaciones": [
       {
         "id": "eguiguren",
@@ -67,14 +67,6 @@
           "q": 549.3
         },
         "serie": [
-          [
-            "2026-12-03T12:00",
-            242.2
-          ],
-          [
-            "2026-12-03T15:00",
-            256.3
-          ],
           [
             "2026-12-03T18:00",
             285.8
@@ -132,8 +124,16 @@
             543.1
           ],
           [
-            "2026-12-05T10:00",
-            549.3
+            "2026-12-05T12:00",
+            543.1
+          ],
+          [
+            "2026-12-05T15:00",
+            536.9
+          ],
+          [
+            "2026-12-05T17:00",
+            543.1
           ]
         ]
       },
@@ -151,18 +151,6 @@
           "q": 543.1
         },
         "serie": [
-          [
-            "2026-12-03T09:00",
-            244
-          ],
-          [
-            "2026-12-03T12:00",
-            192.4
-          ],
-          [
-            "2026-12-03T15:00",
-            172.4
-          ],
           [
             "2026-12-03T18:00",
             186.9
@@ -218,6 +206,18 @@
           [
             "2026-12-05T09:00",
             496.3
+          ],
+          [
+            "2026-12-05T12:00",
+            357.1
+          ],
+          [
+            "2026-12-05T15:00",
+            299
+          ],
+          [
+            "2026-12-05T17:00",
+            301.1
           ]
         ]
       }
