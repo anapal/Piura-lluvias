@@ -51,7 +51,7 @@
   "_instrucciones_rio": "Bloque 'rio': caudal copiado a mano de https://www.senamhi.gob.pe/?p=monitoreo-hidrologico (Dirección Zonal 01 > estación > 'Datos Horarios'). leido_lima = hora de Lima de la lectura (AAAA-MM-DDTHH:MM). serie = pares [hora de Lima, m3/s] de las últimas 48 horas, al menos uno cada 3 horas; el último par es el dato actual. pico = el máximo de la ventana que muestra el gráfico. La página oculta el bloque si leido_lima tiene más de 24 horas.",
   "rio": {
     "fuente": "SENAMHI, plataforma de monitoreo hidrológico (lectura manual)",
-    "leido_lima": "2026-12-10T14:34",
+    "leido_lima": "2026-12-10T16:22",
     "estaciones": [
       {
         "id": "eguiguren",
@@ -67,10 +67,6 @@
           "q": 1048.3
         },
         "serie": [
-          [
-            "2026-12-08T15:00",
-            590.6
-          ],
           [
             "2026-12-08T18:00",
             658.7
@@ -132,8 +128,12 @@
             898.5
           ],
           [
-            "2026-12-10T14:00",
-            834.4
+            "2026-12-10T15:00",
+            807.9
+          ],
+          [
+            "2026-12-10T16:00",
+            838.8
           ]
         ]
       },
@@ -216,8 +216,8 @@
             250
           ],
           [
-            "2026-12-10T13:00",
-            244
+            "2026-12-10T15:00",
+            234.2
           ]
         ]
       }
