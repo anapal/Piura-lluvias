@@ -51,7 +51,7 @@
   "_instrucciones_rio": "Bloque 'rio': caudal copiado a mano de https://www.senamhi.gob.pe/?p=monitoreo-hidrologico (Dirección Zonal 01 > estación > 'Datos Horarios'). leido_lima = hora de Lima de la lectura (AAAA-MM-DDTHH:MM). serie = pares [hora de Lima, m3/s] de las últimas 48 horas, al menos uno cada 3 horas; el último par es el dato actual. pico = el máximo de la ventana que muestra el gráfico. La página oculta el bloque si leido_lima tiene más de 24 horas.",
   "rio": {
     "fuente": "SENAMHI, plataforma de monitoreo hidrológico (lectura manual)",
-    "leido_lima": "2026-12-12T13:32",
+    "leido_lima": "2026-12-13T02:45",
     "estaciones": [
       {
         "id": "eguiguren",
@@ -67,22 +67,6 @@
           "q": 1048.3
         },
         "serie": [
-          [
-            "2026-12-10T15:00",
-            807.9
-          ],
-          [
-            "2026-12-10T18:00",
-            752.9
-          ],
-          [
-            "2026-12-10T21:00",
-            728.4
-          ],
-          [
-            "2026-12-11T00:00",
-            677.5
-          ],
           [
             "2026-12-11T03:00",
             632.9
@@ -132,8 +116,24 @@
             518.5
           ],
           [
-            "2026-12-12T13:00",
-            473.3
+            "2026-12-12T15:00",
+            407.2
+          ],
+          [
+            "2026-12-12T18:00",
+            350.6
+          ],
+          [
+            "2026-12-12T21:00",
+            308.4
+          ],
+          [
+            "2026-12-13T00:00",
+            257.1
+          ],
+          [
+            "2026-12-13T02:00",
+            276
           ]
         ]
       },
@@ -151,26 +151,6 @@
           "q": 496.3
         },
         "serie": [
-          [
-            "2026-12-10T12:00",
-            250
-          ],
-          [
-            "2026-12-10T15:00",
-            234.2
-          ],
-          [
-            "2026-12-10T18:00",
-            346.1
-          ],
-          [
-            "2026-12-10T21:00",
-            299
-          ],
-          [
-            "2026-12-11T00:00",
-            252
-          ],
           [
             "2026-12-11T03:00",
             359.3
@@ -218,6 +198,26 @@
           [
             "2026-12-12T12:00",
             228.4
+          ],
+          [
+            "2026-12-12T15:00",
+            234.2
+          ],
+          [
+            "2026-12-12T18:00",
+            266
+          ],
+          [
+            "2026-12-12T21:00",
+            350.5
+          ],
+          [
+            "2026-12-13T00:00",
+            288.6
+          ],
+          [
+            "2026-12-13T02:00",
+            250
           ]
         ]
       }
