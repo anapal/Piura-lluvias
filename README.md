@@ -62,7 +62,7 @@ The page enforces three safeguards:
 
 ### River flow (by hand)
 
-The `rio` block in `senamhi_manual.json` holds the flow at Puente Eguiguren and Puente Ñácara, read from SENAMHI's hydrological monitoring page (Dirección Zonal 01, station, then "Datos Horarios" under the chart). Update `leido_lima` (Lima time of the reading), add the latest pairs to each `serie` (Lima time, m³/s; keep the last 48 hours, at least one every 3 hours) and update `pico` if the chart shows a new maximum. The plain-language page hides the block when `leido_lima` is more than 24 hours old.
+The `rio` block in `senamhi_manual.json` holds the flow at Puente Eguiguren, Tambogrande and Puente Ñácara, read from SENAMHI's hydrological monitoring page (Dirección Zonal 01, station, then "Datos Horarios" under the chart). Update `leido_lima` (Lima time of the reading), add the latest pairs to each `serie` (Lima time, m³/s; keep the last 48 hours, at least one every 3 hours) and update `pico` if the chart shows a new maximum. The plain-language page hides the block when `leido_lima` is more than 24 hours old.
 
 ## The UDEP radar
 

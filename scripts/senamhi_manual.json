@@ -48,10 +48,10 @@
     }
   ],
   "phone_note": "Pronóstico del SENAMHI Piura por WhatsApp (24 horas), según boletines de su Dirección Zonal 1: 949 559 198. Correo: dz101@senamhi.gob.pe",
-  "_instrucciones_rio": "Bloque 'rio': caudal copiado a mano de https://www.senamhi.gob.pe/?p=monitoreo-hidrologico (Dirección Zonal 01 > estación > 'Datos Horarios'). leido_lima = hora de Lima de la lectura (AAAA-MM-DDTHH:MM). serie = pares [hora de Lima, m3/s] de las últimas 48 horas, al menos uno cada 3 horas; el último par es el dato actual. pico = el máximo de la ventana que muestra el gráfico. La página oculta el bloque si leido_lima tiene más de 24 horas.",
+  "_instrucciones_rio": "Bloque 'rio': caudal copiado a mano de https://www.senamhi.gob.pe/?p=monitoreo-hidrologico (Dirección Zonal 01 > estación (Puente Eguiguren, Tambogrande o Puente Ñácara) > 'Datos Horarios'). leido_lima = hora de Lima de la lectura (AAAA-MM-DDTHH:MM). serie = pares [hora de Lima, m3/s] de las últimas 48 horas, al menos uno cada 3 horas; el último par es el dato actual. pico = el máximo de la ventana que muestra el gráfico. La página oculta el bloque si leido_lima tiene más de 24 horas.",
   "rio": {
     "fuente": "SENAMHI, plataforma de monitoreo hidrológico (lectura manual)",
-    "leido_lima": "2026-12-14T13:38",
+    "leido_lima": "2026-12-14T13:54",
     "estaciones": [
       {
         "id": "eguiguren",
@@ -134,6 +134,90 @@
           [
             "2026-12-14T13:00",
             201.4
+          ]
+        ]
+      },
+      {
+        "id": "tambogrande",
+        "nombre": "Tambogrande",
+        "donde": "río arriba, entre Ñácara y la ciudad",
+        "umbrales": {
+          "amarillo": 760,
+          "naranja": 1100,
+          "rojo": 1600
+        },
+        "pico": {
+          "t": "2026-12-11T17:00",
+          "q": 919.7
+        },
+        "serie": [
+          [
+            "2026-12-12T15:00",
+            447
+          ],
+          [
+            "2026-12-12T18:00",
+            427.6
+          ],
+          [
+            "2026-12-12T21:00",
+            523.8
+          ],
+          [
+            "2026-12-13T00:00",
+            643.5
+          ],
+          [
+            "2026-12-13T03:00",
+            672.3
+          ],
+          [
+            "2026-12-13T06:00",
+            629.4
+          ],
+          [
+            "2026-12-13T09:00",
+            545.8
+          ],
+          [
+            "2026-12-13T12:00",
+            505.3
+          ],
+          [
+            "2026-12-13T15:00",
+            464
+          ],
+          [
+            "2026-12-13T18:00",
+            427.6
+          ],
+          [
+            "2026-12-13T21:00",
+            411.5
+          ],
+          [
+            "2026-12-14T00:00",
+            385.4
+          ],
+          [
+            "2026-12-14T03:00",
+            367.9
+          ],
+          [
+            "2026-12-14T06:00",
+            365.4
+          ],
+          [
+            "2026-12-14T09:00",
+            360.5
+          ],
+          [
+            "2026-12-14T12:00",
+            350.8
+          ],
+          [
+            "2026-12-14T13:00",
+            350.8
           ]
         ]
       },
