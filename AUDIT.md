@@ -66,6 +66,16 @@ Severity: **H** = could mislead a reader's decisions · **M** = inaccurate or un
 | 36 | Rain per day | The plain-language page showed only the last 12 hours of measured rain. | L | Daily totals for the last 7 days and today, summed from the hourly METAR reports (Lima calendar day; the value of each report belongs to the hour ending at it; a trace counts as 0). Days with fewer than 20 hourly reports are marked, because the sum then falls short. |
 | 35 | River flow | Measured flow at Puente Eguiguren and Ñácara is shown only as an interactive chart on SENAMHI's site, with no open service. | M | Copied by hand into `senamhi_manual.json` (`rio` block). The page hides it when the reading is more than 24 hours old and explains how to read the chart on SENAMHI's site. |
 
+## Revision of 18 Dec 2026 (advanced mode, experimental)
+
+| # | Component | Finding | Sev. | Fix |
+|---|---|---|---|---|
+| 37 | Scope | The user asked to reverse-engineer MeteoPiura and add its features as an advanced mode. Its source is public (MIT), so it was reviewed with ordinary repository tools. Its river points, reservoir data and SENAMHI station rain come from automated browsers and a personal computer, not from open services. | M | Only open-source features were added (see README, "Advanced mode"); the rest is listed on the page with the reason. |
+| 38 | Semáforo | MeteoPiura's light ignores SENAMHI's forecast warning, so it can show green on a day with a red 24 h warning. | M | Measured conditions and SENAMHI's warning are shown side by side, with a sentence explaining that they can differ. |
+| 39 | Airport rain | Tumbes airport closes at night; its first morning report carried 67.2 mm for the whole night (PP672 "EN LA NOCHE"), which a per-hour reading would misstate. | M | Reports after a gap of more than 1.6 h are flagged (`tras_cierre`) and the page states the period. |
+| 40 | Model check | MeteoPiura compares 30-day totals of each model's analysis with observations, which says little about forecast skill. | M | Forecasts issued about a day earlier (Previous Runs API) are compared day by day: total, difference of the total, mean absolute daily error and rain days (≥ 1 mm) hit, missed and false. The page warns that it is one point and a short period. |
+| 41 | Backup | Pushing a backup tag and branch to GitHub was refused by the session's proxy (HTTP 403). | L | The site before the change is copied in `respaldos/2026-12-18/` (not published) and recorded as commit fd0ce98. |
+
 ## Open items
 
 - **National SENAMHI avisos and river flow are still manual.** The numbered national avisos and the measured river flow have no open service; both depend on a person updating `senamhi_manual.json`. The 24 h rain warning, nowcasting and hydrological warnings are automated since 3 Dec (items 31–33).

@@ -18,6 +18,20 @@ What the page shows:
 
 The day-by-day forecast is fetched from Open-Meteo's ensemble API by each visitor's browser (122 members from ECMWF, NOAA GFS and DWD ICON), so it is current when the page is opened and costs nothing. Everything else comes from `data.json`, which the hourly job writes.
 
+## Advanced mode (experimental)
+
+`site/avanzado/` is published at `/avanzado/`, linked from the main page's top bar as "Modo avanzado (experimental)", carries an "Experimental" banner and asks search engines not to index it. It was built after reviewing the source code and documentation of MeteoPiura (github.com/renzo1001/meteopiura, MIT licence) and keeps only what can be built from open sources:
+
+- **Semáforo:** MeteoPiura's rules (only a river above its red threshold makes it red; rain is capped at orange: 30–60 mm yellow, over 60 mm orange), applied to the three river stations read by hand (readings under 24 h old), SENAMHI's hydrological warnings on the Piura river and the last 24 h of rain at Piura airport. SENAMHI's 24 h warning and nowcast are shown in a separate box, so measured conditions and forecasts are not mixed.
+- **River Piura from Ñácara to the city:** the three stations in flow order with gauges, travel times measured in the 11–13 Dec floods, a Leaflet map with the river course (OpenStreetMap, ODbL, simplified file taken from MeteoPiura: `site/avanzado/rio_piura.json`) and a 48 h chart.
+- **North-coast airports:** latest METAR from Piura (SPUR), Talara (SPYL), Tumbes (SPME) and Chiclayo (SPHI), written by `metar_norte()` in `refresh.py`. Tumbes closes at night; its first morning report carries the whole night's rain, and the page says so (`tras_cierre`).
+- **Three models by town:** ECMWF IFS, GFS and ICON daily rain for 12 towns, fetched from Open-Meteo by the visitor's browser.
+- **Which model was right:** each model's forecast issued about a day earlier (Open-Meteo Previous Runs API, `precipitation_previous_day1`) against Piura airport's daily rain, day by day, on days with at least 20 hourly reports. `metar()` now keeps up to 35 complete days in `metar.archivo` (the service holds about 15; older days carry over).
+
+Not taken from MeteoPiura: its 25 river points, reservoirs and SENAMHI station rain (collected by automated browsers or from a personal computer, not from open services), UDEP gauges and radar (no authorisation to reuse), dengue (out of scope).
+
+A copy of the site before this change is in `respaldos/2026-12-18/` (commit fd0ce98).
+
 ## Cost
 
 Nothing. GitHub Actions minutes are free for public repositories, and GitHub Pages hosting is free. All data sources are open and need no registration.
@@ -100,7 +114,9 @@ Full details are in the page's technical notes (Notas técnicas) and in `AUDIT.m
 - **SENAMHI open services** (IDESEP GeoServer, declared open access on SENAMHI's interoperability platform): attributed to SENAMHI on the page.
 - **Piura airport METAR** (CORPAC), via NOAA's Aviation Weather Center: public domain.
 - **Open-Meteo ensemble API** (plain-language page): CC BY 4.0, free for non-commercial use.
-- **OpenStreetMap** base map (plain-language page): © OpenStreetMap contributors, ODbL.
+- **OpenStreetMap** base map (plain-language page and advanced mode) and river course (advanced mode): © OpenStreetMap contributors, ODbL.
+- **Open-Meteo forecast and Previous Runs APIs** (advanced mode): CC BY 4.0.
+- **MeteoPiura** (advanced mode: semáforo rules, the model-check idea and the simplified river file): © 2026 Renzo García Farfán, MIT licence.
 - **SENAMHI, ENFEN and UDEP** content is linked or quoted with attribution.
 
 The site is independent and unofficial; see the disclaimer on the page.

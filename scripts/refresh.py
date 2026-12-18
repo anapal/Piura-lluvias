@@ -38,6 +38,7 @@ UA = {"User-Agent": "lluvia-piura-dashboard/2.0 (+public-interest, non-commercia
 
 EXT = {"lon0": -81.6, "lon1": -78.9, "lat0": -6.5, "lat1": -3.4}
 CITY = (-5.194, -80.632)                      # Piura city centre (Plaza de Armas, approx.)
+ARCHIVE_DAYS = 35                             # days of airport rain kept for the forecast check (advanced page)
 BASIN = {"lat0": -5.6, "lat1": -4.9, "lon0": -80.25, "lon1": -79.5}   # rectangular proxy of the upper basin
 TOWNS = [
     ["Piura", -5.194, -80.632], ["Sullana", -4.903, -80.685], ["Paita", -5.089, -81.114],
@@ -364,7 +365,7 @@ def metar():
     totals of the last 7 days from scratch; days missing from the service are carried over from the
     previous data.json."""
     maybe_fail("metar")
-    data = get_json("https://aviationweather.gov/api/data/metar?ids=SPUR&format=json&hours=200", tries=3, timeout=90)
+    data = get_json("https://aviationweather.gov/api/data/metar?ids=SPUR&format=json&hours=360", tries=3, timeout=90)
     seen, obs = set(), []
     for m in data:
         if m.get("metarType", "METAR") != "METAR" or m["reportTime"] in seen:
@@ -380,7 +381,8 @@ def metar():
     # daily totals, calendar day in Lima time; each value belongs to the hour that ends at the report
     today = NOW.astimezone(LIMA).date()
     want = [today - dt.timedelta(days=k) for k in range(7, -1, -1)]
-    acc = {d: {"mm": 0.0, "n": 0, "wet": False} for d in want}
+    want_arch = [today - dt.timedelta(days=k) for k in range(ARCHIVE_DAYS, 0, -1)]   # complete days only
+    acc = {d: {"mm": 0.0, "n": 0, "wet": False} for d in set(want) | set(want_arch)}
     for o in obs:
         d = (o["t"].astimezone(LIMA) - dt.timedelta(minutes=30)).date()
         if d in acc and o["mm"] is not None:
@@ -393,6 +395,19 @@ def metar():
         if a["n"] == 0 and iso in old:
             days.append(old[iso]); continue                   # not served any more: keep what we had
         days.append({"d": iso, "mm": round(a["mm"], 1), "n": a["n"], "wet": a["wet"]})
+    # longer archive of complete days for the forecast check in the advanced page; the service
+    # keeps about 15 days, so older days come from the previous data.json
+    old_arch = {x["d"]: x for x in ((prev or {}).get("metar") or {}).get("archivo", [])}
+    old_arch.update({k: v for k, v in old.items() if k not in old_arch})
+    archivo = []
+    for d in want_arch:
+        a = acc[d]; iso = d.isoformat()
+        new = {"d": iso, "mm": round(a["mm"], 1), "n": a["n"], "wet": a["wet"]}
+        keep = old_arch.get(iso)
+        if keep and keep.get("n", 0) > a["n"]:
+            new = keep                                        # the service now holds fewer hours of that day
+        if new["n"] > 0:
+            archivo.append(new)
     last = obs[0]["t"]
     age = (NOW - last).total_seconds() / 3600
     recent = [o for o in obs if (NOW - o["t"]).total_seconds() <= 30 * 3600]
@@ -402,8 +417,59 @@ def metar():
     check("metar", "Reportes con lluvia horaria", "ok" if with_pp >= 0.8 * len(recent) else "warn", f"{with_pp} de {len(recent)} en 30 h")
     check("metar", "Lluvia por día (7 días)", "ok" if not gaps else "warn",
           "días completos" if not gaps else "menos de 20 horas con dato: " + ", ".join(gaps))
-    return {"station": "SPUR", "days": days,
+    full = sum(1 for x in archivo if x["n"] >= 20)
+    check("metar", "Archivo de días completos", "ok" if full >= 7 else "warn", f"{full} días con 20 horas o más de dato")
+    return {"station": "SPUR", "days": days, "archivo": archivo,
             "obs": [{"t": o["t"].isoformat(timespec="minutes"), "wx": o["wx"], "mm": o["mm"]} for o in recent]}
+
+
+NORTE = {"SPUR": ("Piura", "Aeropuerto Guillermo Concha Iberico"), "SPYL": ("Talara", "Aeropuerto Capitán Víctor Montes Arias"),
+         "SPME": ("Tumbes", "Aeropuerto Pedro Canga Rodríguez"), "SPHI": ("Chiclayo", "Aeropuerto José Quiñones Gonzales")}
+
+
+def metar_norte():
+    """Latest conditions at the four airports of the north coast (open METAR, aviationweather.gov):
+    temperature, dew point, wind, weather, rain in the last hour and rain so far today (Lima day)."""
+    maybe_fail("metar_norte")
+    data = get_json("https://aviationweather.gov/api/data/metar?ids=%s&format=json&hours=30" % ",".join(NORTE),
+                    tries=3, timeout=90)
+    today = NOW.astimezone(LIMA).date()
+    out = []
+    for code, (city, name) in NORTE.items():
+        rows = sorted((m for m in data if m.get("icaoId") == code), key=lambda m: m["reportTime"], reverse=True)
+        if not rows:
+            out.append({"id": code, "ciudad": city, "nombre": name, "t": None}); continue
+        last = rows[0]
+        seen, rout = set(), []
+        for m in reversed(rows):                              # oldest first, routine reports only
+            if m.get("metarType", "METAR") == "METAR" and m["reportTime"] not in seen:
+                seen.add(m["reportTime"]); rout.append(m)
+        mm_day, n_day, last_pp, closed = 0.0, 0, None, None
+        prev_t = None
+        for m in rout:
+            t = dt.datetime.fromisoformat(m["reportTime"].replace("Z", "+00:00")).astimezone(UTC)
+            gap_h = (t - prev_t).total_seconds() / 3600 if prev_t else None
+            prev_t = t
+            pp = re.search(r"\bPP(\d{3}|TRZ)\b", m.get("rawOb", ""))
+            if not pp:
+                continue
+            v = 0.05 if pp.group(1) == "TRZ" else int(pp.group(1)) / 10.0
+            last_pp = {"t": t.isoformat(timespec="minutes"), "mm": v}
+            if (t.astimezone(LIMA) - dt.timedelta(minutes=30)).date() == today:
+                mm_day += v if v >= 0.1 else 0.0; n_day += 1
+                if gap_h and gap_h > 1.6 and v >= 0.1:        # airport closed overnight: rain since the last report
+                    closed = {"mm": v, "desde": (t - dt.timedelta(hours=gap_h)).isoformat(timespec="minutes"),
+                              "hasta": t.isoformat(timespec="minutes")}
+        t = dt.datetime.fromisoformat(last["reportTime"].replace("Z", "+00:00")).astimezone(UTC)
+        num = lambda k: last.get(k) if isinstance(last.get(k), (int, float)) else None
+        out.append({"id": code, "ciudad": city, "nombre": name, "t": t.isoformat(timespec="minutes"),
+                    "temp": num("temp"), "dewp": num("dewp"), "wdir": last.get("wdir"), "wspd": num("wspd"),
+                    "wgst": num("wgst"), "wx": last.get("wxString") or "", "raw": last.get("rawOb", ""),
+                    "pp_ultima": last_pp, "hoy_mm": round(mm_day, 1), "hoy_n": n_day, "tras_cierre": closed})
+    fresh = [o for o in out if o["t"] and (NOW - dt.datetime.fromisoformat(o["t"])).total_seconds() <= 3 * 3600]
+    check("metar_norte", "Aeropuertos con reporte reciente", "ok" if len(fresh) == len(NORTE) else "warn",
+          f"{len(fresh)} de {len(NORTE)} con reporte de menos de 3 h")
+    return {"aeropuertos": out}
 
 
 # ------------------------------------------------------------------ SENAMHI open services (IDESEP GeoServer)
@@ -506,9 +572,10 @@ except Exception as e:
         result["errors"].append("previous: %s" % repr(e)[:150])
 
 LABEL = {"ecmwf": "Pronóstico ECMWF", "river": "Caudal GloFAS", "goes": "Satélite GOES-19", "udep": "Radar UDEP", "coast": "Línea de costa",
-         "metar": "Lluvia medida en el aeropuerto", "senamhi_open": "Avisos del SENAMHI (servicios abiertos)"}
+         "metar": "Lluvia medida en el aeropuerto", "senamhi_open": "Avisos del SENAMHI (servicios abiertos)",
+         "metar_norte": "Aeropuertos del norte (modo avanzado)"}
 for name, fn in [("ecmwf", ecmwf), ("river", glofas), ("goes", goes), ("udep", udep), ("coast", coast),
-                 ("metar", metar), ("senamhi_open", senamhi_open)]:
+                 ("metar", metar), ("senamhi_open", senamhi_open), ("metar_norte", metar_norte)]:
     try:
         result[name] = fn(); print("ok", name)
     except Exception as e:
