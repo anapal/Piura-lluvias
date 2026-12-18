@@ -507,10 +507,10 @@ async function loadVerification(D, nowD) {
     return {m, name, color, tot, mae: ae / days.length, hit, miss, fa};
   });
   const best = stats.slice().sort((a, b) => a.mae - b.mae)[0], wet = days.filter(x => x.mm >= 1).length;
-  const tie = stats.filter(s => Math.abs(s.mae - best.mae) < 0.05).length > 1;
+  const close = stats.filter(s => s.mae <= best.mae * 1.1 + 0.05).sort((a, b) => a.mae - b.mae), tie = close.length > 1;
   const a = new Date(days[0].d + "T12:00:00-05:00"), b = new Date(days[days.length - 1].d + "T12:00:00-05:00");
   box.innerHTML = `Del ${esc(dayM(a))} al ${esc(dayM(b))}: ${days.length} días comparados, ${wet} con lluvia de 1 mm o más en el aeropuerto. ` +
-    (tie ? `<b>Ningún modelo destaca</b>: los errores diarios son casi iguales.` : `<b>El que menos se equivocó fue ${esc(best.name)}</b>, con un error medio de ${d1(best.mae)} mm por día.`) +
+    (tie ? `<b>${esc(close.map(s => s.name).join(close.length > 2 ? ", " : " y "))} se equivocaron casi lo mismo</b> (error medio de ${close.map(s => d1(s.mae)).join(" y ")} mm por día).` : `<b>El que menos se equivocó fue ${esc(best.name)}</b>, con un error medio de ${d1(best.mae)} mm por día.`) +
     ` Es un solo punto y un periodo corto: tómelo como orientación.${fn(6)}`;
   $("#ver-t").innerHTML = `<thead><tr><th></th><th class="n">Lluvia total</th><th class="n">Días con lluvia acertados</th><th class="n">Diferencia del total</th><th class="n">Error medio diario</th><th class="n">No previstos</th><th class="n">Previstos de más</th></tr></thead><tbody>
     <tr><td class="nm"><b>Medido en el aeropuerto</b></td><td class="n" data-label="Lluvia total">${d1(obsT)} mm</td><td class="n" data-label="Días con lluvia">${wet} días</td><td class="n" data-label="Diferencia del total">–</td><td class="n" data-label="Error medio diario">–</td><td class="n" data-label="No previstos">–</td><td class="n" data-label="Previstos de más">–</td></tr>
