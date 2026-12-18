@@ -1,0 +1,106 @@
+# Lluvia en Piura
+
+A static, public dashboard on rain and river conditions for Piura, Peru, built entirely from open data. It rebuilds itself every hour on GitHub's free infrastructure: **no server, no API keys, no paid services and no Claude usage.**
+
+What the page shows:
+- **Rain probabilities** for Piura city and the upper Piura basin: the share of ECMWF's 51 ensemble scenarios giving at least 10, 20 or 50 mm per 24 h, over 5 days.
+- **A cloud-top map** from the NOAA GOES-19 satellite.
+- **A 30-day river forecast** from Copernicus GloFAS, read against the model's own 2-, 5- and 20-year flood levels.
+- **The UDEP radar**: a link to UDEP's live page by default, or its live image once UDEP gives permission.
+- **A SENAMHI / ENFEN box**, kept up to date by hand.
+- **SENAMHI's open warnings**, read each hour from its open OGC services: the 24 h rain warning, the very-short-term rain warning (nowcasting) and the hydrological warnings for the department.
+- **Rain measured at Piura airport** (hourly METAR), with daily totals for the last 7 days. The service keeps about 15 days of reports, so each run rebuilds the totals; a day no longer served is carried over from the previous `data.json`.
+- **A data-health panel**, technical notes and disclaimers.
+
+## Plain-language page (test version)
+
+`site/hoy/` is a second page for readers who are not used to technical reports. It is published at `/hoy/`, carries a "versión de prueba" banner, is not linked from the main page and asks search engines not to index it. It shows, in plain Spanish: SENAMHI's 24 h warning level for the city and any river warnings; whether it is raining now at the airport; SENAMHI's nowcast for the next 2 hours, with SENAMHI's own map layers drawn live over OpenStreetMap; the chance of rain by day and part of day; the river flow read by hand; and heavy rain in the upper basin.
+
+The day-by-day forecast is fetched from Open-Meteo's ensemble API by each visitor's browser (122 members from ECMWF, NOAA GFS and DWD ICON), so it is current when the page is opened and costs nothing. Everything else comes from `data.json`, which the hourly job writes.
+
+## Cost
+
+Nothing. GitHub Actions minutes are free for public repositories, and GitHub Pages hosting is free. All data sources are open and need no registration.
+
+## Setup (about 10 minutes, one time)
+
+1. **Create a public repository.** Create a GitHub account if you don't have one, then click **New repository**. Name it, for example `lluvia-piura`, set it to **Public**, and create it.
+2. **Upload these files.** In the new repository, choose **Add file → Upload files**. Drag in everything in this folder, keeping the folder structure (`site/`, `scripts/`, `.github/workflows/`), and commit.
+   - The `.github` folder is hidden on most computers. If drag-and-drop skips it, create the file through **Add file → Create new file**: type the path `.github/workflows/actualizar.yml` and paste in the file's contents.
+3. **Turn on Pages.** Go to **Settings → Pages → Build and deployment → Source**, and select **GitHub Actions**.
+4. **Run it once.** Go to **Actions → Actualizar sitio → Run workflow**. After 3–6 minutes the site is live at `https://<your-user>.github.io/lluvia-piura/`.
+
+The workflow finds the site's own address automatically. If a data source fails during a later run, the site keeps that source's previous data, clearly flagged, instead of losing it. Set a `SITE_URL` repository variable only if you later move the site to a custom domain.
+
+A disclaimer pop-up appears when the page loads. It returns every 24 hours per browser, and the full disclaimer stays at the bottom of the page.
+
+From then on the site tries to update itself every hour (at minute 17). GitHub often starts scheduled runs late or skips them, so hourly attempts keep the data fresh. ECMWF publishes a new run only twice a day; between runs, the script reuses the forecast it already downloaded instead of fetching it again. To change the frequency, edit the `cron` line in `.github/workflows/actualizar.yml`.
+
+## Updating the SENAMHI box (by hand)
+
+SENAMHI's numbered national avisos have no open service, and its website blocks automated access, so the box is maintained by a person. (The 24 h warning, nowcasting and hydrological warnings are read automatically from SENAMHI's open services.) Edit `scripts/senamhi_manual.json` directly on GitHub (the pencil icon), then commit. The site rebuilds within minutes.
+
+To show a warning, replace `"aviso": null` with an object like this:
+
+```json
+"aviso": {
+  "numero": "Aviso N° 000-2026",
+  "nivel": "Nivel naranja",
+  "vigencia_inicio_utc": "2026-11-28T18:00",
+  "vigencia_fin_utc": "2026-11-30T05:00",
+  "texto": "Lluvias de moderada a fuerte intensidad en la costa de Piura.",
+  "fuente_url": "https://www.senamhi.gob.pe/..."
+}
+```
+
+Then set `"status": "verified"` and update `"verified_at_utc"` (UTC = Lima time + 5 hours). Only enter a warning you have read on SENAMHI's own site, or one a reliable outlet quotes by number.
+
+The page enforces three safeguards:
+- It hides the warning automatically once its validity ends.
+- It marks the box as unverified when the last review is more than 24 hours old.
+- It flags the ENFEN statement as possibly outdated after 16 days.
+
+### River flow (by hand)
+
+The `rio` block in `senamhi_manual.json` holds the flow at Puente Eguiguren, Tambogrande and Puente Ñácara, read from SENAMHI's hydrological monitoring page (Dirección Zonal 01, station, then "Datos Horarios" under the chart). Update `leido_lima` (Lima time of the reading), add the latest pairs to each `serie` (Lima time, m³/s; keep the last 48 hours, at least one every 3 hours) and update `pico` if the chart shows a new maximum. The plain-language page hides the block when `leido_lima` is more than 24 hours old.
+
+## The UDEP radar
+
+The radar images belong to the Estación Científica Ramón Mugica Martínez (Universidad de Piura). By default (`UDEP_MODE=link`), the site only links to UDEP's live page.
+
+If UDEP authorises it, add the repository variable `UDEP_MODE` with the value `live`. Visitors' browsers then load the image straight from UDEP's server and refresh it every 2 minutes, so it is genuinely current. Nothing is copied. The `snapshot` mode copies the image into the site at build time; it is meant only for private previews, because a twice-daily copy of "rain now" goes stale.
+
+## What happens when something fails
+
+Every run checks each source and writes the results to the **Estado de los datos** panel:
+- **Completeness:** all 15 ECMWF fields arrived, all 143 map cells and all 30 forecast days have data, and the satellite image has valid pixels.
+- **Freshness**, computed in the visitor's browser: the age of the ECMWF run, the satellite image, the SENAMHI review and the page itself.
+
+If a source fails, its previous data is kept and flagged as carried over. If ECMWF, GloFAS and GOES all fail at once, the run stops and the previous version of the site stays online. A banner warns visitors when the data is more than 13 hours old.
+
+Known operational risks:
+- **Open-Meteo**, which serves the GloFAS data, limits free requests by IP address, and GitHub's runners share IP addresses.
+- **GitHub may delay scheduled runs** at busy times.
+- **ECMWF downloads** fall back to ECMWF's AWS, Azure and Google mirrors when its main server is unavailable.
+- **Inactivity.** GitHub disables scheduled workflows in public repositories after 60 days without activity. A small weekly commit (`.last_run`) prevents this.
+
+## Method in brief
+
+Full details are in the page's technical notes (Notas técnicas) and in `AUDIT.md`.
+
+- **Rain:** ECMWF IFS ensemble probability products (`tpg1/10/20/50`), 0.25° open-data grid, in 24 h windows from 07:00 to 07:00 Lima time. The city value is a bilinear interpolation. The basin value is the mean of 12 grid-point probabilities inside a rectangle approximating the upper basin.
+- **River:** GloFAS v4 (HTESSEL + LISFLOOD, 0.05°), served through Open-Meteo, at grid cell 5.175°S, 80.675°W. The model misjudges both the size and the timing of Piura floods, so the forecast is compared with the model's **own** return levels (1997–2025, Gringorten plotting positions), not with the measured 1,900 m³/s threshold. `scripts/glofas_climatology.json` holds the annual maxima used.
+- **Satellite:** GOES-19 band 13 (10.3 µm). The share of the area within 50 km of the city with cloud tops below −50 °C.
+
+## Licences and attribution
+
+- **ECMWF open data:** CC BY 4.0.
+- **GloFAS (Copernicus Emergency Management Service) via Open-Meteo:** CC BY 4.0.
+- **NOAA GOES-19 imagery:** public domain.
+- **SENAMHI open services** (IDESEP GeoServer, declared open access on SENAMHI's interoperability platform): attributed to SENAMHI on the page.
+- **Piura airport METAR** (CORPAC), via NOAA's Aviation Weather Center: public domain.
+- **Open-Meteo ensemble API** (plain-language page): CC BY 4.0, free for non-commercial use.
+- **OpenStreetMap** base map (plain-language page): © OpenStreetMap contributors, ODbL.
+- **SENAMHI, ENFEN and UDEP** content is linked or quoted with attribution.
+
+The site is independent and unofficial; see the disclaimer on the page.

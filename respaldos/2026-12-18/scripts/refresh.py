@@ -1,0 +1,534 @@
+#!/usr/bin/env python3
+"""Build data.json (and optional images) for the "Lluvia en Piura" dashboard.
+
+Open sources, no API keys:
+  - ECMWF open data: IFS ENS probability products, 0.25 deg (CC BY 4.0)
+  - GloFAS v4 river discharge (Copernicus CEMS) via the Open-Meteo Flood API (CC BY 4.0)
+  - NOAA GOES-19 ABI band 13 (10.3 um) cloud-top brightness temperature (public domain)
+  - UDEP (ECRMM) weather radar: link only by default; embed only with permission
+  - Piura airport (SPUR) hourly METAR via NOAA's Aviation Weather Center (public domain)
+  - SENAMHI open OGC services (IDESEP GeoServer, declared "acceso libre" on SENAMHI's
+    interoperability platform): 24 h rain warning, very-short-term rain warning
+    (nowcasting) and active hydrological warnings
+The national SENAMHI avisos, the ENFEN status and the river flow readings come from
+senamhi_manual.json, edited by hand after verification.
+
+Usage:  python3 refresh.py OUTDIR
+Environment (all optional):
+  UDEP_MODE     link (default) | live (hotlink UDEP's own image, needs permission)
+                | snapshot (copy image into OUTDIR; private previews only)
+  PREVIOUS_URL  base URL of the published site; its data.json is used to carry over
+                the last good data for any source that fails in this run
+  PREVIOUS_FILE local path of a previous data.json (same purpose, for testing)
+  FORCE_FAIL    comma-separated source names to fail on purpose (testing)
+"""
+import base64, io, json, math, os, re, sys, time, urllib.parse, urllib.request, datetime as dt
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = sys.argv[1] if len(sys.argv) > 1 else "out"
+os.makedirs(OUT, exist_ok=True)
+WORK = os.path.join(OUT, "_work"); os.makedirs(WORK, exist_ok=True)
+UTC = dt.timezone.utc
+LIMA = dt.timezone(dt.timedelta(hours=-5))
+NOW = dt.datetime.now(UTC)
+UDEP_MODE = os.environ.get("UDEP_MODE", "link").strip().lower()
+FORCE_FAIL = {s.strip() for s in os.environ.get("FORCE_FAIL", "").split(",") if s.strip()}
+UA = {"User-Agent": "lluvia-piura-dashboard/2.0 (+public-interest, non-commercial)"}
+
+EXT = {"lon0": -81.6, "lon1": -78.9, "lat0": -6.5, "lat1": -3.4}
+CITY = (-5.194, -80.632)                      # Piura city centre (Plaza de Armas, approx.)
+BASIN = {"lat0": -5.6, "lat1": -4.9, "lon0": -80.25, "lon1": -79.5}   # rectangular proxy of the upper basin
+TOWNS = [
+    ["Piura", -5.194, -80.632], ["Sullana", -4.903, -80.685], ["Paita", -5.089, -81.114],
+    ["Talara", -4.577, -81.272], ["Chulucanas", -5.092, -80.162], ["Morropón", -5.187, -79.971],
+    ["Sechura", -5.557, -80.822], ["Ayabaca", -4.639, -79.716], ["Canchaque", -5.374, -79.606],
+    ["Máncora", -4.106, -81.047],
+]
+RIVER_CELL = (-5.175, -80.675)               # GloFAS 0.05 deg cell carrying the main channel at the city
+# 24 h windows always run 07:00-07:00 Lima (12-12 UTC), so each one contains the afternoon and night of its day.
+STEPS_12UTC = ["0-24", "24-48", "48-72", "72-96", "96-120"]      # for the 12 UTC run
+STEPS_00UTC = ["12-36", "36-60", "60-84", "84-108", "108-132"]  # for the 00 UTC run
+ECMWF_PARAMS = ["tpg1", "tpg10", "tpg20", "tpg50"]
+
+result = {"schema": 2, "generated_utc": NOW.isoformat(timespec="minutes"), "extent": EXT,
+          "towns": TOWNS, "errors": [], "carried_over": [], "checks": []}
+
+
+def check(source, name, status, detail):
+    result["checks"].append({"source": source, "check": name, "status": status, "detail": detail})
+
+
+def get_json(url, tries=4, timeout=90):
+    last = None
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+                return json.load(r)
+        except Exception as e:
+            last = e; time.sleep(3 * (i + 1))
+    raise last
+
+
+def maybe_fail(name):
+    if name in FORCE_FAIL:
+        raise RuntimeError("forced failure for testing")
+
+
+# ------------------------------------------------------------------ ECMWF ENS
+def run_age_check(run):
+    """The 00 UTC run is published about 8 h later and replaced about 20 h after its start."""
+    age = (dt.datetime.now(UTC) - run).total_seconds() / 3600
+    check("ecmwf", "Antigüedad de la corrida", "ok" if age <= 22 else "warn",
+          f"{age:.0f} h desde el inicio de la corrida" + ("" if age <= 22 else "; puede haber una más reciente sin publicar"))
+
+
+def reuse_ecmwf(latest):
+    """The site is rebuilt every hour, but ECMWF publishes a new run only twice a day.
+    If the latest run is the one already published and it was complete, reuse it
+    instead of downloading the same fields again."""
+    old = (prev or {}).get("ecmwf")
+    run = latest.replace(tzinfo=UTC)
+    if not old or old.get("run_utc") != run.isoformat(timespec="minutes"):
+        return None
+    if old.get("fields_received") != old.get("fields_expected"):
+        return None
+    keep = {"Campos recibidos", "Valores dentro de 0–100 %", "Celdas del mapa completas",
+            "Puntos de la cuenca alta promediados"}
+    for c in (prev or {}).get("checks", []):
+        if c.get("source") == "ecmwf" and c.get("check") in keep:
+            check("ecmwf", c["check"], c["status"], c["detail"])
+    check("ecmwf", "Servidor usado", "ok", "sin corrida nueva: se reutilizan los datos ya descargados de esta corrida")
+    run_age_check(run)
+    return old
+
+
+def ecmwf():
+    maybe_fail("ecmwf")
+    from ecmwf.opendata import Client
+    import eccodes
+    target = os.path.join(WORK, "ep.grib2")
+    used, run, last, steps = None, None, None, None
+    for src in ("ecmwf", "aws", "azure", "google"):
+        try:
+            cl = Client(source=src)
+            latest = cl.latest(type="ep", stream="enfo", param="tpg20", step="0-24")
+            reused = reuse_ecmwf(latest)
+            if reused:
+                return reused
+            steps = STEPS_00UTC if latest.hour == 0 else STEPS_12UTC
+            r = cl.retrieve(type="ep", stream="enfo", param=ECMWF_PARAMS, step=steps,
+                            date=latest.strftime("%Y%m%d"), time=latest.hour, target=target)
+            used, run = src, r.datetime.replace(tzinfo=UTC); break
+        except Exception as e:
+            last = e
+    if not used:
+        raise last
+    fields, lats, lons = {}, None, None
+    with open(target, "rb") as f:
+        while True:
+            h = eccodes.codes_grib_new_from_file(f)
+            if h is None:
+                break
+            sn = eccodes.codes_get(h, "shortName"); st = eccodes.codes_get(h, "stepRange")
+            ni = eccodes.codes_get(h, "Ni"); nj = eccodes.codes_get(h, "Nj")
+            if lats is None:
+                la1 = eccodes.codes_get(h, "latitudeOfFirstGridPointInDegrees")
+                lo1 = eccodes.codes_get(h, "longitudeOfFirstGridPointInDegrees")
+                dx = eccodes.codes_get(h, "iDirectionIncrementInDegrees")
+                dy = eccodes.codes_get(h, "jDirectionIncrementInDegrees")
+                lats = la1 - dy * np.arange(nj)
+                lons = lo1 + dx * np.arange(ni); lons = np.where(lons > 180, lons - 360, lons)
+            fields[(sn, st)] = eccodes.codes_get_values(h).reshape(nj, ni)
+            eccodes.codes_release(h)
+    order = np.argsort(lons); lons_s = lons[order]
+    sub = lambda v: v[:, order]
+
+    def bilinear(v, la, lo):
+        vv = sub(v)
+        i = np.searchsorted(-lats, -la) - 1; j = np.searchsorted(lons_s, lo) - 1
+        ty = (la - lats[i]) / (lats[i + 1] - lats[i]); tx = (lo - lons_s[j]) / (lons_s[j + 1] - lons_s[j])
+        return float(vv[i, j] * (1 - tx) * (1 - ty) + vv[i, j + 1] * tx * (1 - ty)
+                     + vv[i + 1, j] * (1 - tx) * ty + vv[i + 1, j + 1] * tx * ty)
+
+    mi_b = (lats >= BASIN["lat0"]) & (lats <= BASIN["lat1"])
+    mj_b = (lons_s >= BASIN["lon0"]) & (lons_s <= BASIN["lon1"])
+    n_basin = int(mi_b.sum() * mj_b.sum())
+    expected = len(ECMWF_PARAMS) * len(steps)
+    got = sum(1 for p in ECMWF_PARAMS for s in steps if (p, s) in fields)
+    out_of_range = 0
+    days = []
+    for st in steps:
+        a, b = [int(x) for x in st.split("-")]
+        row = {"step": st,
+               "start_lima": (run + dt.timedelta(hours=a)).astimezone(LIMA).isoformat(timespec="minutes"),
+               "end_lima": (run + dt.timedelta(hours=b)).astimezone(LIMA).isoformat(timespec="minutes"),
+               "city": {}, "basin": {}, "basin_max": {}}
+        for p in ECMWF_PARAMS:
+            if (p, st) not in fields:
+                row["city"][p] = row["basin"][p] = row["basin_max"][p] = None; continue
+            v = fields[(p, st)]
+            out_of_range += int(((v < -0.5) | (v > 100.5)).sum())
+            row["city"][p] = round(min(100, max(0, bilinear(v, *CITY))))
+            box = sub(v)[np.ix_(mi_b, mj_b)]
+            row["basin"][p] = round(float(np.clip(box, 0, 100).mean()))
+            row["basin_max"][p] = round(float(np.clip(box, 0, 100).max()))
+        days.append(row)
+    mi = (lats >= EXT["lat0"] - .01) & (lats <= EXT["lat1"] + .01)
+    mj = (lons_s >= EXT["lon0"] - .01) & (lons_s <= EXT["lon1"] + .01)
+    g20 = sub(fields[("tpg20", steps[0])])[np.ix_(mi, mj)]; g10 = sub(fields[("tpg10", steps[0])])[np.ix_(mi, mj)]
+    n_cells = int(g20.size); n_nan = int(np.isnan(g20).sum())
+    grid = {"lats": [round(float(x), 3) for x in lats[mi]], "lons": [round(float(x), 3) for x in lons_s[mj]],
+            "p20": np.rint(np.clip(np.nan_to_num(g20, nan=-1), -1, 100)).astype(int).tolist(),
+            "p10": np.rint(np.clip(np.nan_to_num(g10, nan=-1), -1, 100)).astype(int).tolist(),
+            "step": steps[0], "dx": 0.25}
+    check("ecmwf", "Campos recibidos", "ok" if got == expected else "fail",
+          f"{got} de {expected} (4 umbrales × 5 periodos de 24 h)")
+    check("ecmwf", "Valores dentro de 0–100 %", "ok" if out_of_range == 0 else "warn",
+          f"{out_of_range} valores fuera de rango" if out_of_range else "todos en rango")
+    check("ecmwf", "Celdas del mapa completas", "ok" if n_nan == 0 else "warn",
+          f"{n_cells - n_nan} de {n_cells} celdas con dato")
+    check("ecmwf", "Puntos de la cuenca alta promediados", "ok" if n_basin >= 9 else "warn",
+          f"{n_basin} puntos de malla de 0,25°")
+    check("ecmwf", "Servidor usado", "ok", "ECMWF" if used == "ecmwf" else f"espejo en la nube ({used})")
+    run_age_check(run)
+    return {"run_utc": run.isoformat(timespec="minutes"), "days": days, "grid": grid,
+            "basin_box": BASIN, "basin_points": n_basin, "city": CITY, "server": used,
+            "fields_expected": expected, "fields_received": got}
+
+
+# ------------------------------------------------------------------ GloFAS
+def return_levels(clim):
+    vals = np.sort(np.array(clim["annual_max"], dtype=float)); n = len(vals)
+    ranks = np.arange(1, n + 1); T = (n + 0.12) / (ranks - 0.44); desc = vals[::-1]
+    lv = lambda t: float(np.interp(math.log(t), np.log(T[::-1]), desc[::-1]))
+    return {"2": round(lv(2)), "5": round(lv(5)), "20": round(lv(20))}
+
+
+def glofas():
+    maybe_fail("river")
+    la, lo = RIVER_CELL
+    d = get_json("https://flood-api.open-meteo.com/v1/flood?latitude=%s&longitude=%s"
+                 "&daily=river_discharge,river_discharge_median,river_discharge_p25,"
+                 "river_discharge_p75,river_discharge_min,river_discharge_max"
+                 "&past_days=45&forecast_days=30" % (la, lo))
+    dd = d["daily"]; today = NOW.astimezone(LIMA).date().isoformat()
+    rows = [{"d": t, "q": dd["river_discharge"][i], "med": dd["river_discharge_median"][i],
+             "p25": dd["river_discharge_p25"][i], "p75": dd["river_discharge_p75"][i],
+             "min": dd["river_discharge_min"][i], "max": dd["river_discharge_max"][i], "fc": t >= today}
+            for i, t in enumerate(dd["time"])]
+    fc = [r for r in rows if r["fc"]]; past = [r for r in rows if not r["fc"]][-30:]
+    fc_ok = sum(1 for r in fc if None not in (r["med"], r["p25"], r["p75"], r["min"], r["max"]))
+    past_ok = sum(1 for r in past if r["q"] is not None)
+    clim_path = os.path.join(HERE, "glofas_climatology.json")
+    clim = json.load(open(clim_path))
+    rl = return_levels(clim)
+    check("river", "Días de pronóstico con estadísticas", "ok" if fc_ok >= 28 else ("warn" if fc_ok >= 10 else "fail"),
+          f"{fc_ok} de 30 días")
+    check("river", "Días pasados con dato (últimos 30)", "ok" if past_ok >= 28 else "warn", f"{past_ok} de 30 días")
+    check("river", "Climatología del modelo", "ok" if clim["n_years"] >= 25 else "warn",
+          f"{clim['n_years']} años ({clim['period']}); umbral de 20 años muy incierto")
+    # Model-equivalent of the measured 1900 m3/s threshold, from the two validation floods.
+    # Lower edge: same-day ratio (model on the measured peak day / highest measured value).
+    # Upper edge: peak-to-peak ratio (model annual peak / lowest measured value).
+    thr = 1900
+    val = [(1467, 3100, 3468, 2569), (795, 1664, 1664, 1204)]   # model same day, measured low, measured high, model peak
+    r_lo = min(m_day / m_hi for m_day, m_lo, m_hi, m_pk in val)
+    r_hi = max(m_pk / m_lo for m_day, m_lo, m_hi, m_pk in val)
+    band = {"low": int(math.floor(thr * r_lo / 100.0) * 100), "high": int(math.ceil(thr * r_hi / 100.0) * 100),
+            "ratio_low": round(r_lo, 2), "ratio_high": round(r_hi, 2)}
+    return {"cell": [d["latitude"], d["longitude"]], "rows": rows, "today": today,
+            "return_levels": rl, "clim_period": clim["period"], "clim_years": clim["n_years"],
+            "measured_threshold": thr, "equiv_band": band,
+            "validation": [
+                {"event": "2017", "measured": "3100–3468", "measured_date": "27 mar. 2017",
+                 "model_same_day": 1467, "model_peak": 2569, "model_peak_date": "10 mar. 2017"},
+                {"event": "2023", "measured": "1664", "measured_date": "16 mar. 2023 (06:00)",
+                 "model_same_day": 795, "model_peak": 1204, "model_peak_date": "30 mar. 2023"}]}
+
+
+# ------------------------------------------------------------------ GOES-19
+def goes():
+    maybe_fail("goes")
+    import netCDF4
+    import matplotlib; matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap
+    key = None
+    for back in range(0, 4):
+        t = NOW - dt.timedelta(hours=back)
+        prefix = "ABI-L2-CMIPF/%d/%03d/%02d/OR_ABI-L2-CMIPF-M6C13_G19" % (t.year, t.timetuple().tm_yday, t.hour)
+        xml = urllib.request.urlopen("https://noaa-goes19.s3.amazonaws.com/?list-type=2&prefix=" + prefix,
+                                     timeout=60).read().decode()
+        keys = re.findall(r"<Key>([^<]+)</Key>", xml)
+        if keys:
+            key = sorted(keys)[-1]; break
+    if not key:
+        raise RuntimeError("no GOES-19 band-13 file in the last 4 hours")
+    path = os.path.join(WORK, "goes.nc")
+    urllib.request.urlretrieve("https://noaa-goes19.s3.amazonaws.com/" + key, path)
+    ds = netCDF4.Dataset(path)
+    pj = ds.variables["goes_imager_projection"]
+    req, rpol = pj.semi_major_axis, pj.semi_minor_axis
+    H = pj.perspective_point_height + req; lam0 = math.radians(pj.longitude_of_projection_origin)
+    x = ds.variables["x"][:].astype("f8"); y = ds.variables["y"][:].astype("f8")
+
+    def fwd(lat, lon):
+        phi, lam = math.radians(lat), math.radians(lon)
+        e2 = (req**2 - rpol**2) / req**2
+        phic = math.atan((rpol**2 / req**2) * math.tan(phi))
+        rc = rpol / math.sqrt(1 - e2 * math.cos(phic)**2)
+        sx = H - rc * math.cos(phic) * math.cos(lam - lam0)
+        sy = -rc * math.cos(phic) * math.sin(lam - lam0); sz = rc * math.sin(phic)
+        return math.asin(-sy / math.sqrt(sx**2 + sy**2 + sz**2)), math.atan(sz / sx)
+
+    xs, ys = zip(*[fwd(la, lo) for la in (EXT["lat0"] - .3, EXT["lat1"] + .3) for lo in (EXT["lon0"] - .3, EXT["lon1"] + .3)])
+    ix = np.where((x >= min(xs)) & (x <= max(xs)))[0]; iy = np.where((y >= min(ys)) & (y <= max(ys)))[0]
+    xi = x[ix[0]:ix[-1] + 1]; yi = y[iy[0]:iy[-1] + 1]
+    cmi = ds.variables["CMI"][iy[0]:iy[-1] + 1, ix[0]:ix[-1] + 1].astype("f8").filled(np.nan)
+    X, Y = np.meshgrid(xi, yi)
+    a = np.sin(X)**2 + np.cos(X)**2 * (np.cos(Y)**2 + (req**2 / rpol**2) * np.sin(Y)**2)
+    b = -2 * H * np.cos(X) * np.cos(Y); c = H**2 - req**2
+    rs = (-b - np.sqrt(b**2 - 4 * a * c)) / (2 * a)
+    sx = rs * np.cos(X) * np.cos(Y); sy = -rs * np.sin(X); sz = rs * np.cos(X) * np.sin(Y)
+    lat = np.degrees(np.arctan((req**2 / rpol**2) * sz / np.sqrt((H - sx)**2 + sy**2)))
+    lon = np.degrees(lam0 - np.arctan(sy / (H - sx)))
+    tC = cmi - 273.15
+    tstart = dt.datetime.strptime(ds.time_coverage_start[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC)
+    in_ext = (lat >= EXT["lat0"]) & (lat <= EXT["lat1"]) & (lon >= EXT["lon0"]) & (lon <= EXT["lon1"])
+    valid_pct = round(100 * float(np.isfinite(tC[in_ext]).sum()) / max(1, int(in_ext.sum())), 1)
+    near = ((lat - CITY[0])**2 + ((lon - CITY[1]) * math.cos(math.radians(5)))**2) < (50 / 111.0)**2
+    basin = (lat >= BASIN["lat0"]) & (lat <= BASIN["lat1"]) & (lon >= BASIN["lon0"]) & (lon <= BASIN["lon1"])
+
+    def share(m):
+        m = m & np.isfinite(tC)
+        return None if m.sum() == 0 else round(100 * float((tC[m] < -50).sum()) / float(m.sum()), 1)
+    cols = [(0.00, (0.55, 0.62, 0.70, 0.00)), (0.30, (0.62, 0.70, 0.80, 0.35)), (0.45, (0.95, 0.85, 0.30, 0.85)),
+            (0.62, (0.96, 0.55, 0.15, 0.92)), (0.80, (0.85, 0.15, 0.20, 0.95)), (1.00, (0.55, 0.10, 0.60, 1.00))]
+    cm = LinearSegmentedColormap.from_list("tops", cols)
+    W = 540; Hh = int(W * (EXT["lat1"] - EXT["lat0"]) / (EXT["lon1"] - EXT["lon0"]))
+    fig = plt.figure(figsize=(W / 100, Hh / 100), dpi=100); ax = fig.add_axes([0, 0, 1, 1]); ax.set_axis_off()
+    ax.pcolormesh(lon, lat, np.clip(-tC / 80.0, 0, 1), cmap=cm, vmin=0, vmax=1, shading="auto")
+    ax.set_xlim(EXT["lon0"], EXT["lon1"]); ax.set_ylim(EXT["lat0"], EXT["lat1"])
+    buf = io.BytesIO(); fig.savefig(buf, format="png", transparent=True); plt.close(fig); ds.close()
+    check("goes", "Píxeles válidos en el área del mapa", "ok" if valid_pct >= 95 else "warn", f"{valid_pct:.1f} %".replace(".", ","))
+    return {"scan_utc": tstart.isoformat(timespec="minutes"), "file": key.split("/")[-1],
+            "png": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode(),
+            "cold_share_city_50km": share(near), "cold_share_basin": share(basin),
+            "min_top_city_C": round(float(np.nanmin(np.where(near, tC, np.nan))), 1), "valid_pct": valid_pct}
+
+
+# ------------------------------------------------------------------ UDEP radar
+def udep():
+    maybe_fail("udep")
+    page = "https://ecrmm.udep.edu.pe/Radar/lluvia.html"
+    base = "https://ecrmm.udep.edu.pe/Radar/src/"
+    out = {"mode": UDEP_MODE, "page": page, "live_img": base + "live/radar.png", "live_anim": base + "lluvia_3h/3h.gif"}
+    if UDEP_MODE == "link":
+        check("udep", "Modo", "ok", "solo enlace (no se reproducen imágenes de la UDEP)")
+        return out
+    req = urllib.request.Request(base + "live/radar.png?t=%d" % time.time(), headers=UA)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        lm = r.headers.get("Last-Modified"); raw = r.read()
+    import email.utils
+    t = email.utils.parsedate_to_datetime(lm).astimezone(UTC) if lm else None
+    out["time_utc"] = t.isoformat(timespec="minutes") if t else None
+    if UDEP_MODE == "live":
+        check("udep", "Servidor de la UDEP respondió", "ok", f"imagen de {len(raw)//1024} KB")
+        return out
+    from PIL import Image                               # snapshot (private preview only)
+    im = Image.open(io.BytesIO(raw)).convert("RGB")
+    im.resize((1500, int(im.height * 1500 / im.width)), Image.LANCZOS).save(os.path.join(OUT, "radar.jpg"), quality=82, optimize=True)
+    out["img"] = "radar.jpg"; out["anim"] = None
+    try:
+        gif = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(base + "lluvia_3h/3h.gif?t=%d" % time.time(), headers=UA), timeout=90).read()))
+        n = getattr(gif, "n_frames", 1); idx = list(range(0, n, 4)) + ([n - 1] if (n - 1) % 4 else [])
+        frames = []
+        for i in idx:
+            gif.seek(i); fr = gif.convert("RGB"); frames.append(fr.resize((1000, int(fr.height * 1000 / fr.width)), Image.LANCZOS))
+        frames[0].save(os.path.join(OUT, "radar_3h.webp"), save_all=True, append_images=frames[1:],
+                       duration=[350] * (len(frames) - 1) + [1600], loop=0, quality=60, method=4)
+        out["anim"] = "radar_3h.webp"; out["frames"] = len(frames); out["frames_source"] = n
+    except Exception as e:
+        result["errors"].append("udep_anim: %s" % repr(e)[:200])
+    check("udep", "Imagen y animación copiadas", "ok" if out.get("anim") else "warn",
+          f"animación de {out.get('frames', 0)} cuadros (de {out.get('frames_source', '?')})")
+    return out
+
+
+# ------------------------------------------------------------------ coastline
+# ------------------------------------------------------------------ Piura airport (METAR)
+def metar():
+    """Hourly METAR from Piura airport. The PPxxx remark is the rain in the hour ending at the report
+    (tenths of mm; PPTRZ = trace). The service keeps about 15 days, so each run rebuilds the daily
+    totals of the last 7 days from scratch; days missing from the service are carried over from the
+    previous data.json."""
+    maybe_fail("metar")
+    data = get_json("https://aviationweather.gov/api/data/metar?ids=SPUR&format=json&hours=200", tries=3, timeout=90)
+    seen, obs = set(), []
+    for m in data:
+        if m.get("metarType", "METAR") != "METAR" or m["reportTime"] in seen:
+            continue                                          # routine reports only, no duplicates
+        seen.add(m["reportTime"])
+        pp = re.search(r"\bPP(\d{3}|TRZ)\b", m.get("rawOb", ""))
+        mm = None if not pp else (0.05 if pp.group(1) == "TRZ" else int(pp.group(1)) / 10.0)
+        t = dt.datetime.fromisoformat(m["reportTime"].replace("Z", "+00:00")).astimezone(UTC)
+        obs.append({"t": t, "wx": m.get("wxString") or "", "mm": mm})
+    obs.sort(key=lambda o: o["t"], reverse=True)
+    if not obs:
+        raise RuntimeError("no METAR reports")
+    # daily totals, calendar day in Lima time; each value belongs to the hour that ends at the report
+    today = NOW.astimezone(LIMA).date()
+    want = [today - dt.timedelta(days=k) for k in range(7, -1, -1)]
+    acc = {d: {"mm": 0.0, "n": 0, "wet": False} for d in want}
+    for o in obs:
+        d = (o["t"].astimezone(LIMA) - dt.timedelta(minutes=30)).date()
+        if d in acc and o["mm"] is not None:
+            acc[d]["mm"] += o["mm"] if o["mm"] >= 0.1 else 0.0; acc[d]["n"] += 1      # a trace counts as 0 in totals
+            acc[d]["wet"] |= o["mm"] >= 0.1 or bool(re.search(r"RA|DZ|TS", o["wx"]))
+    old = {x["d"]: x for x in ((prev or {}).get("metar") or {}).get("days", [])}
+    days = []
+    for d in want:
+        a = acc[d]; iso = d.isoformat()
+        if a["n"] == 0 and iso in old:
+            days.append(old[iso]); continue                   # not served any more: keep what we had
+        days.append({"d": iso, "mm": round(a["mm"], 1), "n": a["n"], "wet": a["wet"]})
+    last = obs[0]["t"]
+    age = (NOW - last).total_seconds() / 3600
+    recent = [o for o in obs if (NOW - o["t"]).total_seconds() <= 30 * 3600]
+    with_pp = sum(1 for o in recent if o["mm"] is not None)
+    gaps = [x["d"][5:] for x in days[:-1] if x["n"] < 20]
+    check("metar", "Último reporte", "ok" if age <= 2 else "warn", f"{age:.1f} h de antigüedad")
+    check("metar", "Reportes con lluvia horaria", "ok" if with_pp >= 0.8 * len(recent) else "warn", f"{with_pp} de {len(recent)} en 30 h")
+    check("metar", "Lluvia por día (7 días)", "ok" if not gaps else "warn",
+          "días completos" if not gaps else "menos de 20 horas con dato: " + ", ".join(gaps))
+    return {"station": "SPUR", "days": days,
+            "obs": [{"t": o["t"].isoformat(timespec="minutes"), "wx": o["wx"], "mm": o["mm"]} for o in recent]}
+
+
+# ------------------------------------------------------------------ SENAMHI open services (IDESEP GeoServer)
+IDESEP = "https://idesep.senamhi.gob.pe/geoserver"
+CITY_BOX = "POLYGON((-80.72 -5.26,-80.56 -5.26,-80.56 -5.12,-80.72 -5.12,-80.72 -5.26))"   # Piura, Castilla, 26 de Octubre
+
+
+def wfs(ws, layer, **kw):
+    q = {"service": "WFS", "version": "1.0.0", "request": "GetFeature", "typeName": f"{ws}:{layer}",
+         "outputFormat": "application/json", "srsName": "EPSG:4326"}
+    q.update(kw)
+    url = f"{IDESEP}/{ws}/ows?" + "&".join(f"{k}={urllib.parse.quote(str(v), safe=':,()-_.')}" for k, v in q.items())
+    return get_json(url, tries=3, timeout=60)
+
+
+def senamhi_open():
+    maybe_fail("senamhi_open")
+    out, okc = {}, 0
+    # 24 h rain warning: level at the city centre (the layer is replaced with each daily issue)
+    try:
+        j = wfs("g_prono_pp_24h", "view_aviso24h", propertyName="nivel,fecha",
+                CQL_FILTER=f"INTERSECTS(geom,POINT({CITY[1]} {CITY[0]}))")
+        lv = [int(re.sub(r"\D", "", f["properties"]["nivel"]) or 0) for f in j["features"]]
+        fecha = (j["features"][0]["properties"]["fecha"] or "")[:10] if j["features"] else None
+        out["aviso24h"] = {"nivel": max(lv) if lv else 1, "fecha": fecha}
+        age_d = (NOW.astimezone(LIMA).date() - dt.date.fromisoformat(fecha)).days if fecha else None
+        check("senamhi_open", "Aviso de lluvias 24 h", "ok" if (fecha and age_d <= 1) else "warn",
+              f"nivel {out['aviso24h']['nivel']} en la ciudad; emitido el {fecha}" if fecha else "la ciudad no está en ninguna zona con aviso")
+        okc += 1
+    except Exception as e:
+        out["aviso24h"] = None; check("senamhi_open", "Aviso de lluvias 24 h", "fail", repr(e)[:120])
+    # Active hydrological warnings in the department of Piura (Piura and Chira basins)
+    try:
+        j = wfs("g_dbphisis", "aviso_hidro_pub", CQL_FILTER="nom_departamento='PIURA'")
+        keep = ("nom_estacion", "nom_cuenca", "nivel", "color_text", "fecha_hora", "num_aviso", "titulo",
+                "peligro_nivel", "recomendacion_nivel", "nom_provincia", "nom_distrito")
+        out["hidro"] = [{k: f["properties"].get(k) for k in keep} for f in j["features"]]
+        check("senamhi_open", "Avisos hidrológicos (Piura)", "ok", f"{len(out['hidro'])} vigentes")
+        okc += 1
+    except Exception as e:
+        out["hidro"] = None; check("senamhi_open", "Avisos hidrológicos (Piura)", "fail", repr(e)[:120])
+    # Very-short-term rain warning (nowcasting): newest run that has data anywhere in Peru,
+    # then the strongest level touching the city now, in 1 h and in 2 h. Levels: 1 moderate, 2 heavy, 3 extreme.
+    try:
+        lima = NOW.astimezone(LIMA).replace(tzinfo=None)
+        run = None
+        for k in range(1, 13):                                          # up to 2 h back, every 10 min
+            t = lima - dt.timedelta(minutes=10 * k); t = t.replace(minute=t.minute // 10 * 10, second=0, microsecond=0)
+            st = t.strftime("%Y%m%d-%H%M")
+            j = wfs("g_nowcasting", "view_nowcasting", maxFeatures=1, propertyName="nivel",
+                    viewparams=f"fichero:nowcasting_{st}_analysis_{st}_web")
+            if j["features"]:
+                run = t; break
+        if run is None:
+            raise RuntimeError("no nowcasting run found in the last 2 hours")
+        st = run.strftime("%Y%m%d-%H%M"); res = {}
+        for key, mins, kind in (("ahora", 0, "analysis"), ("h1", 60, "forecast"), ("h2", 120, "forecast")):
+            vt = (run + dt.timedelta(minutes=mins)).strftime("%Y%m%d-%H%M")
+            j = wfs("g_nowcasting", "view_nowcasting", propertyName="nivel,ppmin,ppmax",
+                    viewparams=f"fichero:nowcasting_{st}_{kind}_{vt}_web",
+                    CQL_FILTER=f"nivel>=1 AND INTERSECTS(geom,{CITY_BOX})")
+            lv = [int(f["properties"]["nivel"] or 0) for f in j["features"]]
+            res[key] = max(lv) if lv else 0
+        out["nowcast"] = {"run_lima": run.isoformat(timespec="minutes"), **res}
+        age = (lima - run).total_seconds() / 60
+        check("senamhi_open", "Aviso de lluvia a muy corto plazo", "ok" if age <= 60 else "warn",
+              f"análisis de las {run:%H:%M} (hora de Lima), {age:.0f} min antes de esta actualización")
+        okc += 1
+    except Exception as e:
+        out["nowcast"] = None; check("senamhi_open", "Aviso de lluvia a muy corto plazo", "fail", repr(e)[:120])
+    if okc == 0:
+        raise RuntimeError("none of the SENAMHI open services answered")
+    return out
+
+
+def coast():
+    cache = os.path.join(HERE, "coast.json")
+    if os.path.exists(cache):
+        return json.load(open(cache))
+    from global_land_mask import globe
+    import matplotlib; matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    la = np.arange(EXT["lat0"] - .1, EXT["lat1"] + .1, 0.01); lo = np.arange(EXT["lon0"] - .1, EXT["lon1"] + .1, 0.01)
+    LO, LA = np.meshgrid(lo, la)
+    cs = plt.contour(LO, LA, globe.is_land(LA, LO).astype(float), levels=[0.5])
+    lines = [[[round(float(p[0]), 3), round(float(p[1]), 3)] for p in seg[::3]] for seg in cs.allsegs[0] if len(seg) >= 30]
+    plt.close("all"); json.dump(lines, open(cache, "w"))
+    return lines
+
+
+# ------------------------------------------------------------------ previous data (carry-over)
+prev = None
+try:
+    if os.environ.get("PREVIOUS_FILE") and os.path.exists(os.environ["PREVIOUS_FILE"]):
+        prev = json.load(open(os.environ["PREVIOUS_FILE"]))
+    elif os.environ.get("PREVIOUS_URL"):
+        prev = get_json(os.environ["PREVIOUS_URL"].rstrip("/") + "/data.json?t=%d" % time.time(), tries=2, timeout=30)
+except Exception as e:
+    if "404" not in repr(e):                       # no previous site yet (first run) is not an error
+        result["errors"].append("previous: %s" % repr(e)[:150])
+
+LABEL = {"ecmwf": "Pronóstico ECMWF", "river": "Caudal GloFAS", "goes": "Satélite GOES-19", "udep": "Radar UDEP", "coast": "Línea de costa",
+         "metar": "Lluvia medida en el aeropuerto", "senamhi_open": "Avisos del SENAMHI (servicios abiertos)"}
+for name, fn in [("ecmwf", ecmwf), ("river", glofas), ("goes", goes), ("udep", udep), ("coast", coast),
+                 ("metar", metar), ("senamhi_open", senamhi_open)]:
+    try:
+        result[name] = fn(); print("ok", name)
+    except Exception as e:
+        msg = "%s: %s" % (name, repr(e)[:300]); result["errors"].append(msg); print("FAIL", msg)
+        old = (prev or {}).get(name)
+        if old and name != "udep":
+            result[name] = old; result["carried_over"].append(name)
+            check(name, "Fuente no respondió", "warn", "se muestran los datos de la actualización anterior")
+        else:
+            result[name] = None
+            check(name, "Fuente no respondió", "fail", "sin datos en esta actualización")
+
+man = os.path.join(HERE, "senamhi_manual.json")
+result["senamhi"] = json.load(open(man)) if os.path.exists(man) else None
+check("senamhi", "Bloque oficial", "ok" if result["senamhi"] else "fail",
+      "verificado a mano; ver fecha de revisión" if result["senamhi"] else "archivo senamhi_manual.json ausente")
+
+with open(os.path.join(OUT, "data.json"), "w") as f:
+    json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
+print("wrote", os.path.join(OUT, "data.json"), os.path.getsize(os.path.join(OUT, "data.json")), "bytes;",
+      "errors:", len(result["errors"]), "carried:", result["carried_over"])
+ok_core = any(result.get(k) for k in ("ecmwf", "river", "goes"))
+sys.exit(0 if ok_core else 2)
