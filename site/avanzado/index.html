@@ -165,6 +165,17 @@ h2 .anc{font-size:.6em;margin-left:8px;text-decoration:none;opacity:0;color:var(
 .rng .t{position:absolute;top:-5px;font-size:12px;font-weight:600;transform:translateX(-50%);white-space:nowrap}
 .rng .ax{position:relative;height:18px;font-size:12px;color:var(--mute)}.rng .ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .tile{background:var(--panel);border-radius:8px;padding:12px 14px}.tile .lab{font-size:13px;color:var(--mute);margin:0}.tile .big{font-size:26px;margin:4px 0 2px}
+.dp{margin-top:12px;font-size:14px}
+.dp .dr{display:grid;grid-template-columns:minmax(64px,1fr) repeat(4,minmax(0,1fr)) minmax(78px,1.3fr);gap:3px;margin-top:3px}
+.dp .dr>span{border-radius:4px;padding:9px 4px;text-align:center;font-variant-numeric:tabular-nums;line-height:1.25}
+.dp .dr>span:first-child{text-align:left;padding-left:0;align-self:center}
+.dp .dh>span{padding:2px 4px;color:var(--mute);font-size:13px;align-self:end}.dp .dh small{display:block;font-size:11px}
+.dp .p0{background:var(--panel);color:var(--mute)}.dp .p1{background:#e3effd;color:#0e1a2b}.dp .p2{background:#cce3fd;color:#0e1a2b}.dp .p3{background:#9dc8f7;color:#0e1a2b}.dp .p4{background:#519ced;color:#0e1a2b;font-weight:600}.dp .p5{background:#2370cd;color:#fff;font-weight:600}
+.dp .past{color:var(--mute);font-size:12px;border:1px dashed var(--line)}
+.dp .tot{text-align:left!important;padding-left:8px!important}.dp .tot small{display:block;font-size:12px;font-weight:600}
+@media (max-width:560px){.dp{font-size:13px}.dp .dh small{display:none}.dp .dh .ln{display:none}.dp .dh .sh{display:inline}}
+.dp .dh .sh{display:none}
+.legend .dpsw{width:14px;height:12px;border-radius:3px;vertical-align:-1px}.dpsw.p0{background:var(--panel);border:1px solid var(--line)}.dpsw.p1{background:#e3effd}.dpsw.p2{background:#cce3fd}.dpsw.p3{background:#9dc8f7}.dpsw.p4{background:#519ced}.dpsw.p5{background:#2370cd}
 .health{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:12px}
 .health>div{display:flex;gap:8px;align-items:flex-start;background:var(--panel);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.35}
 .health .dot{flex:none;margin-top:3px}
@@ -331,6 +342,12 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <h2 id="h-mod">Pronóstico por ciudad: tres modelos</h2>
   <p class="lede">Lluvia de cada día según tres modelos globales: el europeo (ECMWF), el estadounidense (GFS) y el alemán (ICON). Cada uno es un solo pronóstico; cuando no coinciden, la incertidumbre es alta. Para probabilidades, vea la tabla «Probabilidad de lluvia, día por día» del <a href="../#h-tab">panel principal</a>.<sup class="fn"><a href="#n5">5</a></sup></p>
   <div class="pick"><label for="town"><b>Ciudad</b></label><select id="town"></select><span class="sub" id="fc-status">Cargando pronóstico…</span></div>
+  <h3 style="margin-top:20px">¿Por la mañana o por la tarde?</h3>
+  <p class="sub" id="dp-sub">Probabilidad de lluvia en cada parte del día, con el mismo cálculo de la versión sencilla.</p>
+  <div id="dp"><p class="sub">Cargando…</p></div>
+  <div class="legend" id="dp-leg"></div>
+  <p class="note">Cada celda: cuántos de cada 10 pronósticos dan 0,5 mm o más de lluvia en esas seis horas, hora de Lima. «Todo el día»: 1 mm o más entre las 0:00 y las 24:00; hoy, 0,5 mm o más en las horas que faltan. «Posible lluvia fuerte»: al menos 2 de cada 10 pronósticos dan 20 mm o más en el día. Los modelos ven la región en cuadros de unos 25 km: pueden fallar con tormentas pequeñas y con la hora exacta en que empieza a llover.<sup class="fn"><a href="#n5">5</a></sup></p>
+  <h3 style="margin-top:26px">Lluvia de cada día según tres modelos</h3>
   <div class="legend" id="fc-leg"></div><div class="chart" id="fc-chart"></div>
   <div class="tw"><table class="t" id="fc"></table></div>
   <p class="note">Días de 0:00 a 24:00, hora de Lima. El día de hoy incluye las horas ya transcurridas. Los modelos representan el promedio de una celda de 9 a 25 km, no un punto exacto.</p>
@@ -406,7 +423,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
    <li id="n2"><strong>Caudal del río.</strong> SENAMHI, plataforma de monitoreo hidrológico (PHISIS), estaciones Puente Ñácara, Tambogrande y Puente Eguiguren, copiado a mano en cada actualización que se pide; umbrales del SENAMHI. Los tiempos de viaje se midieron entre los picos de las crecidas del 11 y del 12 al 13 de diciembre de 2026 (Ñácara a Tambogrande, 8 y 5 horas; Tambogrande a Puente Eguiguren, 6 y 5 horas). Con otra lluvia o con otro caudal pueden ser distintos.</li>
    <li id="n3"><strong>Avisos del SENAMHI.</strong> Servicios geoespaciales de acceso libre de la IDESEP del SENAMHI: aviso de lluvias de 24 horas y aviso de muy corto plazo, leídos cada hora por este sitio. Los avisos hidrológicos vigentes en el departamento de Piura los consulta su navegador al servicio del Observatorio; si no responde, se usan los de la IDESEP de la última actualización del sitio.</li>
    <li id="n4"><strong>Aeropuertos.</strong> Partes METAR emitidos por CORPAC y difundidos por el Centro de Meteorología Aeronáutica de la NOAA (aviationweather.gov). La lluvia sale del grupo PP de cada parte (lluvia de la hora anterior). El aeropuerto de Tumbes cierra de noche: su primer parte de la mañana trae toda la lluvia de la noche, y se indica cuando ocurre. «Hoy» es desde la medianoche, hora de Lima. Humedad relativa calculada a partir de la temperatura y el punto de rocío.</li>
-   <li id="n5"><strong>Pronóstico.</strong> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), modelos IFS del ECMWF (9 km), GFS de la NOAA y ICON del DWD, en combinación «seamless» de Open-Meteo. Se consulta desde su navegador al abrir la página.</li>
+   <li id="n5"><strong>Pronóstico.</strong> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), modelos IFS del ECMWF (9 km), GFS de la NOAA y ICON del DWD, en combinación «seamless» de Open-Meteo. Se consulta desde su navegador al abrir la página. «¿Por la mañana o por la tarde?»: pronósticos por conjuntos de Open-Meteo (ECMWF, 51 miembros; GFS de la NOAA, 31; ICON del DWD, 40), interpolados a la ciudad desde los cuatro puntos de malla de 0,25° que la rodean. Cada valor horario es la lluvia de la hora que termina a esa hora. Es el cálculo de la versión sencilla, aplicado a cualquiera de las ciudades de la lista.</li>
    <li id="n6"><strong>Verificación.</strong> Pronóstico: API de corridas anteriores de Open-Meteo, variable de lluvia «previous_day1», es decir, la de la corrida emitida alrededor de un día antes, para el punto del aeropuerto. Medición: aeropuerto de Piura (METAR), solo días con al menos 20 horas con dato; este sitio guarda hasta 35 días. Métricas: lluvia total, diferencia del total, error medio diario (promedio de la diferencia absoluta) y días con lluvia de 1 mm o más acertados, no previstos y previstos de más. Es un solo punto: el aeropuerto puede no representar toda la ciudad, y un modelo representa el promedio de una celda. Con pocos días, el resultado puede cambiar mucho de una semana a otra.</li>
    <li id="n7"><strong>Cauce del río.</strong> © colaboradores de OpenStreetMap, disponible bajo la Open Database License (ODbL 1.0); versión simplificada tomada del archivo data/rios_geo.json de MeteoPiura. Mapa base: © colaboradores de OpenStreetMap.</li>
    <li id="n8"><strong>MeteoPiura.</strong> Sitio de Renzo García Farfán, <a href="https://meteopiura.pages.dev/" target="_blank" rel="noopener">meteopiura.pages.dev</a>, código en <a href="https://github.com/renzo1001/meteopiura" target="_blank" rel="noopener">github.com/renzo1001/meteopiura</a>, © 2026 Renzo García Farfán, licencia MIT. De allí se adaptaron las reglas del semáforo y la idea de la verificación de modelos, y se tomó una copia simplificada del cauce del río (datos de OpenStreetMap). Sus datos no se usan. Este modo no es de MeteoPiura ni está respaldado por su autor.</li>
@@ -699,6 +716,8 @@ function renderTown(i, nowD) {
 async function loadTowns(nowD) {
   const sel = $("#town");
   sel.innerHTML = TOWNS.map((t, i) => `<option value="${i}">${esc(t[0])}</option>`).join("");
+  sel.addEventListener("change", () => { renderTown(+sel.value, new Date()); renderParts(+sel.value); });
+  renderParts(0);
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + TOWNS.map(t => t[1]).join(",") + "&longitude=" + TOWNS.map(t => t[2]).join(",") +
     "&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&models=" + MODELS.map(m => m[0]).join(",") + "&timezone=America%2FLima&forecast_days=6";
   try {
@@ -706,12 +725,64 @@ async function loadTowns(nowD) {
     if (!r.ok || j.error) throw new Error(j.reason || r.status);
     FC = Array.isArray(j) ? j : [j]; svc("Open-Meteo: pronóstico", true);
     $("#fc-status").textContent = `Consultado a las ${hm(nowD)}.`;
-    renderTown(0, nowD);
-    sel.addEventListener("change", () => renderTown(+sel.value, new Date()));
+    renderTown(+sel.value, nowD);
   } catch (e) {
     $("#fc-status").textContent = ""; svc("Open-Meteo: pronóstico", false);
     $("#fc").innerHTML = `<tbody><tr><td>No se pudo obtener el pronóstico de Open-Meteo (${esc(String(e.message || e))}). Vuelva a intentarlo más tarde.</td></tr></tbody>`;
   }
+}
+
+// ------------------------------------------------------------ rain by part of the day: Open-Meteo's ensembles (ECMWF 51, GFS 31, ICON 40 members),
+// interpolated from the four surrounding 0.25° points to the chosen town, as on the plain page (/hoy/)
+const DPARTS = [["Madrugada", "Madrug.", 0], ["Mañana", "Mañana", 6], ["Tarde", "Tarde", 12], ["Noche", "Noche", 18]], ENSC = {};
+const limaHr = d => +fT(d, {hour: "2-digit", hourCycle: "h23"}) % 24;
+function ensDays(P, W) {
+  const keys = Object.keys(P[0].hourly).filter(k => k.startsWith("precipitation")), n = P[0].hourly.time.length, mem = [];
+  for (const k of keys) {
+    const S = P.map(p => p.hourly[k]);
+    if (S.some(x => !x || x.some(v => v == null))) continue;
+    const v = new Float64Array(n); S.forEach((x, j) => { for (let h = 0; h < n; h++) v[h] += W[j] * x[h]; }); mem.push(v);
+  }
+  const days = {};                                    // each value is the rain of the hour that ends at its label
+  P[0].hourly.time.forEach((t, h) => { const d = new Date(new Date(t + ":00-05:00").getTime() - 36e5); (days[limaISO(d)] = days[limaISO(d)] || new Array(24))[limaHr(d)] = h; });
+  return {n: mem.length, days: Object.entries(days).filter(([, a]) => a.length === 24 && a.every(x => x != null)).map(([iso, idx]) => ({iso, m: mem.map(v => idx.map(h => v[h]))}))};
+}
+function ensFor(i) {
+  if (ENSC[i]) return ENSC[i];
+  const [, lat, lon] = TOWNS[i], la0 = Math.ceil(lat / .25) * .25, lo0 = Math.floor(lon / .25) * .25, ty = (la0 - lat) / .25, tx = (lon - lo0) / .25;
+  const G = [[la0, lo0], [la0, lo0 + .25], [la0 - .25, lo0], [la0 - .25, lo0 + .25]], W = [(1 - ty) * (1 - tx), (1 - ty) * tx, ty * (1 - tx), ty * tx];
+  const url = "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=" + G.map(g => g[0].toFixed(2)).join(",") + "&longitude=" + G.map(g => g[1].toFixed(2)).join(",") +
+    "&hourly=precipitation&models=gfs025,ecmwf_ifs025,icon_seamless&forecast_days=7&timezone=America%2FLima";
+  return (ENSC[i] = (async () => {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
+    try { const r = await fetch(url, {signal: ctl.signal}); if (!r.ok) throw new Error("HTTP " + r.status); const j = await r.json(); return ensDays(Array.isArray(j) ? j : [j], W); }
+    finally { clearTimeout(tm); }
+  })().catch(e => { delete ENSC[i]; throw e; }));
+}
+function dpStats(day, h0) {
+  const sum = (m, a, b) => { let t = 0; for (let h = a; h < b; h++) t += m[h]; return t; }, N = day.m.length, tot = day.m.map(m => sum(m, h0, 24));
+  return {day: tot.filter(x => x >= (h0 ? .5 : 1)).length / N, heavy: tot.filter(x => x >= 20).length / N,
+    parts: DPARTS.map(([, , a]) => a + 6 <= h0 ? null : day.m.filter(m => sum(m, Math.max(a, h0), a + 6) >= .5).length / N)};
+}
+const dpCls = k => k >= 9 ? "p5" : k >= 6 ? "p4" : k >= 4 ? "p3" : k >= 2 ? "p2" : k >= 1 ? "p1" : "p0";
+async function renderParts(i) {
+  const box = $("#dp"), town = TOWNS[i][0];
+  box.innerHTML = `<p class="sub">Cargando los pronósticos por conjuntos de ${esc(town)}…</p>`;
+  let E;
+  try { E = await ensFor(i); } catch (e) { svc("Open-Meteo: pronóstico por conjuntos", false); box.innerHTML = `<p class="sub">No se pudo obtener el pronóstico por conjuntos de Open-Meteo (${esc(String(e.message || e))}). Vuelva a intentarlo más tarde.</p>`; return; }
+  if (+$("#town").value !== i) return;                 // another town was chosen meanwhile
+  svc("Open-Meteo: pronóstico por conjuntos", true, `${E.n} pronósticos`);
+  const now = new Date(), today = limaISO(now), h = limaHr(now), days = E.days.filter(d => d.iso >= today).slice(0, 6);
+  $("#dp-sub").textContent = `Probabilidad de lluvia en cada parte del día en ${town}, según ${E.n} pronósticos de tres centros: el europeo (ECMWF), la NOAA de EE. UU. (GFS) y el alemán DWD (ICON). Es el mismo cálculo de la versión sencilla.`;
+  box.innerHTML = `<div class="dp" role="table" aria-label="Probabilidad de lluvia por parte del día en ${esc(town)}">
+    <div class="dr dh" role="row"><span role="columnheader"></span>${DPARTS.map(([l, sh, a]) => `<span role="columnheader"><span class="ln">${l}</span><span class="sh">${sh}</span><small>${a}:00 a ${a + 6}:00</small></span>`).join("")}<span role="columnheader">Todo el día</span></div>` +
+    days.map(d => {
+      const isT = d.iso === today, st = dpStats(d, isT ? h : 0), kd = Math.round(st.day * 10), kh = Math.round(st.heavy * 10);
+      return `<div class="dr" role="row"><span role="rowheader"><b>${isT ? "Hoy" : esc(cap(fT(new Date(d.iso + "T12:00:00-05:00"), {weekday: "short", day: "numeric"}).replace(".", "")))}</b></span>` +
+        st.parts.map((p, k) => p == null ? `<span role="cell" class="past">ya pasó</span>` : `<span role="cell" class="${dpCls(Math.round(p * 10))}" aria-label="${DPARTS[k][0]}: ${Math.round(p * 10)} de cada 10">${Math.round(p * 10)}/10</span>`).join("") +
+        `<span role="cell" class="tot"><b>${kd}/10</b>${isT ? " en lo que queda" : ""}${kh >= 2 ? `<small>posible lluvia fuerte</small>` : ""}</span></div>`;
+    }).join("") + `</div>`;
+  $("#dp-leg").innerHTML = `<span>De cada 10 pronósticos, cuántos dan lluvia:</span>` + [["p0", "0"], ["p1", "1"], ["p2", "2 a 3"], ["p3", "4 a 5"], ["p4", "6 a 8"], ["p5", "9 a 10"]].map(([c, l]) => `<span><span class="sw dpsw ${c}"></span>${l}</span>`).join("");
 }
 
 // ------------------------------------------------------------ verification against Piura airport
