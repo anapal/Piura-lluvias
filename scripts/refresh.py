@@ -425,6 +425,42 @@ def metar():
 
 # ------------------------------------------------------------ GORE Piura daily report (advanced mode)
 GORE = "https://servicios.regionpiura.gob.pe/datosh/"
+_GORE_CTX = None
+
+
+def _aia_context(host):
+    """TLS context that completes a server chain missing its intermediate certificate, as browsers do:
+    read the server's certificate, download the issuer named in its Authority Information Access field,
+    and add it for path building. Verification against the system roots stays on."""
+    import ssl
+    from cryptography import x509
+    from cryptography.x509.oid import ExtensionOID, AuthorityInformationAccessOID
+    from cryptography.hazmat.primitives.serialization import Encoding
+    leaf = x509.load_pem_x509_certificate(ssl.get_server_certificate((host, 443)).encode())
+    aia = leaf.extensions.get_extension_for_oid(ExtensionOID.AUTHORITY_INFORMATION_ACCESS).value
+    urls = [d.access_location.value for d in aia if d.access_method == AuthorityInformationAccessOID.CA_ISSUERS]
+    if not urls:
+        raise RuntimeError("certificate without issuer URL")
+    raw = urllib.request.urlopen(urllib.request.Request(urls[0], headers=UA), timeout=30).read()
+    try:
+        inter = x509.load_der_x509_certificate(raw)
+    except ValueError:
+        inter = x509.load_pem_x509_certificate(raw)
+    ctx = ssl.create_default_context()
+    ctx.load_verify_locations(cadata=inter.public_bytes(Encoding.PEM).decode())
+    return ctx
+
+
+def _gore_get(path, timeout=60):
+    global _GORE_CTX
+    req = urllib.request.Request(GORE + path, headers=UA)
+    try:
+        return urllib.request.urlopen(req, timeout=timeout, context=_GORE_CTX).read()
+    except urllib.error.URLError as e:
+        if _GORE_CTX is not None or "CERTIFICATE_VERIFY_FAILED" not in repr(e):
+            raise
+        _GORE_CTX = _aia_context("servicios.regionpiura.gob.pe")
+        return urllib.request.urlopen(req, timeout=timeout, context=_GORE_CTX).read()
 
 
 def gore():
@@ -437,7 +473,7 @@ def gore():
     keys = []
     for d in (today, today.replace(day=1) - dt.timedelta(days=1)):          # this month and the previous one
         try:
-            lst = get_json(GORE + "data/%d/%d" % (d.year, d.month), tries=2, timeout=60)
+            lst = json.loads(_gore_get("data/%d/%d" % (d.year, d.month)).decode("utf-8"))
             keys += [x["fkey"] for x in lst if x.get("fkey")]
         except Exception as e:
             if d == today:
@@ -448,8 +484,7 @@ def gore():
     num = lambda v: float(v) if v not in (None, "") else None
     reports = {}
     for k in keys:
-        req = urllib.request.Request(GORE + "csv/" + k, headers=UA)
-        raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8-sig", "replace")
+        raw = _gore_get("csv/" + k).decode("utf-8-sig", "replace")
         rows = []
         for r in csv.DictReader(io.StringIO(raw)):
             rows.append({"cuenca": (r.get("CUENCA") or "").strip(), "punto": (r.get("ESTACION") or "").strip(),

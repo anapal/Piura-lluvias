@@ -6,3 +6,4 @@ matplotlib>=3.8
 global-land-mask>=1.0
 pillow>=10.0
 pypdf>=4.0
+cryptography>=42
