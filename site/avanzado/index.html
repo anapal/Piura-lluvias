@@ -269,7 +269,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
    <li id="n7"><strong>Cauce del río.</strong> © colaboradores de OpenStreetMap, disponible bajo la Open Database License (ODbL 1.0); versión simplificada tomada del archivo data/rios_geo.json de MeteoPiura. Mapa base: © colaboradores de OpenStreetMap.</li>
    <li id="n8"><strong>MeteoPiura.</strong> Sitio de Renzo García Farfán, <a href="https://meteopiura.pages.dev/" target="_blank" rel="noopener">meteopiura.pages.dev</a>, código en <a href="https://github.com/renzo1001/meteopiura" target="_blank" rel="noopener">github.com/renzo1001/meteopiura</a>, © 2026 Renzo García Farfán, licencia MIT. De allí se adaptaron las reglas del semáforo y la idea de la verificación de modelos, y se tomó una copia simplificada del cauce del río (datos de OpenStreetMap). Sus datos no se usan. Este modo no es de MeteoPiura ni está respaldado por su autor.</li>
    <li id="n9"><strong>Servicios del SENAMHI y de la UDEP.</strong> El servicio de datos del Observatorio Nacional del Tiempo, Agua y Clima del SENAMHI (servicios.senamhi.gob.pe/api) y el de la Estación Científica Ramón Mugica Martínez de la UDEP (ecrmm.udep.edu.pe/api) son públicos, no piden clave y aceptan consultas desde otros sitios web. Su navegador los consulta directamente al abrir la página y guarda las respuestas 10 minutos para no repetir consultas. Lluvia del día del SENAMHI: de 7:00 a 7:00, con el día más reciente publicado. Lluvia ahora: milímetros en la última hora en la estación del SENAMHI más cercana a cada ciudad (se indica la distancia). UDEP: lluvia acumulada de las últimas 24 horas, en bloques de 10 minutos.</li>
-   <li id="n10"><strong>Ríos y presas.</strong> SENAMHI, Observatorio: estaciones hidrológicas de monitoreo de la Dirección Zonal 1 y sus hidrogramas horarios de caudal (m³/s) o de nivel (m), con los umbrales amarillo, naranja y rojo que publica el propio servicio. Para Tambogrande ese servicio usa 500, 700 y 1 200 m³/s, y la plataforma PHISIS, 760, 1 100 y 1 600 m³/s; aquí se usan los del servicio cuando sus datos están disponibles. Presas: porcentaje del volumen útil y cambio en las últimas dos semanas, según el mismo servicio.</li>
+   <li id="n10"><strong>Ríos y presas.</strong> SENAMHI, Observatorio: estaciones hidrológicas de monitoreo de la Dirección Zonal 1 y sus hidrogramas horarios de caudal (m³/s) o de nivel (m), con los umbrales amarillo, naranja y rojo que publica el propio servicio. Algunos umbrales de ese servicio difieren de los de la plataforma PHISIS: Tambogrande, 500, 700 y 1 200 m³/s frente a 760, 1 100 y 1 600; Puente Ñácara, 500, 800 y 1 100 frente a 647, 830 y 1 100. Aquí se usan los del servicio cuando sus datos están disponibles. Presas: porcentaje del volumen útil y cambio en las últimas dos semanas, según el mismo servicio.</li>
    <li id="n11"><strong>Satélite y radar.</strong> GOES-19 de la NOAA (dominio público), canal 13 infrarrojo, procesado por este sitio en cada actualización y dibujado sobre el mapa. Vista de satélite de <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a> (inserción pública). Radar de la Estación Científica Ramón Mugica Martínez, UDEP, enlazado.</li>
   </ol>
  </div>
@@ -718,7 +718,10 @@ let NOWDATA = {}, DAYDATA = {};
 async function loadNow(dept) {
   if (NOWDATA[dept]) return NOWDATA[dept];
   const res = await Promise.allSettled(TOWNPTS[dept].map(([n, la, lo]) => sen(`station/stations/current-weather?latitude=${la}&longitude=${lo}`).then(d => ({town: n, d}))));
-  return (NOWDATA[dept] = res.filter(r => r.status === "fulfilled" && r.value.d && r.value.d.available !== false).map(r => r.value));
+  const ok = res.filter(r => r.status === "fulfilled" && r.value.d && r.value.d.available !== false).map(r => r.value);
+  const near = ok.filter(x => ((x.d.station || {}).distanceKm ?? 99) <= 15);           // a station farther away does not represent the town
+  near.far = ok.filter(x => !near.includes(x)).map(x => x.town);
+  return (NOWDATA[dept] = near);
 }
 async function loadDay(dept) {
   if (DAYDATA[dept]) return DAYDATA[dept];
@@ -729,10 +732,10 @@ async function loadDay(dept) {
 }
 async function renderRainNow(dept, nowD) {
   const N = await loadNow(dept);
-  $("#now-cap").innerHTML = `Lluvia en la última hora en la estación del SENAMHI más cercana a cada ciudad.${fn(9)}`;
+  $("#now-cap").innerHTML = `Lluvia en la última hora en la estación del SENAMHI más cercana a cada ciudad, si está a 15 km o menos.${N.far && N.far.length ? ` Sin estación cercana: ${esc(N.far.join(", "))}.` : ""}${fn(9)}`;
   $("#now-t").innerHTML = N.length ? `<thead><tr><th>Ciudad</th><th>Estación</th><th class="n">Lluvia, última hora</th><th class="n">Hora</th></tr></thead><tbody>` +
     N.map(({town, d}) => { const st = d.station || {}, pr = d.precipitation && d.precipitation.value, far = st.distanceKm > 10;
-      return `<tr><td class="nm"><b>${esc(town)}</b></td><td data-label="Estación">${esc(tcase(st.name))} (${d1(st.distanceKm)} km${far ? ", lejos" : ""})</td><td class="n" data-label="Lluvia, última hora">${pr == null ? "–" : d1(pr) + " mm"}</td><td class="n" data-label="Hora">${esc(d.time || "")}${d.date && d.date !== fT(nowD, {day: "2-digit", month: "2-digit", year: "numeric"}) ? " del " + esc(d.date) : ""}</td></tr>`; }).join("") + `</tbody>`
+      return `<tr><td class="nm"><b>${esc(town)}</b></td><td data-label="Estación">${esc(tcase(st.name))} (${d1(st.distanceKm)} km)</td><td class="n" data-label="Lluvia, última hora">${pr == null ? "–" : d1(pr) + " mm"}</td><td class="n" data-label="Hora">${esc(d.time || "")}${d.date && d.date !== fT(nowD, {day: "2-digit", month: "2-digit", year: "numeric"}) ? " del " + esc(d.date) : ""}</td></tr>`; }).join("") + `</tbody>`
     : `<tbody><tr><td>El SENAMHI no respondió.</td></tr></tbody>`;
   renderTemp(dept, N);
 }

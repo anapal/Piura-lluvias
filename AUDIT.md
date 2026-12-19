@@ -77,7 +77,7 @@ Severity: **H** = could mislead a reader's decisions · **M** = inaccurate or un
 | 41 | Backup | Pushing a backup tag and branch to GitHub was refused by the session's proxy (HTTP 403). | L | The site before the change is copied in `respaldos/2026-12-18/` (not published) and recorded as commit fd0ce98. |
 
 | 42 | Advanced mode sources | The user asked to report everything MeteoPiura reports, then to read the original sources instead of MeteoPiura's files, noting that they allow automated access. SENAMHI's Observatorio service and UDEP's API answered keyless requests from the site's own origin (cross-site requests allowed; no robots.txt on the SENAMHI service). | M | Both are read by the visitor's browser with a 10-minute cache; nothing goes through MeteoPiura. CDC-MINSA's dengue room is a Shiny dashboard with no data service, so it is linked, as are GORE, PECHP and COER reports. |
-| 43 | River thresholds | The Observatorio service gives Tambogrande 500/700/1,200 m³/s (the COER values) while PHISIS shows 760/1,100/1,600; Eguiguren's orange is 1,300 in the service and 1,290 in the manual file. | M | The advanced page uses the service's thresholds with the service's data and notes the difference. The plain page still uses the PHISIS values from the manual file. |
+| 43 | River thresholds | The Observatorio service gives Tambogrande 500/700/1,200 m³/s (the COER values) while PHISIS shows 760/1,100/1,600, and Ñácara 500/800/1,100 against 647/830/1,100; Eguiguren's orange is 1,300 in the service and 1,290 in the manual file. | M | The advanced page uses the service's thresholds with the service's data and notes the difference. The plain page still uses the PHISIS values from the manual file. |
 
 ## Open items
 
