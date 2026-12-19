@@ -899,7 +899,7 @@ async function renderEnsViz(E, i, now) {
   const wmax = PW && PW.out.length ? PW.out.reduce((a, w) => w.tot > a.tot ? w : a) : null;
   $("#fan-kpi").innerHTML = `<span>Hasta el ${esc(dayS(end))}: lo más probable, <b>${n0(P.md[e][1])} mm</b></span><span>La mitad de los pronósticos: <b>${n0(P.q1[e][1])} a ${n0(P.q1[e][2])} mm</b></span><span>1 de cada 10 da más de <b>${n0(P.lo[e][2])} mm</b></span>` +
     (PW && PW.out.length ? `<span>Los ${L} días anteriores: <b>${n0(PW.out[0].tot)} mm</b></span><span>La ventana más lluviosa: <b>${esc(rangeLab(wmax.days[0], wmax.days[L - 1]))}, ${n0(wmax.tot)} mm</b></span>` : "");
-  $("#fan-note").textContent = PW && PW.out.length ? (PW.P.src === "gore" ? `Líneas grises: lluvia medida en ${listES(PW.P.names)} (informe diario del GORE Piura; la lluvia de 24 horas hasta las 7:00 se asigna al día anterior), en ventanas de ${L} días hacia atrás hasta el 1 de noviembre, dibujadas desde ahora para compararlas con el pronóstico.`
+  $("#fan-note").textContent = PW && PW.out.length ? (PW.P.src === "gore" ? `Líneas grises: lluvia medida en ${listES(PW.P.names)} (informe diario del GORE Piura; la lluvia de 24 horas hasta las 7:00 se asigna al día anterior y los días sin lluvia anotada cuentan como 0), en ventanas de ${L} días hacia atrás hasta el 1 de noviembre, dibujadas desde ahora para compararlas con el pronóstico.`
     : `Líneas grises: lluvia estimada por el modelo de Open-Meteo para ${TOWNS[i][0]} en ventanas de ${L} días hacia atrás, porque ninguna fuente del sitio tiene un pluviómetro en esta ciudad; es una estimación, no una medición.`) : "";
 }
 // days above each SENAMHI threshold, station by station, over the last three weeks
@@ -1022,7 +1022,10 @@ async function pastDaily(i) {
   const G = DG && goreIdx(DG), keys = (TGAUGE[i] || []).filter(k => G && G.key(k));
   if (keys.length) {
     const by = {};
-    for (const d of G.days) { const v = keys.map(k => (G.get(k, d) || [])[3]).filter(x => x != null); if (v.length) by[limaISO(new Date(noon(d) - 864e5))] = v.reduce((a, b) => a + b, 0) / v.length; }
+    for (const d of G.days) {                         // the report leaves the rain blank on dry days: a row without rain counts as 0
+      const rows = keys.map(k => G.get(k, d)).filter(Boolean), v = rows.map(r => r[3]).filter(x => x != null);
+      if (rows.length) by[limaISO(new Date(noon(d) - 864e5))] = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+    }
     return {src: "gore", names: keys.map(gLab), by, from: G.days[0]};
   }
   if (PASTC[i]) return PASTC[i];
@@ -1044,7 +1047,7 @@ async function pastWindows(i, now, L) {
   }
   return {P, out};
 }
-const rangeLab = (a, b) => { const A = new Date(a + "T12:00:00-05:00"), B = new Date(b + "T12:00:00-05:00"), ma = fT(A, {month: "short"}).replace(".", ""), mb = fT(B, {month: "short"}).replace(".", "");
+const rangeLab = (a, b) => { const A = new Date(a + "T12:00:00-05:00"), B = new Date(b + "T12:00:00-05:00"), ma = fT(A, {month: "short"}).replace(".", "").toLowerCase(), mb = fT(B, {month: "short"}).replace(".", "").toLowerCase();
   return ma === mb ? `${A.getUTCDate()}–${fT(B, {day: "numeric"})} ${mb}` : `${fT(A, {day: "numeric"})} ${ma}–${fT(B, {day: "numeric"})} ${mb}`; };
 
 // river gauges: the latest hourly flow on a dial with the station's yellow, orange and red bands
