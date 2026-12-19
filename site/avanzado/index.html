@@ -103,12 +103,13 @@ html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-b
 section.band{scroll-margin-top:58px}
 .secnav{position:sticky;top:0;z-index:1100;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.04)}
 .secnav .in{max-width:1180px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;padding:6px max(5vw,16px)}
-.secnav a{white-space:nowrap;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px;min-height:36px;display:inline-flex;align-items:center}
+.secnav a{flex:none;white-space:nowrap;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px;min-height:36px;display:inline-flex;align-items:center}
 .secnav a:hover{color:var(--ink)}.secnav a.on{background:var(--panel);color:var(--ink)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
 .btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
 .btn:hover{border-color:var(--ser)}.btn[aria-pressed=true]{background:var(--panel);border-color:var(--ser)}
-.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:14px}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+@media (max-width:520px){.sum .val{font-size:19px}.sum{padding:10px 12px}}
 .sum{display:block;background:var(--panel);border-radius:8px;padding:12px 14px;border-left:5px solid var(--mute);text-decoration:none;color:var(--ink)}
 .sum:hover{outline:1px solid var(--line)}.sum.g{border-color:var(--okc)}.sum.y{border-color:var(--yel)}.sum.o{border-color:var(--ora)}.sum.r{border-color:var(--red)}.sum.b{border-color:var(--ser)}
 .sum .lab{font-size:13px;color:var(--mute);margin:0}.sum .val{font:700 22px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;margin:4px 0 2px}.sum .sub{font-size:13px}
@@ -843,11 +844,12 @@ function renderSat(D) {
 }
 
 // ------------------------------------------------------------ usability layer
-function whenVisible(id, fn) {                                  // maps start only when they come near the screen
+function whenVisible(id, fn) {                                  // maps start when they come near the screen, or a few seconds after loading
   const el = document.getElementById(id); if (!el) return;
-  if (!("IntersectionObserver" in window)) return fn();
-  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: "400px"});
-  io.observe(el);
+  let done = false; const go = () => { if (done) return; done = true; if (io) io.disconnect(); fn(); };
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) go(); }, {rootMargin: "400px"}) : null;
+  if (io) io.observe(el); else go();
+  setTimeout(go, 5000);
 }
 const SUMAV = {k: null, val: null, base: "", n: null};
 function updAviso() {
@@ -869,7 +871,9 @@ function setupUI() {
   // section navigation built from the headings, with the current section highlighted
   const secs = [...document.querySelectorAll("section.band[id]")].filter(x => x.id !== "notas");
   const SHORT = {resumen: "Resumen", semaforo: "Semáforo", rio: "Río Piura", hidro: "Ríos y presas", lluvia: "Lluvia", aeropuertos: "Aeropuertos", temp: "Temperatura", satelite: "Satélite y radar", modelos: "Modelos", verif: "¿Quién acertó?", dengue: "Dengue", origen: "Fuentes"};
-  $("#secnav").innerHTML = secs.map(x => `<a href="#${x.id}" data-id="${x.id}">${esc(SHORT[x.id] || x.querySelector("h2").textContent)}</a>`).join("");
+  $("#secnav").innerHTML = secs.map(x => `<a href="#${x.id}" data-id="${x.id}">${esc(SHORT[x.id] || x.querySelector("h2").textContent)}</a>`).join("") +
+    `<a href="#" id="refresh3" role="button" title="Volver a consultar todos los servicios" style="margin-left:auto">↻ Actualizar</a>`;
+  $("#refresh3").addEventListener("click", ev => { ev.preventDefault(); refreshAll(); });
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) {
       document.querySelectorAll("#secnav a").forEach(a => a.classList.toggle("on", a.dataset.id === e.target.id));
