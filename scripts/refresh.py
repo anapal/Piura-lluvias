@@ -471,48 +471,102 @@ def _gore_get(path, timeout=60):
         return urllib.request.urlopen(req, timeout=timeout, context=_GORE_CTX).read()
 
 
+GORE_START = dt.date(2026, 11, 1)                 # start of the 2026 El Niño Costero rains; archive kept from here
+
+
 def gore():
     """Daily hydrometeorological report of the Chira-Piura system published by the Gobierno Regional de Piura
     (rivers, Poechos, Sullana and Los Ejidos dams, canals), as CSV. Permission to reuse obtained by the site
-    owner (18 Dec 2026). Keeps the last 7 reports for trends."""
+    owner (18 Dec 2026). Every report since GORE_START is kept in an archive; each run downloads only the
+    days it does not have, plus the last two (they are sometimes revised)."""
     maybe_fail("gore")
     import csv
     today = NOW.astimezone(LIMA).date()
+    months, d = [], GORE_START.replace(day=1)
+    while d <= today:
+        months.append((d.year, d.month)); d = (d.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
     keys = []
-    for d in (today, today.replace(day=1) - dt.timedelta(days=1)):          # this month and the previous one
+    for y, m in months:
         try:
-            lst = json.loads(_gore_get("data/%d/%d" % (d.year, d.month)).decode("utf-8"))
-            keys += [x["fkey"] for x in lst if x.get("fkey")]
-        except Exception as e:
-            if d == today:
+            lst = json.loads(_gore_get("data/%d/%d" % (y, m)).decode("utf-8"))
+            keys += [x["fkey"] for x in lst if x.get("fkey") and x["fkey"] >= GORE_START.isoformat()]
+        except Exception:
+            if (y, m) == months[-1]:
                 raise
-    keys = sorted(set(keys), reverse=True)[:7]
+    keys = sorted(set(keys))
     if not keys:
         raise RuntimeError("sin informes publicados")
+    old = ((prev or {}).get("gore") or {}).get("archivo") or {}
+    puntos, dias = dict(old.get("puntos") or {}), dict(old.get("dias") or {})
     num = lambda v: float(v) if v not in (None, "") else None
-    reports = {}
-    for k in keys:
-        raw = _gore_get("csv/" + k).decode("utf-8-sig", "replace")
-        rows = []
+    want = [k for k in keys if k not in dias] + [k for k in keys[-2:] if k in dias]
+    rows_last, got = None, 0
+    for k in want + ([keys[-1]] if keys[-1] not in want else []):
+        raw = _gore_get("csv/" + k).decode("utf-8-sig", "replace"); got += 1
+        rows, day = [], {}
         for r in csv.DictReader(io.StringIO(raw)):
-            rows.append({"cuenca": (r.get("CUENCA") or "").strip(), "punto": (r.get("ESTACION") or "").strip(),
-                         "unidad": (r.get("UNIDAD_MEDIDA") or "").strip(), "tipo": (r.get("TIPO_ESTACION") or "").strip(),
-                         "q07": num(r.get("CAUDAL07H")), "prom": num(r.get("PROMEDIO24H")), "max": num(r.get("MAXIMO24H")),
-                         "pp": num(r.get("PRECIP24H"))})
-        reports[k] = rows
-    last = keys[0]
+            row = {"cuenca": (r.get("CUENCA") or "").strip(), "punto": (r.get("ESTACION") or "").strip(),
+                   "unidad": (r.get("UNIDAD_MEDIDA") or "").strip(), "tipo": (r.get("TIPO_ESTACION") or "").strip(),
+                   "q07": num(r.get("CAUDAL07H")), "prom": num(r.get("PROMEDIO24H")), "max": num(r.get("MAXIMO24H")),
+                   "pp": num(r.get("PRECIP24H"))}
+            rows.append(row)
+            key = row["cuenca"] + "|" + row["punto"]
+            puntos[key] = {"cuenca": row["cuenca"], "punto": row["punto"], "unidad": row["unidad"], "tipo": row["tipo"]}
+            day[key] = [row["q07"], row["prom"], row["max"], row["pp"]]
+        dias[k] = day
+        if k == keys[-1]:
+            rows_last = rows
+    last = keys[-1]
     serie = {}
-    for k in reversed(keys):
-        for r in reports[k]:
-            v = r["prom"] if r["prom"] is not None else r["q07"]
-            if v is not None:
-                serie.setdefault(r["cuenca"] + "|" + r["punto"], []).append([k, v])
+    for k in keys[-7:]:
+        for key, v in dias.get(k, {}).items():
+            x = v[1] if v[1] is not None else v[0]
+            if x is not None:
+                serie.setdefault(key, []).append([k, x])
     age = (today - dt.date.fromisoformat(last)).days
-    with_data = sum(1 for r in reports[last] if any(r[x] is not None for x in ("q07", "prom", "max")))
-    check("gore", "Último informe diario", "ok" if age <= 1 else "warn", f"del {last}; {with_data} de {len(reports[last])} puntos con dato")
-    return {"fecha": last, "filas": reports[last], "serie": serie, "csv": GORE + "csv/" + last, "pdf": GORE + "pdf/" + last}
+    with_data = sum(1 for r in rows_last if any(r[x] is not None for x in ("q07", "prom", "max")))
+    check("gore", "Último informe diario", "ok" if age <= 1 else "warn", f"del {last}; {with_data} de {len(rows_last)} puntos con dato")
+    check("gore", "Archivo de informes", "ok", f"{len(dias)} días desde el {min(dias)}; {got} descargados en esta actualización")
+    return {"fecha": last, "filas": rows_last, "serie": serie, "csv": GORE + "csv/" + last, "pdf": GORE + "pdf/" + last,
+            "archivo": {"puntos": puntos, "dias": {k: dias[k] for k in sorted(dias)}}}
 
 
+# ------------------------------------------------------------ reservoirs of the north, daily volume (advanced mode)
+def presas():
+    """Daily stored volume of Poechos, San Lorenzo, Tinajones and Gallito Ciego from SENAMHI's Observatorio
+    (data of the national water authority, ANA), one request per day, archived since GORE_START."""
+    maybe_fail("presas")
+    today = NOW.astimezone(LIMA).date()
+    old = (prev or {}).get("presas") or {}
+    dias, util = dict(old.get("dias") or {}), dict(old.get("util") or {})
+    names = dict(old.get("nombres") or {})
+    want, d = [], GORE_START
+    while d <= today:
+        iso = d.isoformat()
+        if iso not in dias or (today - d).days <= 2:
+            want.append(iso)
+        d += dt.timedelta(days=1)
+    want = want[-30:]                                # at most 30 requests per run: a long gap fills over a few hours
+    got = fails = 0
+    for iso in want:
+        try:
+            j = get_json("https://servicios.senamhi.gob.pe/api/hydrology/reservoirs/summary?from=%s&to=%s&sector=NORTE" % (iso, iso), tries=2, timeout=25)
+        except Exception:
+            fails += 1
+            if got == 0 and (not dias or fails >= 3):    # service unreachable: stop early, keep the archive
+                raise
+            continue
+        items = (j.get("data") or {}).get("items") or []
+        vals = {i["code"]: i.get("valueAtMax") for i in items if i.get("valueAtMax") is not None}
+        for i in items:
+            util[i["code"]] = i.get("usefulVolume"); names[i["code"]] = i.get("name")
+        if vals:
+            dias[iso] = vals; got += 1
+    if not dias:
+        raise RuntimeError("sin datos de presas")
+    check("presas", "Volumen diario de las presas", "ok" if max(dias) >= (today - dt.timedelta(days=2)).isoformat() else "warn",
+          f"{len(dias)} días hasta el {max(dias)}; {got} consultados en esta actualización")
+    return {"dias": {k: dias[k] for k in sorted(dias)}, "util": util, "nombres": names}
 # ------------------------------------------------------------ dengue, CDC-MINSA weekly room (advanced mode)
 def epi_week(d):
     """Peruvian epidemiological week (Sunday to Saturday; week 1 holds 4 January)."""
@@ -551,7 +605,7 @@ def dengue():
     if not found:
         raise RuntimeError("no se encontró el boletín semanal")
     n, url, lm = found
-    if old.get("url") == url and old.get("last_modified") == lm:
+    if old.get("url") == url and old.get("last_modified") == lm and old.get("por_anio"):
         check("dengue", "Boletín semanal", "ok", f"SE {n}, sin cambios desde la última lectura")
         return old
     from pypdf import PdfReader
@@ -574,11 +628,20 @@ def dengue():
     if m2:
         out["anterior"] = {"anio": int(m2.group(1)), "casos": int(m2.group(2)), "incidencia": float(m2.group(3).replace(",", ".")), "fallecidos": int(m2.group(4))}
     t3 = re.sub(r"\s+", " ", rd.pages[2].extract_text() or "") if len(rd.pages) > 2 else ""
-    for key, lab in (("grave", "Dengue grave"), ("con_signos", "Dengue c/signos"), ("sin_signos", "Dengue s/signos"), ("incidencia", "Incidencia X100 mil hab.")):
+    yrs = re.search(r"((?:20\d\d\s+){14}20\d\d)\*", t3)
+    serie = {}
+    for key, lab in (("grave", "Dengue grave"), ("con_signos", "Dengue c/signos"), ("sin_signos", "Dengue s/signos"), ("incidencia", "Incidencia X100 mil hab."), ("fallecidos_anio", "Fallecidos")):
         mm = re.search(re.escape(lab) + r" ((?:[\d,]+ ){14}[\d,]+)", t3)
         if mm:
-            v = mm.group(1).split()[-1]
-            out[key] = float(v.replace(",", ".")) if "," in v else int(v)
+            vals = [float(v.replace(",", ".")) if "," in v else int(v) for v in mm.group(1).split()]
+            serie[key] = vals
+            if key != "fallecidos_anio":
+                out[key] = vals[-1]
+    if yrs and all(k in serie for k in ("grave", "con_signos", "sin_signos")):
+        years = [int(y) for y in yrs.group(1).split()]
+        out["por_anio"] = [{"anio": y, "casos": serie["grave"][i] + serie["con_signos"][i] + serie["sin_signos"][i],
+                            "incidencia": serie.get("incidencia", [None] * 15)[i], "fallecidos": serie.get("fallecidos_anio", [None] * 15)[i]}
+                           for i, y in enumerate(years)]
     check("dengue", "Boletín semanal", "ok", f"SE {out['se']}: {out['casos']} casos y {out['fallecidos']} defunciones")
     return out
 
@@ -734,9 +797,10 @@ except Exception as e:
 LABEL = {"ecmwf": "Pronóstico ECMWF", "river": "Caudal GloFAS", "goes": "Satélite GOES-19", "udep": "Radar UDEP", "coast": "Línea de costa",
          "metar": "Lluvia medida en el aeropuerto", "senamhi_open": "Avisos del SENAMHI (servicios abiertos)",
          "metar_norte": "Aeropuertos del norte (modo avanzado)",
-         "gore": "Informe diario del GORE Piura (modo avanzado)", "dengue": "Dengue, CDC-MINSA (modo avanzado)"}
+         "gore": "Informe diario del GORE Piura (modo avanzado)", "dengue": "Dengue, CDC-MINSA (modo avanzado)",
+         "presas": "Volumen de las presas del norte (modo avanzado)"}
 for name, fn in [("ecmwf", ecmwf), ("river", glofas), ("goes", goes), ("udep", udep), ("coast", coast),
-                 ("metar", metar), ("senamhi_open", senamhi_open), ("metar_norte", metar_norte), ("gore", gore), ("dengue", dengue)]:
+                 ("metar", metar), ("senamhi_open", senamhi_open), ("metar_norte", metar_norte), ("gore", gore), ("presas", presas), ("dengue", dengue)]:
     try:
         result[name] = fn(); print("ok", name)
     except Exception as e:
