@@ -383,7 +383,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
     <tr><td>Lluvia del día por estación</td><td>SENAMHI</td><td>Servicio del Observatorio (observaciones diarias), desde su navegador.</td></tr>
     <tr><td>Pluviómetros de la UDEP</td><td>Estación Científica Ramón Mugica Martínez, UDEP</td><td>Servicio público de la UDEP (datos más recientes y de las últimas 24 horas), desde su navegador.</td></tr>
     <tr><td>Río Piura y ríos del norte</td><td>SENAMHI, estaciones hidrológicas de la Dirección Zonal 1</td><td>Servicio del Observatorio (estaciones e hidrogramas horarios con umbrales), desde su navegador. Si no responde, se usa la última lectura manual.</td></tr>
-    <tr><td>Presas</td><td>SENAMHI, con datos de la ANA; GORE Piura</td><td>Servicio del Observatorio: volumen útil actual y el de hace un año, desde su navegador; volumen de cada día, guardado por este sitio cada hora. Caudal que entra y sale de Poechos y lluvia aguas arriba: informe diario del GORE.</td></tr>
+    <tr><td>Presas</td><td>SENAMHI, con datos de la ANA; GORE Piura</td><td>Servicio del Observatorio, desde su navegador: volumen útil actual, el de hace un año y el de un día de cada dos desde el 1 de noviembre. Caudal que entra y sale de Poechos y lluvia aguas arriba: informe diario del GORE.</td></tr>
     <tr><td>Caudal diario y umbrales</td><td>GORE Piura y SENAMHI</td><td>Informes diarios del GORE desde el 1 de noviembre, guardados por este sitio; umbrales del servicio del SENAMHI, desde su navegador.</td></tr>
     <tr><td>Aeropuertos</td><td>CORPAC, vía NOAA</td><td>METAR, cada hora.</td></tr>
     <tr><td>Satélite</td><td>NOAA GOES-19 y Windy</td><td>Imagen procesada cada hora por este sitio; vista de Windy insertada.</td></tr>
@@ -414,7 +414,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
    <li id="n11"><strong>Satélite y radar.</strong> GOES-19 de la NOAA (dominio público), canal 13 infrarrojo, procesado por este sitio en cada actualización y dibujado sobre el mapa. Vista de satélite de <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a> (inserción pública). Radar de la Estación Científica Ramón Mugica Martínez, UDEP: imagen actual y animación de 3 horas servidas por la UDEP y reproducidas con su autorización (diciembre de 2026).</li>
    <li id="n12"><strong>Informe diario del GORE Piura.</strong> Datos hidrometeorológicos diarios del sistema Chira-Piura que publica el Gobierno Regional de Piura (servicios.regionpiura.gob.pe/datosh) en CSV, leídos cada hora por este sitio con autorización: caudal a las 7:00, promedio y máximo de las últimas 24 horas y lluvia de 24 horas por punto, cota y volumen de las presas (msnm y millones de m³). El promedio diario del GORE no es comparable con el dato horario del SENAMHI. El sitio guarda todos los informes desde el 1 de noviembre de 2026 para los gráficos de evolución; la lluvia de un día es la de las 24 horas previas a las 7:00 de ese día. Para comparar con los umbrales del SENAMHI se usa el máximo de 24 horas y la estación del SENAMHI del mismo tramo: Puente Eguiguren para el Puente Sánchez Cerro (ambos en la ciudad, aguas abajo de Los Ejidos), Puente Simón Rodríguez para el río Chira en Sullana, y la misma estación en Tambogrande, Puente Ñácara, Ardilla y El Ciruelo.</li>
    <li id="n13"><strong>Dengue.</strong> CDC-MINSA, Sala Situacional de Dengue, boletín semanal (PDF), leído con autorización cuando se publica uno nuevo. Casos confirmados y probables acumulados en el año hasta la semana epidemiológica indicada; las semanas van de domingo a sábado. El boletín sale con una o dos semanas de retraso, y las últimas semanas suben con notificaciones tardías. Las tablas por departamento del boletín son imágenes; para ese detalle se enlaza la sala. El gráfico por año usa la tabla del mismo boletín: años completos y, para el año en curso, hasta la semana del boletín.</li>
-   <li id="n14"><strong>Evolución de las presas.</strong> Volumen útil de cada día de Poechos, San Lorenzo, Tinajones y Gallito Ciego según el servicio del Observatorio del SENAMHI, que lo toma del reporte de embalses de la Autoridad Nacional del Agua (ANA); este sitio lo consulta día por día y lo guarda desde el 1 de noviembre de 2026. Lluvia aguas arriba: para Poechos, promedio de las estaciones Puente Internacional (río Macará), Ardilla y El Ciruelo (río Chira) y Paraje Grande (río Quiroz) del informe del GORE; para San Lorenzo, que recibe agua del Quiroz, Paraje Grande. Para Tinajones y Gallito Ciego no hay pluviómetros en las fuentes del sitio y se muestra la lluvia diaria estimada por los modelos de Open-Meteo en dos puntos de la cuenca alta: es una estimación, no una medición. Una presa puede bajar aunque llueva, porque su volumen también depende del agua que se suelta.</li>
+   <li id="n14"><strong>Evolución de las presas.</strong> Volumen útil de Poechos, San Lorenzo, Tinajones y Gallito Ciego según el servicio del Observatorio del SENAMHI, que lo toma del reporte de embalses de la Autoridad Nacional del Agua (ANA). Ese servicio no responde a los servidores que actualizan este sitio, así que su navegador le pide el volumen de un día de cada dos desde el 1 de noviembre de 2026, y de los tres últimos días, y guarda en este navegador los días pasados, que no cambian; para Poechos se usa primero el volumen diario del informe del GORE Piura, que es completo, y el del SENAMHI solo en los días que falten. Lluvia aguas arriba: para Poechos, promedio de las estaciones Puente Internacional (río Macará), Ardilla y El Ciruelo (río Chira) y Paraje Grande (río Quiroz) del informe del GORE; para San Lorenzo, que recibe agua del Quiroz, Paraje Grande. Para Tinajones y Gallito Ciego no hay pluviómetros en las fuentes del sitio y se muestra la lluvia diaria estimada por los modelos de Open-Meteo en dos puntos de la cuenca alta: es una estimación, no una medición. Una presa puede bajar aunque llueva, porque su volumen también depende del agua que se suelta.</li>
   </ol>
  </div>
 </section>
@@ -1230,10 +1230,36 @@ async function upModel(dam) {                             // modelled daily rain
   return (OMC[dam.code] = t.map((d, i) => { const v = L.map(x => x.daily.precipitation_sum[i]).filter(x => x != null); return [d, v.length ? v.reduce((a, b) => a + b, 0) / v.length : null]; })
     .filter(q => q[0] < today && q[0] >= "2026-11-01" && q[1] != null).map(q => [noon(q[0]), q[1]]));
 }
+// daily volume of the four dams: SENAMHI's service answers this browser but not GitHub's runners, so the browser asks it for one day
+// in two since 1 Nov (and the last three days) and keeps past days in this browser, where they do not change
+let DAMH = null;
+async function damHistory() {
+  if (DAMH) return DAMH;
+  let C = {}; try { C = JSON.parse(store.get("lp-presas") || "{}"); } catch (e) { C = {}; }
+  C.dias = C.dias || {}; C.util = C.util || {};
+  const today = limaISO(new Date()), days = [];
+  for (let t = noon("2026-11-01"); limaISO(new Date(t)) <= today; t += 864e5) days.push(limaISO(new Date(t)));
+  const want = days.filter((d, i) => (i % 2 === 0 || days.length - i <= 3) && (!C.dias[d] || days.length - i <= 2));
+  let got = 0;
+  for (let i = 0; i < want.length; i += 6) await Promise.all(want.slice(i, i + 6).map(d => sen(`hydrology/reservoirs/summary?from=${d}&to=${d}&sector=NORTE`, 36e5).then(x => {
+    const it = (x && x.items) || [], v = {};
+    for (const r of it) { if (r.valueAtMax != null) v[r.code] = r.valueAtMax; if (r.usefulVolume) C.util[r.code] = r.usefulVolume; }
+    if (Object.keys(v).length) { C.dias[d] = v; got++; }
+  }).catch(() => {})));
+  store.set("lp-presas", JSON.stringify(C));
+  if (want.length && !got && !Object.keys(C.dias).length) throw new Error("el SENAMHI no respondió");
+  return (DAMH = C);
+}
 async function renderDamEvo(D, code) {
-  const box = $("#dam-chart"), dam = DAMS.find(d => d.code === code) || DAMS[0], P = D.presas, G = goreIdx(D);
-  if (!P || !P.dias || !Object.keys(P.dias).length) { box.innerHTML = `<p class="sub">El historial diario de las presas todavía no está disponible: aparecerá después de la próxima actualización del sitio.</p>`; $("#dam-kpi").innerHTML = ""; $("#dam-leg").innerHTML = ""; return; }
-  const days = Object.keys(P.dias).sort(), vol = days.map(d => [noon(d), P.dias[d][dam.code] ?? null]).filter(q => q[1] != null), util = P.util && P.util[dam.code];
+  const box = $("#dam-chart"), dam = DAMS.find(d => d.code === code) || DAMS[0], G = goreIdx(D);
+  box.innerHTML = `<p class="sub">Consultando el volumen de cada día al SENAMHI…</p>`;
+  let P = {dias: {}, util: {}};
+  try { P = await damHistory(); } catch (e) { if (dam.code !== "N_POE001" || !G) throw e; }
+  const byDay = {};
+  if (dam.code === "N_POE001" && G) for (const d of G.days) { const r = G.get("RESERVORIO POECHOS|VOLUMEN", d); if (r && r[0] != null) byDay[d] = r[0]; }   // Poechos: GORE's daily volume first
+  for (const [d, v] of Object.entries(P.dias)) if (v[dam.code] != null && byDay[d] == null) byDay[d] = v[dam.code];
+  const vol = Object.keys(byDay).sort().map(d => [noon(d), byDay[d]]), util = P.util[dam.code] || {N_POE001: 426.3, N_SAN001: 195.6, N_TIN001: 331.6, N_GAL001: 366.6}[dam.code];
+  if (!vol.length) { box.innerHTML = `<p class="sub">No se pudo obtener el volumen de cada día de esta presa.</p>`; $("#dam-kpi").innerHTML = ""; $("#dam-leg").innerHTML = ""; return; }
   const panels = [{title: "Agua guardada · hm³", h: 170, series: [{name: "Agua guardada", color: "var(--c1)", area: true, pts: vol}], refs: util ? [{v: util, label: `capacidad útil: ${n0(util)} hm³`}] : [], fmtY: n0, fmtV: v => d1(v) + " hm³"}];
   let legS = [];
   if (dam.flow && G) {
@@ -1256,7 +1282,7 @@ async function renderDamEvo(D, code) {
   const v0 = vol[0], v1 = vol[vol.length - 1], tot = (rain || []).reduce((a, q) => a + q[1], 0), wet = (rain || []).reduce((a, q) => !a || q[1] > a[1] ? q : a, null);
   $("#dam-kpi").innerHTML = v0 && v1 ? `<span>Del ${esc(fmtDay(v0[0]))} al ${esc(fmtDay(v1[0]))}: <b>${v1[1] >= v0[1] ? "+" : "−"}${d1(Math.abs(v1[1] - v0[1]))} hm³</b> (de ${d1(v0[1])} a ${d1(v1[1])} hm³${util ? `, ${n0(v1[1] / util * 100)} % de la capacidad útil` : ""})</span>` +
     (rain && rain.length ? `<span>Lluvia ${dam.om ? "estimada " : ""}aguas arriba en el periodo: <b>${n0(tot)} mm</b>${wet && wet[1] >= 1 ? `; el día más lluvioso, ${esc(fmtDay(wet[0]))}, con ${d1(wet[1])} mm` : ""}</span>` : "") : "";
-  $("#dam-note").innerHTML = `Volumen útil diario: SENAMHI, Observatorio, con datos de la Autoridad Nacional del Agua.${fn(14)} ${dam.flow ? "Caudal que entra y que sale: informe diario del GORE Piura. " : ""}${esc(note)}`;
+  $("#dam-note").innerHTML = `Volumen útil: SENAMHI, Observatorio, con datos de la Autoridad Nacional del Agua, ${dam.code === "N_POE001" && G ? "; para Poechos se usa primero el volumen diario del informe del GORE Piura, y el del SENAMHI solo en los días que falten" : ", un día de cada dos y los tres últimos"}.${fn(14)} ${dam.flow ? "Caudal que entra y que sale: informe diario del GORE Piura. " : ""}${esc(note)}`;
 }
 function initDamEvo(D) {
   const sel = $("#dam-sel"); sel.innerHTML = DAMS.map(d => `<option value="${d.code}">${esc(d.name)}</option>`).join("");

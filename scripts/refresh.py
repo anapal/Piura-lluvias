@@ -531,42 +531,6 @@ def gore():
             "archivo": {"puntos": puntos, "dias": {k: dias[k] for k in sorted(dias)}}}
 
 
-# ------------------------------------------------------------ reservoirs of the north, daily volume (advanced mode)
-def presas():
-    """Daily stored volume of Poechos, San Lorenzo, Tinajones and Gallito Ciego from SENAMHI's Observatorio
-    (data of the national water authority, ANA), one request per day, archived since GORE_START."""
-    maybe_fail("presas")
-    today = NOW.astimezone(LIMA).date()
-    old = (prev or {}).get("presas") or {}
-    dias, util = dict(old.get("dias") or {}), dict(old.get("util") or {})
-    names = dict(old.get("nombres") or {})
-    want, d = [], GORE_START
-    while d <= today:
-        iso = d.isoformat()
-        if iso not in dias or (today - d).days <= 2:
-            want.append(iso)
-        d += dt.timedelta(days=1)
-    want = want[-30:]                                # at most 30 requests per run: a long gap fills over a few hours
-    got = fails = 0
-    for iso in want:
-        try:
-            j = get_json("https://servicios.senamhi.gob.pe/api/hydrology/reservoirs/summary?from=%s&to=%s&sector=NORTE" % (iso, iso), tries=2, timeout=25)
-        except Exception:
-            fails += 1
-            if got == 0 and (not dias or fails >= 3):    # service unreachable: stop early, keep the archive
-                raise
-            continue
-        items = (j.get("data") or {}).get("items") or []
-        vals = {i["code"]: i.get("valueAtMax") for i in items if i.get("valueAtMax") is not None}
-        for i in items:
-            util[i["code"]] = i.get("usefulVolume"); names[i["code"]] = i.get("name")
-        if vals:
-            dias[iso] = vals; got += 1
-    if not dias:
-        raise RuntimeError("sin datos de presas")
-    check("presas", "Volumen diario de las presas", "ok" if max(dias) >= (today - dt.timedelta(days=2)).isoformat() else "warn",
-          f"{len(dias)} días hasta el {max(dias)}; {got} consultados en esta actualización")
-    return {"dias": {k: dias[k] for k in sorted(dias)}, "util": util, "nombres": names}
 # ------------------------------------------------------------ dengue, CDC-MINSA weekly room (advanced mode)
 def epi_week(d):
     """Peruvian epidemiological week (Sunday to Saturday; week 1 holds 4 January)."""
@@ -797,10 +761,9 @@ except Exception as e:
 LABEL = {"ecmwf": "Pronóstico ECMWF", "river": "Caudal GloFAS", "goes": "Satélite GOES-19", "udep": "Radar UDEP", "coast": "Línea de costa",
          "metar": "Lluvia medida en el aeropuerto", "senamhi_open": "Avisos del SENAMHI (servicios abiertos)",
          "metar_norte": "Aeropuertos del norte (modo avanzado)",
-         "gore": "Informe diario del GORE Piura (modo avanzado)", "dengue": "Dengue, CDC-MINSA (modo avanzado)",
-         "presas": "Volumen de las presas del norte (modo avanzado)"}
+         "gore": "Informe diario del GORE Piura (modo avanzado)", "dengue": "Dengue, CDC-MINSA (modo avanzado)"}
 for name, fn in [("ecmwf", ecmwf), ("river", glofas), ("goes", goes), ("udep", udep), ("coast", coast),
-                 ("metar", metar), ("senamhi_open", senamhi_open), ("metar_norte", metar_norte), ("gore", gore), ("presas", presas), ("dengue", dengue)]:
+                 ("metar", metar), ("senamhi_open", senamhi_open), ("metar_norte", metar_norte), ("gore", gore), ("dengue", dengue)]:
     try:
         result[name] = fn(); print("ok", name)
     except Exception as e:
