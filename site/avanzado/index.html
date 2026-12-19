@@ -885,8 +885,8 @@ function renderRainCal(D) {
   if (M.size) rows.push({lab: "Aeropuerto de Piura", title: "METAR", v: G.days.map(d => M.has(d) ? M.get(d) : null)});
   rows.forEach(r => r.tot = r.v.reduce((a, x) => a + (x || 0), 0));
   rows.sort((a, b) => b.tot - a.tot);
-  const cols = `grid-template-columns:minmax(96px,150px) repeat(${G.days.length},minmax(0,1fr)) 44px`;
-  el.innerHTML = `<div class="tscroll"><div class="tcal" style="min-width:${150 + G.days.length * 9}px" role="img" aria-label="Lluvia de cada día desde el 1 de noviembre en cada pluviómetro">` +
+  const cols = `grid-template-columns:minmax(96px,150px) repeat(${G.days.length},minmax(0,1fr)) 60px`;
+  el.innerHTML = `<div class="tscroll"><div class="tcal" style="min-width:${170 + G.days.length * 9}px" role="img" aria-label="Lluvia de cada día desde el 1 de noviembre en cada pluviómetro">` +
     `<div class="tr2 ax" style="${cols}"><span></span>${G.days.map((d, k) => `<span>${k % 7 === 0 ? esc(dayM(new Date(d + "T12:00:00-05:00"))) : ""}</span>`).join("")}<span></span></div>` +
     rows.map(r => `<div class="tr2" style="${cols}"><span class="hl" title="${esc(r.title)}">${esc(r.lab)}</span>` +
       r.v.map((x, k) => `<i class="${x == null ? "nd" : x < 0.1 ? "z" : ""}" style="${x != null && x >= 0.1 ? "background:" + rainCol(x) : ""}" title="${esc(r.lab)}, ${esc(dayM(new Date(G.days[k] + "T12:00:00-05:00")))}: ${x == null ? "sin dato" : d1(x) + " mm"}"></i>`).join("") +
