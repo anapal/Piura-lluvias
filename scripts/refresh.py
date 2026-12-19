@@ -329,8 +329,16 @@ def udep():
         check("udep", "Modo", "ok", "solo enlace (no se reproducen imágenes de la UDEP)")
         return out
     req = urllib.request.Request(base + "live/radar.png?t=%d" % time.time(), headers=UA)
-    with urllib.request.urlopen(req, timeout=60) as r:
-        lm = r.headers.get("Last-Modified"); raw = r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            lm = r.headers.get("Last-Modified"); raw = r.read()
+    except Exception as e:
+        if UDEP_MODE != "live":
+            raise
+        # live mode: visitors' browsers load UDEP's image directly, so a failed check here is only a warning
+        out["time_utc"] = None
+        check("udep", "Servidor de la UDEP respondió", "warn", "no respondió a la comprobación: " + repr(e)[:80])
+        return out
     import email.utils
     t = email.utils.parsedate_to_datetime(lm).astimezone(UTC) if lm else None
     out["time_utc"] = t.isoformat(timespec="minutes") if t else None
