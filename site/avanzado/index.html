@@ -187,6 +187,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <h1>Lluvia en Piura: modo avanzado</h1>
   <p class="dek">Los mismos temas que reporta MeteoPiura, tomados directamente de sus fuentes originales: avisos, lluvia y temperatura por estación, caudal de los ríos y presas del SENAMHI, pluviómetros de la UDEP, aeropuertos, satélite y modelos de pronóstico. Su navegador consulta los servicios públicos del SENAMHI y de la UDEP al abrir la página, así que los datos son los del momento.<sup class="fn"><a href="#n9">9</a></sup></p>
   <div class="tools"><button type="button" class="btn" id="refresh">Actualizar datos</button><label class="sub" for="theme">Tema</label><select id="theme"><option value="">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select><span class="sub" id="checked"></span></div>
+  <p class="note">«Actualizar datos» vuelve a consultar desde su navegador los servicios del SENAMHI (caudales, presas, avisos, lluvia y temperatura), la UDEP y Open-Meteo. Los aeropuertos, el aviso de lluvias de 24 horas, el informe del GORE, el dengue y el satélite no aceptan consultas desde el navegador: los lee el sitio cada hora.</p>
  </div>
 </header>
 <nav class="secnav" aria-label="Secciones"><div class="in" id="secnav"></div></nav>
@@ -225,11 +226,11 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div class="prof" id="prof"></div>
   <div id="map" role="img" aria-label="Mapa del río Piura con las estaciones de Ñácara, Tambogrande y Puente Eguiguren"></div>
   <p class="note" id="map-note">Cauce: © colaboradores de OpenStreetMap (ODbL), vía MeteoPiura.<sup class="fn"><a href="#n7">7</a></sup> Color de cada estación: azul por debajo del umbral amarillo; amarillo, naranja o rojo según el umbral superado.</p>
-  <h3 style="margin-top:26px">Últimas 48 horas en las tres estaciones</h3>
-  <div class="pick"><div class="seg" id="rio-scale"></div></div>
+  <h3 style="margin-top:26px">Caudal en las tres estaciones</h3>
+  <div class="pick"><div class="seg" id="rio-range"></div><div class="seg" id="rio-scale"></div></div>
   <div class="legend" id="rio-leg"></div>
   <div class="chart" id="rio-chart"></div>
-  <p class="note">Un panel por estación, cada uno con su escala, sobre el mismo eje de horas. Las líneas de color son los umbrales amarillo, naranja y rojo del SENAMHI para esa estación. Tambogrande suele registrar más caudal que la ciudad, probablemente porque parte del agua se reparte por el valle y los canales de riego.</p>
+  <p class="note">«3 semanas»: máximo y promedio de cada día según el SENAMHI; «4 días» y «1 día»: dato hora por hora. Un panel por estación, cada uno con su escala, sobre el mismo eje de tiempo. Las líneas de color son los umbrales amarillo, naranja y rojo del SENAMHI para esa estación. Tambogrande suele registrar más caudal que la ciudad, probablemente porque parte del agua se reparte por el valle y los canales de riego.</p>
  </div>
 </section>
 
@@ -238,13 +239,13 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <h2 id="h-hid">Ríos y presas del norte</h2>
   <p class="lede">Todas las estaciones hidrológicas de la Dirección Zonal 1 del SENAMHI (cuencas del Piura, del Chira y del Tumbes) con su último dato horario y sus umbrales, y el agua guardada en las presas del norte.<sup class="fn"><a href="#n10">10</a></sup></p>
   <div id="map2" class="mapbox" role="img" aria-label="Mapa de las estaciones hidrológicas del norte"></div>
-  <p class="note">Color: azul, por debajo de su primer umbral; amarillo, naranja o rojo según el umbral superado; gris, sin umbral o sin dato de las últimas 24 horas.</p>
+  <p class="note">Color: azul, por debajo de su primer umbral; amarillo, naranja o rojo según el umbral superado; gris, sin umbral o sin dato de las últimas 24 horas. Tendencia: máximo de cada día en las últimas 3 semanas.</p>
   <div class="tw"><table class="t stack" id="hid-t"><tbody><tr><td>Cargando…</td></tr></tbody></table></div>
   <div id="hg-wrap" style="scroll-margin-top:60px">
    <h3 class="sp">Dato horario de cada estación, con sus umbrales</h3>
-   <p class="sub">Los últimos cuatro días de cualquier estación de la tabla; también puede abrirla con «Ver gráfico».</p>
-   <div class="pick"><label for="hg-st"><b>Estación</b></label><select id="hg-st"></select><div class="seg" id="hg-scale"></div></div>
-   <div class="kpi" id="hg-kpi"></div>
+   <p class="sub">Cualquier estación de la tabla: las últimas 3 semanas (máximo y promedio de cada día) o, para ver el detalle hora por hora, los últimos 4 días o el último día. También puede abrirla con «Ver gráfico».</p>
+   <div class="pick"><label for="hg-st"><b>Estación</b></label><select id="hg-st"></select><div class="seg" id="hg-range"></div><div class="seg" id="hg-scale"></div></div>
+   <div class="legend" id="hg-leg"></div><div class="kpi" id="hg-kpi"></div>
    <div class="chart" id="hg-chart"><p class="sub">Cargando…</p></div>
   </div>
   <h3 class="sp">Presas</h3>
@@ -253,15 +254,15 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <p class="src" id="dams-src"></p>
   <details><summary>Ver como tabla</summary><div class="tw"><table class="t stack" id="dams"></table></div></details>
   <h3 class="sp">Evolución de cada presa y lluvia aguas arriba</h3>
-  <p class="sub">Agua guardada día por día desde el 1 de noviembre y, debajo, sobre el mismo eje de fechas, la lluvia en la cuenca que la alimenta. Para las presas derivadoras de Los Ejidos y Sullana, que no publican volumen, se muestra el nivel del embalse y el caudal que pasa aguas abajo.</p>
-  <div class="pick"><label for="dam-sel"><b>Presa</b></label><select id="dam-sel"></select></div>
+  <p class="sub">Agua guardada día por día en las últimas 3 semanas o los últimos 4 días y, debajo, sobre el mismo eje de fechas, la lluvia en la cuenca que la alimenta. Para las presas derivadoras de Los Ejidos y Sullana, que no publican volumen, se muestra el nivel del embalse y el caudal que pasa aguas abajo.</p>
+  <div class="pick"><label for="dam-sel"><b>Presa</b></label><select id="dam-sel"></select><div class="seg" id="dam-range"></div></div>
   <div class="legend" id="dam-leg"></div>
   <div class="chart" id="dam-chart"><p class="sub">Cargando…</p></div>
   <div class="kpi" id="dam-kpi"></div>
   <p class="note" id="dam-note"></p>
   <h3 class="sp">Caudal diario en los ríos y en las presas derivadoras</h3>
-  <p class="sub">Máximo y promedio de cada día desde el 1 de noviembre, frente a los umbrales amarillo, naranja y rojo del SENAMHI, con la lluvia aguas arriba debajo.</p>
-  <div class="pick"><label for="flow-sel"><b>Punto</b></label><select id="flow-sel"></select><div class="seg" id="flow-scale"></div></div>
+  <p class="sub">Máximo y promedio de cada día en las últimas 3 semanas o los últimos 4 días, frente a los umbrales amarillo, naranja y rojo del SENAMHI, con la lluvia aguas arriba debajo.</p>
+  <div class="pick"><label for="flow-sel"><b>Punto</b></label><select id="flow-sel"></select><div class="seg" id="flow-range"></div><div class="seg" id="flow-scale"></div></div>
   <div class="legend" id="flow-leg"></div>
   <div class="chart" id="flow-chart"><p class="sub">Cargando…</p></div>
   <div class="kpi" id="flow-kpi"></div>
@@ -376,7 +377,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div class="tw"><table class="t">
    <thead><tr><th>Sección</th><th>Fuente original</th><th>Cómo se obtiene</th></tr></thead>
    <tbody>
-    <tr><td>Semáforo: lo medido</td><td>SENAMHI (caudal horario, avisos hidrológicos) y aeropuerto de Piura</td><td>Servicio del Observatorio del SENAMHI desde su navegador; servicios abiertos de la IDESEP y METAR, cada hora. Reglas adaptadas de MeteoPiura.</td></tr>
+    <tr><td>Semáforo: lo medido</td><td>SENAMHI (caudal horario, avisos hidrológicos) y aeropuerto de Piura</td><td>Caudal horario y avisos hidrológicos: servicio del Observatorio del SENAMHI, desde su navegador. Lluvia del aeropuerto: METAR, cada hora en el sitio. Reglas adaptadas de MeteoPiura.</td></tr>
     <tr><td>Semáforo: lo esperado</td><td>SENAMHI</td><td>Servicios abiertos de la IDESEP (aviso de 24 horas y de muy corto plazo), cada hora.</td></tr>
     <tr><td>Avisos meteorológicos numerados</td><td>SENAMHI</td><td>Servicio del Observatorio, por ubicación (ciudad de Piura), desde su navegador.</td></tr>
     <tr><td>Lluvia ahora y temperatura por ciudad</td><td>SENAMHI, estación más cercana</td><td>Servicio del Observatorio, desde su navegador.</td></tr>
@@ -403,7 +404,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <ol class="notes">
    <li id="n1"><strong>Semáforo.</strong> Lo medido toma el nivel más alto entre: el caudal de las tres estaciones frente a los umbrales amarillo, naranja y rojo del SENAMHI (solo si la lectura tiene menos de 24 horas); los avisos hidrológicos vigentes del SENAMHI en el río Piura; y la lluvia de las últimas 24 horas en el aeropuerto de Piura (30 a 60 mm, amarillo; más de 60 mm, naranja). Solo un río sobre su umbral rojo lleva el semáforo a rojo; la lluvia es orientativa. Lo esperado es el aviso de lluvias de 24 horas del SENAMHI para la ciudad y su aviso de muy corto plazo para las próximas dos horas. Reglas adaptadas de MeteoPiura.</li>
    <li id="n2"><strong>Caudal del río.</strong> SENAMHI, plataforma de monitoreo hidrológico (PHISIS), estaciones Puente Ñácara, Tambogrande y Puente Eguiguren, copiado a mano en cada actualización que se pide; umbrales del SENAMHI. Los tiempos de viaje se midieron entre los picos de las crecidas del 11 y del 12 al 13 de diciembre de 2026 (Ñácara a Tambogrande, 8 y 5 horas; Tambogrande a Puente Eguiguren, 6 y 5 horas). Con otra lluvia o con otro caudal pueden ser distintos.</li>
-   <li id="n3"><strong>Avisos del SENAMHI.</strong> Servicios geoespaciales de acceso libre de la IDESEP del SENAMHI: aviso de lluvias de 24 horas, aviso de muy corto plazo y avisos hidrológicos del departamento de Piura.</li>
+   <li id="n3"><strong>Avisos del SENAMHI.</strong> Servicios geoespaciales de acceso libre de la IDESEP del SENAMHI: aviso de lluvias de 24 horas y aviso de muy corto plazo, leídos cada hora por este sitio. Los avisos hidrológicos vigentes en el departamento de Piura los consulta su navegador al servicio del Observatorio; si no responde, se usan los de la IDESEP de la última actualización del sitio.</li>
    <li id="n4"><strong>Aeropuertos.</strong> Partes METAR emitidos por CORPAC y difundidos por el Centro de Meteorología Aeronáutica de la NOAA (aviationweather.gov). La lluvia sale del grupo PP de cada parte (lluvia de la hora anterior). El aeropuerto de Tumbes cierra de noche: su primer parte de la mañana trae toda la lluvia de la noche, y se indica cuando ocurre. «Hoy» es desde la medianoche, hora de Lima. Humedad relativa calculada a partir de la temperatura y el punto de rocío.</li>
    <li id="n5"><strong>Pronóstico.</strong> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), modelos IFS del ECMWF (9 km), GFS de la NOAA y ICON del DWD, en combinación «seamless» de Open-Meteo. Se consulta desde su navegador al abrir la página.</li>
    <li id="n6"><strong>Verificación.</strong> Pronóstico: API de corridas anteriores de Open-Meteo, variable de lluvia «previous_day1», es decir, la de la corrida emitida alrededor de un día antes, para el punto del aeropuerto. Medición: aeropuerto de Piura (METAR), solo días con al menos 20 horas con dato; este sitio guarda hasta 35 días. Métricas: lluvia total, diferencia del total, error medio diario (promedio de la diferencia absoluta) y días con lluvia de 1 mm o más acertados, no previstos y previstos de más. Es un solo punto: el aeropuerto puede no representar toda la ciudad, y un modelo representa el promedio de una celda. Con pocos días, el resultado puede cambiar mucho de una semana a otra.</li>
@@ -414,7 +415,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
    <li id="n11"><strong>Satélite y radar.</strong> GOES-19 de la NOAA (dominio público), canal 13 infrarrojo, procesado por este sitio en cada actualización y dibujado sobre el mapa. Vista de satélite de <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a> (inserción pública). Radar de la Estación Científica Ramón Mugica Martínez, UDEP: imagen actual y animación de 3 horas servidas por la UDEP y reproducidas con su autorización (diciembre de 2026).</li>
    <li id="n12"><strong>Informe diario del GORE Piura.</strong> Datos hidrometeorológicos diarios del sistema Chira-Piura que publica el Gobierno Regional de Piura (servicios.regionpiura.gob.pe/datosh) en CSV, leídos cada hora por este sitio con autorización: caudal a las 7:00, promedio y máximo de las últimas 24 horas y lluvia de 24 horas por punto, cota y volumen de las presas (msnm y millones de m³). El promedio diario del GORE no es comparable con el dato horario del SENAMHI. El sitio guarda todos los informes desde el 1 de noviembre de 2026 para los gráficos de evolución; la lluvia de un día es la de las 24 horas previas a las 7:00 de ese día. Para comparar con los umbrales del SENAMHI se usa el máximo de 24 horas y la estación del SENAMHI del mismo tramo: Puente Eguiguren para el Puente Sánchez Cerro (ambos en la ciudad, aguas abajo de Los Ejidos), Puente Simón Rodríguez para el río Chira en Sullana, y la misma estación en Tambogrande, Puente Ñácara, Ardilla y El Ciruelo.</li>
    <li id="n13"><strong>Dengue.</strong> CDC-MINSA, Sala Situacional de Dengue, boletín semanal (PDF), leído con autorización cuando se publica uno nuevo. Casos confirmados y probables acumulados en el año hasta la semana epidemiológica indicada; las semanas van de domingo a sábado. El boletín sale con una o dos semanas de retraso, y las últimas semanas suben con notificaciones tardías. Las tablas por departamento del boletín son imágenes; para ese detalle se enlaza la sala. El gráfico por año usa la tabla del mismo boletín: años completos y, para el año en curso, hasta la semana del boletín.</li>
-   <li id="n14"><strong>Evolución de las presas.</strong> Volumen útil de Poechos, San Lorenzo, Tinajones y Gallito Ciego según el servicio del Observatorio del SENAMHI, que lo toma del reporte de embalses de la Autoridad Nacional del Agua (ANA). Ese servicio no responde a los servidores que actualizan este sitio, así que su navegador le pide el volumen de un día de cada dos desde el 1 de noviembre de 2026, y de los tres últimos días, y guarda en este navegador los días pasados, que no cambian; para Poechos se usa primero el volumen diario del informe del GORE Piura, que es completo, y el del SENAMHI solo en los días que falten. Lluvia aguas arriba: para Poechos, promedio de las estaciones Puente Internacional (río Macará), Ardilla y El Ciruelo (río Chira) y Paraje Grande (río Quiroz) del informe del GORE; para San Lorenzo, que recibe agua del Quiroz, Paraje Grande. Para Tinajones y Gallito Ciego no hay pluviómetros en las fuentes del sitio y se muestra la lluvia diaria estimada por los modelos de Open-Meteo en dos puntos de la cuenca alta: es una estimación, no una medición. Una presa puede bajar aunque llueva, porque su volumen también depende del agua que se suelta. Los Ejidos y Sullana son presas derivadoras: no se publica su volumen, así que se muestra la cota de su embalse y el caudal aguas abajo (Puente Sánchez Cerro y río Chira en Sullana) del informe del GORE, con la lluvia de Puente Ñácara y Tambogrande para Los Ejidos y de la cuenca del Chira para Sullana.</li>
+   <li id="n14"><strong>Evolución de las presas.</strong> Volumen útil de Poechos, San Lorenzo, Tinajones y Gallito Ciego según el servicio del Observatorio del SENAMHI, que lo toma del reporte de embalses de la Autoridad Nacional del Agua (ANA). Ese servicio no responde a los servidores que actualizan este sitio, así que su navegador le pide el volumen de un día de cada dos en las últimas 3 semanas, y de los cuatro últimos días, y guarda en este navegador los días pasados, que no cambian; para Poechos se usa primero el volumen diario del informe del GORE Piura, que es completo, y el del SENAMHI solo en los días que falten. Lluvia aguas arriba: para Poechos, promedio de las estaciones Puente Internacional (río Macará), Ardilla y El Ciruelo (río Chira) y Paraje Grande (río Quiroz) del informe del GORE; para San Lorenzo, que recibe agua del Quiroz, Paraje Grande. Para Tinajones y Gallito Ciego no hay pluviómetros en las fuentes del sitio y se muestra la lluvia diaria estimada por los modelos de Open-Meteo en dos puntos de la cuenca alta: es una estimación, no una medición. Una presa puede bajar aunque llueva, porque su volumen también depende del agua que se suelta. Los Ejidos y Sullana son presas derivadoras: no se publica su volumen, así que se muestra la cota de su embalse y el caudal aguas abajo (Puente Sánchez Cerro y río Chira en Sullana) del informe del GORE, con la lluvia de Puente Ñácara y Tambogrande para Los Ejidos y de la cuenca del Chira para Sullana.</li>
   </ol>
  </div>
 </section>
@@ -616,10 +617,19 @@ function renderRiver(R, nowD) {
     }
   } catch (e) { $("#map").outerHTML = `<p class="sub">No se pudo cargar el mapa (${esc(e.message)}).</p>`; } });
   // chart
-  const drawRio = () => tsChart($("#rio-chart"), {panels: S.map(s => ({title: `${s.nombre} · m³/s`, h: 118, series: [{name: s.nombre, short: SSHORT[s.id], color: SCOL[s.id], area: true,
-      pts: s.serie.map(p => [lima(p[0]).getTime(), p[1]]).filter(p => nowD - p[0] <= 49 * 36e5)}], thr: THR(s.umbrales), thrScale: store.get("lp-scale") || "all", fmtY: n0, fmtV: v => q1(v) + " m³/s"})),
-    xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 2 * 36e5, gapMs: 7 * 36e5, aria: "Caudal de las tres estaciones en las últimas 48 horas, con los umbrales de cada una"});
-  drawRio(); scaleSeg("rio-scale", drawRio); $("#rio-leg").innerHTML = "";
+  const drawRio = async () => {
+    const r = rangeOf(["1d", "4d", "3w"]), DD = r === "3w" && R.api ? await Promise.all(S.map(s => loadDaily(s.code, "FLOW"))) : null, daily = !!DD && DD.every(d => d && d.length);
+    const panels = S.map((s, i) => {
+      let series;
+      if (daily) series = [{name: `${SSHORT[s.id]}, máximo del día`, short: "máximo", color: SCOL[s.id], pts: DD[i].map(q => [q.t, q.max])}, {name: `${SSHORT[s.id]}, promedio del día`, short: "promedio", color: mixC(SCOL[s.id]), width: 1.5, pts: DD[i].map(q => [q.t, q.mean])}];
+      else { const all = s.serie.map(p => [lima(p[0]).getTime(), p[1]]), last = all.length ? all[all.length - 1][0] : +nowD; series = [{name: s.nombre, short: SSHORT[s.id], color: SCOL[s.id], area: true, pts: all.filter(p => p[0] >= last - (r === "1d" ? 1 : r === "4d" ? 4 : 21) * 864e5)}]; }
+      return {title: `${s.nombre} · m³/s`, h: 118, series, thr: THR(s.umbrales), thrScale: store.get("lp-scale") || "all", fmtY: n0, fmtV: v => q1(v) + " m³/s"};
+    });
+    $("#rio-leg").innerHTML = daily ? legMaxMean : "";
+    tsChart($("#rio-chart"), daily ? {panels, x0: dayWin("3w"), x1: noon(limaISO(new Date())), xTicks: dayTicks, fmtX: fmtDay, fmtTip: fmtDayL, snap: 864e5 / 2, aria: "Caudal máximo y promedio de cada día en las tres estaciones en las últimas 3 semanas, con los umbrales de cada una"}
+      : {panels, xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 2 * 36e5, gapMs: 7 * 36e5, aria: `Caudal horario de las tres estaciones ${{"1d": "del último día", "4d": "de los últimos 4 días", "3w": "de los últimos días"}[r]}, con los umbrales de cada una`});
+  };
+  drawRio(); scaleSeg("rio-scale", drawRio); rangeSeg("rio-range", ["1d", "4d", "3w"], drawRio);
 }
 
 // ------------------------------------------------------------ airports
@@ -801,7 +811,7 @@ function rioFromAPI(HY, D) {
   for (const [id, code] of Object.entries(ids)) {
     const h = HY && HY[code]; if (!h || h.pts.length < 2 || !h.thr || h.unit !== "m³/s") return null;
     const m = man.find(x => x.id === id) || {}, pk = h.pts.reduce((a, p) => p[1] > a[1] ? p : a);
-    est.push({id, nombre: m.nombre || tcase(h.st.name), donde: m.donde || "", umbrales: {amarillo: h.thr.yellow, naranja: h.thr.orange, rojo: h.thr.red},
+    est.push({id, code, nombre: m.nombre || tcase(h.st.name), donde: m.donde || "", umbrales: {amarillo: h.thr.yellow, naranja: h.thr.orange, rojo: h.thr.red},
       serie: h.pts.map(p => [isoL(p[0]), p[1]]), pico: {t: isoL(pk[0]), q: pk[1]}});
   }
   const last = Math.max(...est.map(e => lima(e.serie[e.serie.length - 1][0]).getTime()));
@@ -814,14 +824,18 @@ function renderHydro(HY, nowD) {
     return {h, p, k};
   }).sort((a, b) => (RANK[b.k] ?? -2) - (RANK[a.k] ?? -2) || String(a.h.river || "").localeCompare(String(b.h.river || "")) || a.h.st.name.localeCompare(b.h.st.name));
   const fv = (v, u) => v == null ? "–" : u === "m" ? d1(v) + " m" : q1(v) + " m³/s";
-  $("#hid-t").innerHTML = `<thead><tr><th>Estación</th><th class="n">Último dato</th><th>Nivel</th><th class="n">Amarillo</th><th class="n">Naranja</th><th class="n">Rojo</th><th>Últimas 48 h</th></tr></thead><tbody>` + rows.map(o => {
+  $("#hid-t").innerHTML = `<thead><tr><th>Estación</th><th class="n">Último dato</th><th>Nivel</th><th class="n">Amarillo</th><th class="n">Naranja</th><th class="n">Rojo</th><th>Tendencia</th></tr></thead><tbody>` + rows.map(o => {
     const T = o.h.thr, recent = o.h.pts.filter(q => nowD - q[0] <= 48 * 36e5);
     return `<tr><td class="nm"><b>${esc(tcase(o.h.st.name))}</b><br><span class="sub">${esc(tcase(o.h.river || o.h.st.waterBody || ""))}${o.h.v === "LEVEL" ? " · mide el nivel, no el caudal" : ""}</span>${o.h.pts.length > 1 ? `<br><button type="button" class="lnk" data-hg="${esc(o.h.st.code)}">Ver gráfico</button>` : ""}</td>
       <td class="n" data-label="Último dato">${o.p ? fv(o.p[1], o.h.unit) + `<br><span class="sub">${hm(new Date(o.p[0]))} del ${esc(dayS(new Date(o.p[0])))}${(nowD - o.p[0]) / 36e5 > 24 ? " (" + esc(ago((nowD - o.p[0]) / 36e5)) + ")" : ""}</span>` : (o.h.err ? "No respondió" : "Sin datos")}</td>
       <td data-label="Nivel">${o.k === "old" ? `<span class="sub">sin dato reciente</span>` : o.k ? chip(o.k) + bullet(o.p[1], T) : `<span class="sub">sin umbral</span>`}</td>
       ${["yellow", "orange", "red"].map((c, i) => `<td class="n" data-label="${["Umbral amarillo", "Umbral naranja", "Umbral rojo"][i]}">${T && T[c] != null ? (o.h.unit === "m" ? d1(T[c]) + " m" : n0(T[c])) : "–"}</td>`).join("")}
-      <td data-label="Últimas 48 h">${sparkSVG(recent, "var(--c1)")}</td></tr>`;
+      <td data-label="Tendencia" data-spk="${esc(o.h.st.code)}">${sparkSVG(recent, "var(--c1)")}</td></tr>`;
   }).join("") + `</tbody>`;
+  whenVisible("hid-t", () => rows.forEach(o => { if (!o.h.v) return; loadDaily(o.h.st.code, o.h.v).then(Dd => {
+    const td = document.querySelector(`#hid-t td[data-spk="${CSS.escape(o.h.st.code)}"]`), P = (Dd || []).filter(q => q.t >= dayWin("3w") && q.max != null).map(q => [q.t, q.max]);
+    if (td && P.length > 2) { td.innerHTML = sparkSVG(P, "var(--c1)"); td.title = "Máximo de cada día, últimas 3 semanas"; }
+  }); }));
   whenVisible("map2", () => { try {
     if (typeof L === "undefined") throw new Error("Leaflet no cargó");
     const map = L.map("map2", {scrollWheelZoom: false, zoomSnap: 0.25});
@@ -1046,6 +1060,7 @@ function tsChart(box, cfg) {
   if (box._ro) box._ro.disconnect();
   box.innerHTML = "";
   const holder = document.createElement("div"), tip = document.createElement("div"); tip.className = "tip"; box.append(holder, tip);
+  if (cfg.x0 != null || cfg.x1 != null) { const e = (cfg.barW || 0) / 2 + 1; for (const p of cfg.panels) for (const x of p.series) x.pts = x.pts.filter(q => (cfg.x0 == null || q[0] >= cfg.x0 - e) && (cfg.x1 == null || q[0] <= cfg.x1 + e)); }
   let lastW = 0;
   const draw = () => {
     const W = Math.max(300, box.clientWidth); if (Math.abs(W - lastW) < 2) return; lastW = W;
@@ -1150,6 +1165,29 @@ function scaleSeg(id, redraw) {
   el.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; store.set("lp-scale", b.dataset.v); SCALES.forEach(s => { mark(s.el); s.redraw(); }); });
   mark(el);
 }
+// time window shared by the flow and station charts: the last day or four days (hourly data) or three weeks (one point a day);
+// charts with daily data only offer four days and three weeks
+const RANGES = [], RLAB = {"1d": "1 día", "4d": "4 días", "3w": "3 semanas"};
+const rangeOf = opts => { const v = store.get("lp-range") || "3w"; return opts.includes(v) ? v : v === "1d" && opts.includes("4d") ? "4d" : "3w"; };
+const dayWin = r => noon(limaISO(new Date())) - ((r === "4d" ? 4 : 21) - 1) * 864e5;
+const mixC = c => `color-mix(in srgb, ${c} 45%, transparent)`;
+function rangeSeg(id, opts, redraw) {
+  const el = document.getElementById(id); if (!el) return;
+  const mark = e => { const v = rangeOf(e._opts); e.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.r === v))); };
+  el.setAttribute("role", "group"); el.setAttribute("aria-label", "Periodo del gráfico"); el._opts = opts;
+  el.innerHTML = opts.map(o => `<button type="button" data-r="${o}">${RLAB[o]}</button>`).join("");
+  RANGES.push({el, redraw});
+  el.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; store.set("lp-range", b.dataset.r); RANGES.forEach(x => { mark(x.el); x.redraw(); }); });
+  mark(el);
+}
+// maximum, minimum and mean of each day of the hydrological year (SENAMHI's daily hydrogram), one request per station, kept for the visit
+const DAILY = {};
+function loadDaily(code, v) {
+  return DAILY[code] || (DAILY[code] = sen(`hydrology/stations/${encodeURIComponent(code)}/hydrogram?type=DAILY&variable=${v === "LEVEL" ? "LEVEL" : "FLOW"}`)
+    .then(h => (h.daily || []).filter(x => x.maximum != null || x.current != null).map(x => ({t: noon(x.date), mean: x.current, min: x.minimum, max: x.maximum ?? x.current})))
+    .catch(e => { console.error(e); return null; }));
+}
+const legMaxMean = `<span><span class="sw" style="background:var(--ink)"></span>máximo del día</span><span><span class="sw" style="background:${mixC("var(--ink)")}"></span>promedio del día</span>`;
 function miniBars(vals, color = "var(--c1)", w = 140, h = 26, floor = 1) {
   if (!vals || !vals.length) return "";
   const mx = Math.max(floor, ...vals.map(v => v || 0)), bw = w / vals.length;
@@ -1241,12 +1279,13 @@ function renderLevelEvo(D, dam, G, box) {
   if (rain.length) panels.push({title: "Lluvia aguas arriba · mm/día", h: 110, kind: "bars", minTop: 5, series: [{name: "Lluvia aguas arriba", color: "var(--c1)", pts: rain, fmtV: (v, q) => d1(v) + " mm" + (q && q[2] > 1 ? ` (${q[2]} estaciones)` : "")}], fmtY: f1});
   legend($("#dam-leg"), []);
   if (!panels.length) { box.innerHTML = `<p class="sub">El informe del GORE no trae datos de esta presa.</p>`; $("#dam-kpi").innerHTML = ""; $("#dam-note").innerHTML = ""; return; }
-  const x1 = Math.max(...panels.flatMap(p => p.series.flatMap(x => x.pts.map(q => q[0]))));
-  tsChart(box, {panels, barW: 864e5, x0: noon("2026-11-01"), x1, xTicks: dayTicks, fmtX: fmtDay, fmtTip: fmtDayL, aria: `Nivel del embalse de la presa ${dam.name}, caudal aguas abajo y lluvia aguas arriba desde el 1 de noviembre`});
-  const a = lv[0], b = lv[lv.length - 1], hiL = lv.reduce((m, q) => !m || q[1] > m[1] ? q : m, null), pk = fs[0] ? fs[0].pts.reduce((m, q) => !m || q[1] > m[1] ? q : m, null) : null, tot = rain.reduce((x, q) => x + q[1], 0);
+  const r = rangeOf(["4d", "3w"]), x0 = dayWin(r), inW = q => q[0] >= x0 - 1, x1 = Math.max(...panels.flatMap(p => p.series.flatMap(x => x.pts.map(q => q[0]))));
+  const lw = lv.filter(inW), fw = fs[0] ? fs[0].pts.filter(inW) : [], rw = rain.filter(inW);
+  tsChart(box, {panels, barW: 864e5, x0, x1, xTicks: dayTicks, fmtX: fmtDay, fmtTip: fmtDayL, aria: `Nivel del embalse de la presa ${dam.name}, caudal aguas abajo y lluvia aguas arriba ${r === "4d" ? "en los últimos 4 días" : "en las últimas 3 semanas"}`});
+  const a = lw[0], b = lw[lw.length - 1], hiL = lw.reduce((m, q) => !m || q[1] > m[1] ? q : m, null), pk = fw.reduce((m, q) => !m || q[1] > m[1] ? q : m, null), tot = rw.reduce((x, q) => x + q[1], 0);
   $("#dam-kpi").innerHTML = (a ? `<span>Nivel del ${esc(fmtDay(a[0]))} al ${esc(fmtDay(b[0]))}: de ${d2(a[1])} a <b>${d2(b[1])} m</b> (${b[1] >= a[1] ? "+" : "−"}${d2(Math.abs(b[1] - a[1]))} m); el más alto, ${d2(hiL[1])} m el ${esc(fmtDay(hiL[0]))}</span>` : "") +
     (pk ? `<span>Caudal aguas abajo más alto: <b>${q1(pk[1])} m³/s</b> el ${esc(fmtDay(pk[0]))} (promedio del día)</span>` : "") +
-    (rain.length ? `<span>Lluvia aguas arriba en el periodo: <b>${n0(tot)} mm</b></span>` : "");
+    (rw.length ? `<span>Lluvia aguas arriba en el periodo: <b>${n0(tot)} mm</b></span>` : "");
   $("#dam-note").innerHTML = `Nivel del embalse (cota, en metros sobre el nivel del mar) y caudal: informe diario del GORE Piura, con datos del Proyecto Especial Chira-Piura.${fn(12)} Es una presa derivadora: guarda poca agua y su nivel depende sobre todo de cómo se operan las compuertas, por eso no se expresa en porcentaje lleno; el caudal aguas abajo es lo que sigue a la crecida. Lluvia: ${dam.up.length > 1 ? "promedio de las estaciones" : "estación"} ${esc(listES(dam.up.map(k => tcase(k.split("|")[1]))))}, 24 horas hasta las 7:00. La comparación con los umbrales del SENAMHI está en el gráfico de caudal diario, más abajo.`;
 }
 const OMC = {};
@@ -1266,8 +1305,8 @@ async function damHistory() {
   let C = {}; try { C = JSON.parse(store.get("lp-presas") || "{}"); } catch (e) { C = {}; }
   C.dias = C.dias || {}; C.util = C.util || {};
   const today = limaISO(new Date()), days = [];
-  for (let t = noon("2026-11-01"); limaISO(new Date(t)) <= today; t += 864e5) days.push(limaISO(new Date(t)));
-  const want = days.filter((d, i) => (i % 2 === 0 || days.length - i <= 3) && (!C.dias[d] || days.length - i <= 2));
+  for (let t = noon(today) - 20 * 864e5; limaISO(new Date(t)) <= today; t += 864e5) days.push(limaISO(new Date(t)));   // last three weeks
+  const want = days.filter((d, i) => (i % 2 === 0 || days.length - i <= 4) && (!C.dias[d] || days.length - i <= 2));
   let got = 0;
   for (let i = 0; i < want.length; i += 6) await Promise.all(want.slice(i, i + 6).map(d => sen(`hydrology/reservoirs/summary?from=${d}&to=${d}&sector=NORTE`, 36e5).then(x => {
     const it = (x && x.items) || [], v = {};
@@ -1306,18 +1345,19 @@ async function renderDamEvo(D, code) {
   if (rain && rain.length) panels.push({title: dam.om ? "Lluvia aguas arriba, estimada · mm/día" : "Lluvia aguas arriba · mm/día", h: 110, kind: "bars", minTop: 5,
     series: [{name: dam.om ? "Lluvia estimada" : "Lluvia aguas arriba", color: "var(--c1)", pts: rain, fmtV: (v, q) => d1(v) + " mm" + (!dam.om && q && q[2] > 1 ? ` (${q[2]} estaciones)` : "")}], fmtY: f1});
   legend($("#dam-leg"), legS);
-  const x1 = Math.max(...vol.map(q => q[0]), ...(rain || []).map(q => q[0]));
-  tsChart(box, {panels, barW: 864e5, x0: noon("2026-11-01"), x1, xTicks: dayTicks, fmtX: fmtDay, fmtTip: fmtDayL, aria: `Evolución del agua guardada en ${dam.name} y lluvia aguas arriba desde el 1 de noviembre`});
-  const v0 = vol[0], v1 = vol[vol.length - 1], tot = (rain || []).reduce((a, q) => a + q[1], 0), wet = (rain || []).reduce((a, q) => !a || q[1] > a[1] ? q : a, null);
+  const r = rangeOf(["4d", "3w"]), x0 = dayWin(r), inW = q => q[0] >= x0 - 1, x1 = Math.max(...vol.map(q => q[0]), ...(rain || []).map(q => q[0]));
+  tsChart(box, {panels, barW: 864e5, x0, x1, xTicks: dayTicks, fmtX: fmtDay, fmtTip: fmtDayL, aria: `Evolución del agua guardada en ${dam.name} y lluvia aguas arriba ${r === "4d" ? "en los últimos 4 días" : "en las últimas 3 semanas"}`});
+  const vw = vol.filter(inW), rw = (rain || []).filter(inW), v0 = vw[0], v1 = vw[vw.length - 1], tot = rw.reduce((a, q) => a + q[1], 0), wet = rw.reduce((a, q) => !a || q[1] > a[1] ? q : a, null);
   $("#dam-kpi").innerHTML = v0 && v1 ? `<span>Del ${esc(fmtDay(v0[0]))} al ${esc(fmtDay(v1[0]))}: <b>${v1[1] >= v0[1] ? "+" : "−"}${d1(Math.abs(v1[1] - v0[1]))} hm³</b> (de ${d1(v0[1])} a ${d1(v1[1])} hm³${util ? `, ${n0(v1[1] / util * 100)} % de la capacidad útil` : ""})</span>` +
-    (rain && rain.length ? `<span>Lluvia ${dam.om ? "estimada " : ""}aguas arriba en el periodo: <b>${n0(tot)} mm</b>${wet && wet[1] >= 1 ? `; el día más lluvioso, ${esc(fmtDay(wet[0]))}, con ${d1(wet[1])} mm` : ""}</span>` : "") : "";
-  $("#dam-note").innerHTML = `Volumen útil: SENAMHI, Observatorio, con datos de la Autoridad Nacional del Agua${dam.code === "N_POE001" && G ? "; para Poechos se usa primero el volumen diario del informe del GORE Piura, y el del SENAMHI solo en los días que falten" : ", un día de cada dos y los tres últimos"}.${fn(14)} ${dam.flow ? "Caudal que entra y que sale: informe diario del GORE Piura. " : ""}${esc(note)}`;
+    (rw.length ? `<span>Lluvia ${dam.om ? "estimada " : ""}aguas arriba en el periodo: <b>${n0(tot)} mm</b>${wet && wet[1] >= 1 ? `; el día más lluvioso, ${esc(fmtDay(wet[0]))}, con ${d1(wet[1])} mm` : ""}</span>` : "") : "";
+  $("#dam-note").innerHTML = `Volumen útil: SENAMHI, Observatorio, con datos de la Autoridad Nacional del Agua${dam.code === "N_POE001" && G ? "; para Poechos se usa primero el volumen diario del informe del GORE Piura, y el del SENAMHI solo en los días que falten" : ", un día de cada dos y los cuatro últimos"}.${fn(14)} ${dam.flow ? "Caudal que entra y que sale: informe diario del GORE Piura. " : ""}${esc(note)}`;
 }
 function initDamEvo(D) {
   const sel = $("#dam-sel"); sel.innerHTML = DAMS.map(d => `<option value="${d.code}">${esc(d.name)}</option>`).join("");
   const sv = store.get("lp-dam"); if (sv && DAMS.some(d => d.code === sv)) sel.value = sv;
   const go = () => renderDamEvo(D, sel.value).catch(e => { console.error(e); $("#dam-chart").innerHTML = `<p class="sub">No se pudo dibujar la evolución (${esc(e.message)}).</p>`; });
   sel.addEventListener("change", () => { store.set("lp-dam", sel.value); go(); });
+  rangeSeg("dam-range", ["4d", "3w"], go);
   go();
 }
 // flow points of the GORE report, with SENAMHI's thresholds where a SENAMHI station measures the same reach
@@ -1338,7 +1378,7 @@ function renderFlowEvo(D, HY) {
   const pts = FLOWPTS.filter(f => G.key(f.key));
   if (!pts.length) { $("#flow-chart").innerHTML = `<p class="sub">El informe del GORE no trae estos puntos.</p>`; return; }
   const draw = () => {
-    const f = pts.find(x => x.id === sel.value) || pts[0], h = HY && f.sen ? HY[f.sen] : null, T = h ? THRT(h.thr) : [];
+    const f = pts.find(x => x.id === sel.value) || pts[0], h = HY && f.sen ? HY[f.sen] : null, T = h ? THRT(h.thr) : [], r = rangeOf(["4d", "3w"]), x0 = dayWin(r), inW = q => q[0] >= x0 - 1;
     const mx = G.days.map(d => { const r = G.get(f.key, d); return [noon(d), r ? r[2] : null]; }).filter(q => q[1] != null);
     const pr = G.days.map(d => [noon(d), gProm(G.get(f.key, d))]).filter(q => q[1] != null), rain = upRain(G, f.up);
     const S = [{name: "Máximo de 24 horas", short: "máximo", color: "var(--c1)", pts: mx}, {name: "Promedio de 24 horas", short: "promedio", color: "var(--c3)", pts: pr}].filter(s => s.pts.length);
@@ -1346,10 +1386,10 @@ function renderFlowEvo(D, HY) {
     const panels = [{title: "Caudal · m³/s", h: 200, series: S, thr: T, thrScale: store.get("lp-scale") || "all", fmtY: n0, fmtV: v => q1(v) + " m³/s"}];
     if (rain.length) panels.push({title: "Lluvia aguas arriba · mm/día", h: 100, kind: "bars", minTop: 5, series: [{name: "Lluvia aguas arriba", color: "var(--c1)", pts: rain, fmtV: (v, q) => d1(v) + " mm" + (q && q[2] > 1 ? ` (${q[2]} estaciones)` : "")}], fmtY: f1});
     const x1 = Math.max(...S.flatMap(s => s.pts.map(q => q[0])), ...rain.map(q => q[0]));
-    tsChart($("#flow-chart"), {panels, barW: 864e5, x0: noon("2026-11-01"), x1, xTicks: dayTicks, fmtX: fmtDay, fmtTip: fmtDayL, aria: `Caudal diario de ${f.name} desde el 1 de noviembre, con los umbrales del SENAMHI y la lluvia aguas arriba`});
-    const ref = mx.length ? mx : pr, pk = ref.reduce((a, q) => !a || q[1] > a[1] ? q : a, null);
+    tsChart($("#flow-chart"), {panels, barW: 864e5, x0, x1, xTicks: dayTicks, fmtX: fmtDay, fmtTip: fmtDayL, aria: `Caudal diario de ${f.name} ${r === "4d" ? "en los últimos 4 días" : "en las últimas 3 semanas"}, con los umbrales del SENAMHI y la lluvia aguas arriba`});
+    const ref = (mx.length ? mx : pr).filter(inW), pk = ref.reduce((a, q) => !a || q[1] > a[1] ? q : a, null);
     const cnt = t => ref.filter(q => q[1] >= t.v).length;
-    $("#flow-kpi").innerHTML = pk ? `<span>Pico del periodo: <b>${q1(pk[1])} m³/s</b> el ${esc(fmtDay(pk[0]))}${mx.length ? " (máximo de 24 horas)" : " (promedio del día)"}</span>` +
+    $("#flow-kpi").innerHTML = pk ? `<span>Pico ${r === "4d" ? "de los 4 días" : "de las 3 semanas"}: <b>${q1(pk[1])} m³/s</b> el ${esc(fmtDay(pk[0]))}${mx.length ? " (máximo de 24 horas)" : " (promedio del día)"}</span>` +
       (T.length ? T.filter(t => t.label !== "naranja").map(t => `<span>Días sobre el umbral ${t.label}: <b>${cnt(t)}</b></span>`).join("") : "") : "";
     $("#flow-note").innerHTML = (T.length ? `Líneas de color: umbrales amarillo, naranja y rojo que el SENAMHI usa para el caudal horario en su estación ${esc(tcase(h.st.name))}; por eso se comparan con el máximo de 24 horas, no con el promedio. `
       : f.sen && !h ? "El servicio del SENAMHI no respondió: no se pueden dibujar sus umbrales. " : "El SENAMHI no publica umbrales para este punto. ") +
@@ -1359,7 +1399,7 @@ function renderFlowEvo(D, HY) {
     sel.innerHTML = pts.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join("");
     const sv = store.get("lp-flow"); if (sv && pts.some(f => f.id === sv)) sel.value = sv;
     sel.addEventListener("change", () => { store.set("lp-flow", sel.value); draw(); });
-    scaleSeg("flow-scale", draw);
+    scaleSeg("flow-scale", draw); rangeSeg("flow-range", ["4d", "3w"], draw);
   }
   draw();
 }
@@ -1371,17 +1411,30 @@ function renderHG(HY) {
   sel.innerHTML = L.map(h => `<option value="${esc(h.st.code)}">${esc(tcase(h.river || h.st.waterBody || ""))}: ${esc(tcase(h.st.name))}</option>`).join("");
   const ok = c => c && HY[c] && HY[c].pts.length > 1, sv = store.get("lp-hg");
   sel.value = ok(sv) ? sv : ok("210503") ? "210503" : L[0].st.code;
-  const draw = () => {
-    const h = HY[sel.value], T = THRT(h.thr), lev = h.unit === "m", fv = v => lev ? d1(v) + " m" : q1(v) + " m³/s";
-    tsChart($("#hg-chart"), {panels: [{title: `${tcase(h.st.name)} · ${lev ? "nivel, m" : "caudal, m³/s"}`, h: 230, series: [{name: tcase(h.st.name), color: "var(--c1)", area: true, pts: h.pts}], thr: T, thrScale: store.get("lp-scale") || "all", fmtY: v => lev ? f1(v) : n0(v), fmtV: fv, minTop: lev ? 0.5 : 1}],
-      xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 1.5 * 36e5, gapMs: 4 * 36e5, aria: `Dato horario de ${tcase(h.st.name)} en los últimos días, con sus umbrales`});
-    const pk = h.pts.reduce((a, p) => p[1] > a[1] ? p : a), last = h.pts[h.pts.length - 1], nd = Math.max(1, Math.round((last[0] - h.pts[0][0]) / 864e5));
-    $("#hg-kpi").innerHTML = `<span>Último: <b>${fv(last[1])}</b>, ${hm(new Date(last[0]))} del ${esc(dayS(new Date(last[0])))}</span><span>Máximo de los últimos ${nd} días: <b>${fv(pk[1])}</b>, ${esc(dayS(new Date(pk[0])))} a las ${hm(new Date(pk[0]))}</span>` +
+  const draw = async () => {
+    const code = sel.value, h = HY[code], T = THRT(h.thr), lev = h.unit === "m", fv = v => lev ? d1(v) + " m" : q1(v) + " m³/s", r = rangeOf(["1d", "4d", "3w"]);
+    const Dd = r === "3w" && h.v ? await loadDaily(code, h.v) : null, daily = !!(Dd && Dd.length);
+    if (sel.value !== code) return;                                         // another station was chosen meanwhile
+    const base = {title: `${tcase(h.st.name)} · ${lev ? "nivel, m" : "caudal, m³/s"}`, h: 230, thr: T, thrScale: store.get("lp-scale") || "all", fmtY: v => lev ? f1(v) : n0(v), fmtV: fv, minTop: lev ? 0.5 : 1};
+    const last = h.pts[h.pts.length - 1];
+    let pk, span;
+    if (daily) {
+      const x0 = dayWin("3w"), P = Dd.filter(q => q.t >= x0);
+      tsChart($("#hg-chart"), {panels: [{...base, series: [{name: "Máximo del día", short: "máximo", color: "var(--c1)", pts: P.map(q => [q.t, q.max])}, {name: "Promedio del día", short: "promedio", color: mixC("var(--c1)"), width: 1.5, pts: P.map(q => [q.t, q.mean])}]}],
+        x0, x1: noon(limaISO(new Date())), xTicks: dayTicks, fmtX: fmtDay, fmtTip: fmtDayL, snap: 864e5 / 2, aria: `Máximo y promedio de cada día en ${tcase(h.st.name)} en las últimas 3 semanas, con sus umbrales`});
+      const m = P.filter(q => q.max != null).reduce((a, q) => !a || q.max > a.max ? q : a, null); pk = m && [m.t, m.max]; span = "de las 3 semanas";
+    } else {
+      const lo = last[0] - (r === "1d" ? 1 : 4) * 864e5, P = h.pts.filter(p => p[0] >= lo);
+      tsChart($("#hg-chart"), {panels: [{...base, series: [{name: tcase(h.st.name), color: "var(--c1)", area: true, pts: P}]}], x0: lo, xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 1.5 * 36e5, gapMs: 4 * 36e5, aria: `Dato horario de ${tcase(h.st.name)}, con sus umbrales`});
+      pk = P.reduce((a, p) => !a || p[1] > a[1] ? p : a, null); span = r === "1d" ? "del último día" : "de los últimos 4 días";
+    }
+    $("#hg-leg").innerHTML = daily ? legMaxMean : "";
+    $("#hg-kpi").innerHTML = `<span>Último dato horario: <b>${fv(last[1])}</b>, ${hm(new Date(last[0]))} del ${esc(dayS(new Date(last[0])))}</span>` + (pk ? `<span>Máximo ${span}: <b>${fv(pk[1])}</b>, ${esc(dayS(new Date(pk[0])))}${daily ? "" : " a las " + hm(new Date(pk[0]))}</span>` : "") +
       (T.length ? `<span>Umbrales del SENAMHI: ${T.map(t => `${t.label} <b>${lev ? d1(t.v) : n0(t.v)}</b>`).join(", ")} ${esc(h.unit)}</span>` : `<span>El SENAMHI no publica umbrales para esta estación.</span>`);
   };
   sel.addEventListener("change", () => { store.set("lp-hg", sel.value); draw(); });
   $("#hid-t").addEventListener("click", ev => { const b = ev.target.closest("[data-hg]"); if (!b || !ok(b.dataset.hg)) return; sel.value = b.dataset.hg; store.set("lp-hg", sel.value); draw(); $("#hg-wrap").scrollIntoView({block: "start"}); });
-  scaleSeg("hg-scale", draw);
+  scaleSeg("hg-scale", draw); rangeSeg("hg-range", ["1d", "4d", "3w"], draw);
   draw();
 }
 
@@ -1422,8 +1475,8 @@ function renderAirportCharts(D, nowD) {
     barW: 36e5, xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, de ${hm(new Date(t - 18e5))} a ${hm(new Date(t + 18e5))}`, aria: "Lluvia de cada hora en el aeropuerto de Piura"});
   else $("#ap-h").innerHTML = `<p class="sub">Sin partes horarios recientes.</p>`;
   const dd = new Map(); for (const x of [...(M.archivo || []), ...(M.days || [])]) dd.set(x.d, x);
-  const days = [...dd.values()].sort((a, b) => a.d < b.d ? -1 : 1).map(x => [noon(x.d), x.mm, x.d === today || x.n < 20 ? "var(--bar)" : null, x]);
-  if (days.length) tsChart($("#ap-d"), {panels: [{title: "Lluvia de cada día · mm", h: 140, kind: "bars", minTop: 5, series: [{name: "Lluvia del día", color: "var(--c1)", pts: days, fmtV: (v, q) => d1(v) + " mm" + (q && q[3] && q[3].d === today ? " (hasta ahora)" : q && q[3] && q[3].n < 20 ? ` (${q[3].n} horas con dato)` : "")}], fmtY: f1}],
+  const days = [...dd.values()].filter(x => noon(x.d) >= dayWin("3w")).sort((a, b) => a.d < b.d ? -1 : 1).map(x => [noon(x.d), x.mm, x.d === today || x.n < 20 ? "var(--bar)" : null, x]);
+  if (days.length) tsChart($("#ap-d"), {panels: [{title: "Lluvia de cada día, últimas 3 semanas · mm", h: 140, kind: "bars", minTop: 5, series: [{name: "Lluvia del día", color: "var(--c1)", pts: days, fmtV: (v, q) => d1(v) + " mm" + (q && q[3] && q[3].d === today ? " (hasta ahora)" : q && q[3] && q[3].n < 20 ? ` (${q[3].n} horas con dato)` : "")}], fmtY: f1}],
     barW: 864e5, xTicks: dayTicks, fmtX: fmtDay, fmtTip: t => limaISO(new Date(t)) === today ? "Hoy" : fmtDayL(t), aria: "Lluvia de cada día en el aeropuerto de Piura"});
 }
 const GN = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9|]/g, "");
@@ -1531,10 +1584,17 @@ function renderRadar(D) {
   loadVerification(D, nowD).catch(e => { console.error(e); $("#ver-msg").textContent = "No se pudo hacer la comprobación."; });
   try { renderTL(D, nowD, D.senamhi && D.senamhi.rio); } catch (e) { console.error(e); }   // provisional, until the hourly service answers
   // river: SENAMHI's hourly service first, the manual reading if it does not answer
+  const HWP = sen("hydrology/warnings").catch(() => null);
   let HY = null;
   try { HY = await loadHydro(); } catch (e) { console.error(e); }
   svc("SENAMHI: hidrogramas", !!HY, HY ? `${Object.values(HY).filter(h => h.pts.length).length} estaciones con datos` : "");
   const R = (HY && rioFromAPI(HY, D)) || (D.senamhi && D.senamhi.rio) || null;
+  { const hw = await HWP;                                               // hydrological warnings: SENAMHI's service, asked now by this browser
+    if (Array.isArray(hw)) {
+      const P = hw.filter(w => /PIURA/i.test(w.department || "") && !/cancel|venc|finaliz/i.test(w.status || ""));
+      D.senamhi_open = Object.assign({}, D.senamhi_open, {hidro: P.map(w => ({nivel: Math.max(1, Math.min(3, ((w.level && w.level.code) || 2) - 1)), titulo: w.title, nom_estacion: w.stationName, num_aviso: w.number}))});
+      svc("SENAMHI: avisos hidrológicos", true, `${P.length} vigente${P.length === 1 ? "" : "s"} en Piura`);
+    } else svc("SENAMHI: avisos hidrológicos", false); }
   try { renderTL(D, nowD, R); } catch (e) { console.error(e); }
   try { renderRiver(R, nowD); } catch (e) { console.error(e); }
   if (HY) { try { renderHydro(HY, nowD); } catch (e) { console.error(e); } try { renderHG(HY); } catch (e) { console.error(e); } try { renderGore(D, nowD, HY); } catch (e) { console.error(e); } }
