@@ -20,17 +20,16 @@ The day-by-day forecast is fetched from Open-Meteo's ensemble API by each visito
 
 ## Advanced mode (experimental)
 
-`site/avanzado/` is published at `/avanzado/`, linked from the main page's top bar as "Modo avanzado (experimental)", carries an "Experimental" banner and asks search engines not to index it. It was built after reviewing the source code and documentation of MeteoPiura (github.com/renzo1001/meteopiura, MIT licence) and keeps only what can be built from open sources:
+`site/avanzado/` is published at `/avanzado/`, linked from the main page's top bar as "Modo avanzado (experimental)", carries an "Experimental" banner and asks search engines not to index it. It reports the same topics as MeteoPiura (meteopiura.pages.dev, MIT licence), but every section reads the original source; MeteoPiura's data files are not used. Most data are read by the visitor's browser from public, keyless services that accept cross-site requests, and cached for 10 minutes in the tab:
 
-- **Semáforo:** MeteoPiura's rules (only a river above its red threshold makes it red; rain is capped at orange: 30–60 mm yellow, over 60 mm orange), applied to the three river stations read by hand (readings under 24 h old), SENAMHI's hydrological warnings on the Piura river and the last 24 h of rain at Piura airport. SENAMHI's 24 h warning and nowcast are shown in a separate box, so measured conditions and forecasts are not mixed.
-- **River Piura from Ñácara to the city:** the three stations in flow order with gauges, travel times measured in the 11–13 Dec floods, a Leaflet map with the river course (OpenStreetMap, ODbL, simplified file taken from MeteoPiura: `site/avanzado/rio_piura.json`) and a 48 h chart.
-- **North-coast airports:** latest METAR from Piura (SPUR), Talara (SPYL), Tumbes (SPME) and Chiclayo (SPHI), written by `metar_norte()` in `refresh.py`. Tumbes closes at night; its first morning report carries the whole night's rain, and the page says so (`tras_cierre`).
-- **Three models by town:** ECMWF IFS, GFS and ICON daily rain for 12 towns, fetched from Open-Meteo by the visitor's browser.
-- **Which model was right:** each model's forecast issued about a day earlier (Open-Meteo Previous Runs API, `precipitation_previous_day1`) against Piura airport's daily rain, day by day, on days with at least 20 hourly reports. `metar()` now keeps up to 35 complete days in `metar.archivo` (the service holds about 15; older days carry over).
+- **SENAMHI Observatorio service** (`https://servicios.senamhi.gob.pe/api/`): numbered weather warnings by location (`risks/weather-warnings/by-location`), current weather at the nearest station (`station/stations/current-weather`), daily rain by station (`meteorology/observations/dates` and `meteorology/observations?variable=PREC&department=`), hydrological stations of zonal office 01 (`hydrology/stations?product=MONITORING&zone=01`), hourly hydrograms with thresholds (`hydrology/stations/{code}/hydrogram?type=HOURLY&variable=FLOW|LEVEL`) and reservoirs (`hydrology/reservoirs`, `hydrology/reservoirs/summary`). The river section and the semáforo use the hourly hydrograms; the manual reading in `senamhi_manual.json` is the fallback.
+- **UDEP** (`https://ecrmm.udep.edu.pe/api/latest` and `api/historical?type=Rain&preset=24h`): latest values and 24 h rain of each gauge. The radar stays a link.
+- **Written by `refresh.py`:** METAR of Piura, Talara, Tumbes and Chiclayo (`metar_norte()`; Tumbes closes at night and its first report carries the night's rain, flagged as `tras_cierre`), 35 days of complete daily rain at Piura airport for the model check (`metar.archivo`), and the GOES-19 image.
+- **Open-Meteo**: three models by town and the model check (forecast issued a day earlier against the airport, day by day).
 
-Not taken from MeteoPiura: its 25 river points, reservoirs and SENAMHI station rain (collected by automated browsers or from a personal computer, not from open services), UDEP gauges and radar (no authorisation to reuse), dengue (out of scope).
+Sources with no data service are linked: CDC-MINSA dengue (an R Shiny dashboard and weekly PDFs), GORE Piura, PECHP and COER reports. The Observatorio service gives Tambogrande thresholds of 500/700/1,200 m³/s, while the PHISIS platform shows 760/1,100/1,600; the page uses the service's values with its data and says so in a note.
 
-A copy of the site before this change is in `respaldos/2026-12-18/` (commit fd0ce98).
+A copy of the site before the advanced mode is in `respaldos/2026-12-18/` (commit fd0ce98).
 
 ## Cost
 
@@ -116,6 +115,8 @@ Full details are in the page's technical notes (Notas técnicas) and in `AUDIT.m
 - **Open-Meteo ensemble API** (plain-language page): CC BY 4.0, free for non-commercial use.
 - **OpenStreetMap** base map (plain-language page and advanced mode) and river course (advanced mode): © OpenStreetMap contributors, ODbL.
 - **Open-Meteo forecast and Previous Runs APIs** (advanced mode): CC BY 4.0.
+- **SENAMHI Observatorio and UDEP services** (advanced mode): attributed on the page.
+- **Windy** satellite view (advanced mode): public embed.
 - **MeteoPiura** (advanced mode: semáforo rules, the model-check idea and the simplified river file): © 2026 Renzo García Farfán, MIT licence.
 - **SENAMHI, ENFEN and UDEP** content is linked or quoted with attribution.
 
