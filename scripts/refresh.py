@@ -15,7 +15,7 @@ senamhi_manual.json, edited by hand after verification.
 
 Usage:  python3 refresh.py OUTDIR
 Environment (all optional):
-  UDEP_MODE     link (default) | live (hotlink UDEP's own image, needs permission)
+  UDEP_MODE     link | live (hotlink UDEP's own image; permission obtained 18 Dec 2026; workflow default)
                 | snapshot (copy image into OUTDIR; private previews only)
   PREVIOUS_URL  base URL of the published site; its data.json is used to carry over
                 the last good data for any source that fails in this run
@@ -423,6 +423,123 @@ def metar():
             "obs": [{"t": o["t"].isoformat(timespec="minutes"), "wx": o["wx"], "mm": o["mm"]} for o in recent]}
 
 
+# ------------------------------------------------------------ GORE Piura daily report (advanced mode)
+GORE = "https://servicios.regionpiura.gob.pe/datosh/"
+
+
+def gore():
+    """Daily hydrometeorological report of the Chira-Piura system published by the Gobierno Regional de Piura
+    (rivers, Poechos, Sullana and Los Ejidos dams, canals), as CSV. Permission to reuse obtained by the site
+    owner (18 Dec 2026). Keeps the last 7 reports for trends."""
+    maybe_fail("gore")
+    import csv
+    today = NOW.astimezone(LIMA).date()
+    keys = []
+    for d in (today, today.replace(day=1) - dt.timedelta(days=1)):          # this month and the previous one
+        try:
+            lst = get_json(GORE + "data/%d/%d" % (d.year, d.month), tries=2, timeout=60)
+            keys += [x["fkey"] for x in lst if x.get("fkey")]
+        except Exception as e:
+            if d == today:
+                raise
+    keys = sorted(set(keys), reverse=True)[:7]
+    if not keys:
+        raise RuntimeError("sin informes publicados")
+    num = lambda v: float(v) if v not in (None, "") else None
+    reports = {}
+    for k in keys:
+        req = urllib.request.Request(GORE + "csv/" + k, headers=UA)
+        raw = urllib.request.urlopen(req, timeout=60).read().decode("utf-8-sig", "replace")
+        rows = []
+        for r in csv.DictReader(io.StringIO(raw)):
+            rows.append({"cuenca": (r.get("CUENCA") or "").strip(), "punto": (r.get("ESTACION") or "").strip(),
+                         "unidad": (r.get("UNIDAD_MEDIDA") or "").strip(), "tipo": (r.get("TIPO_ESTACION") or "").strip(),
+                         "q07": num(r.get("CAUDAL07H")), "prom": num(r.get("PROMEDIO24H")), "max": num(r.get("MAXIMO24H")),
+                         "pp": num(r.get("PRECIP24H"))})
+        reports[k] = rows
+    last = keys[0]
+    serie = {}
+    for k in reversed(keys):
+        for r in reports[k]:
+            v = r["prom"] if r["prom"] is not None else r["q07"]
+            if v is not None:
+                serie.setdefault(r["cuenca"] + "|" + r["punto"], []).append([k, v])
+    age = (today - dt.date.fromisoformat(last)).days
+    with_data = sum(1 for r in reports[last] if any(r[x] is not None for x in ("q07", "prom", "max")))
+    check("gore", "Último informe diario", "ok" if age <= 1 else "warn", f"del {last}; {with_data} de {len(reports[last])} puntos con dato")
+    return {"fecha": last, "filas": reports[last], "serie": serie, "csv": GORE + "csv/" + last, "pdf": GORE + "pdf/" + last}
+
+
+# ------------------------------------------------------------ dengue, CDC-MINSA weekly room (advanced mode)
+def epi_week(d):
+    """Peruvian epidemiological week (Sunday to Saturday; week 1 holds 4 January)."""
+    def start(y):
+        j4 = dt.date(y, 1, 4)
+        return j4 - dt.timedelta(days=(j4.weekday() + 1) % 7)
+    y = d.year
+    s = start(y)
+    if d < s:
+        y -= 1; s = start(y)
+    elif d >= start(y + 1):
+        y += 1; s = start(y)
+    return y, (d - s).days // 7 + 1
+
+
+def dengue():
+    """National summary of the weekly dengue room of CDC-MINSA (PDF, published about a week after the week
+    closes). Permission to reuse obtained by the site owner (18 Dec 2026). The 15 MB file is downloaded only
+    when a newer week appears; the department tables in it are images, so only the text figures are taken."""
+    maybe_fail("dengue")
+    y, w = epi_week(NOW.astimezone(LIMA).date())
+    old = (prev or {}).get("dengue") or {}
+    found = None
+    for k in range(0, 6):
+        n = w - k
+        if n < 1:
+            break
+        url = "https://www.dge.gob.pe/portal/docs/vigilancia/sala/%d/SE%02d/dengue.pdf" % (y, n)
+        req = urllib.request.Request(url, method="HEAD", headers=UA)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                if r.geturl() == url and "pdf" in (r.headers.get("Content-Type") or ""):
+                    found = (n, url, r.headers.get("Last-Modified")); break
+        except Exception:
+            continue
+    if not found:
+        raise RuntimeError("no se encontró el boletín semanal")
+    n, url, lm = found
+    if old.get("url") == url and old.get("last_modified") == lm:
+        check("dengue", "Boletín semanal", "ok", f"SE {n}, sin cambios desde la última lectura")
+        return old
+    from pypdf import PdfReader
+    path = os.path.join(WORK, "dengue.pdf")
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=600) as r, open(path, "wb") as f:
+        while True:
+            b = r.read(1 << 20)
+            if not b:
+                break
+            f.write(b)
+    rd = PdfReader(path)
+    t1 = re.sub(r"\s+", " ", rd.pages[0].extract_text() or "")
+    m = re.search(r"Hasta la SE (\d+) del (\d{4}), se han notificado (\d+) casos.*?se report[óo] (\d+) defunciones \((\d+) relacionadas a dengue y (\d+) en investigaci[óo]n\)", t1)
+    if not m:
+        raise ValueError("no se reconoció el resumen nacional")
+    out = {"url": url, "last_modified": lm, "se": int(m.group(1)), "anio": int(m.group(2)), "casos": int(m.group(3)),
+           "fallecidos": int(m.group(4)), "relacionados": int(m.group(5)), "investigacion": int(m.group(6))}
+    m2 = re.search(r"En el (\d{4}) en la misma semana se ha notificado (\d+) casos y la incidencia de ([\d,]+) por 100 mil hab\. Se notific[óo] (\d+) defunciones", t1)
+    if m2:
+        out["anterior"] = {"anio": int(m2.group(1)), "casos": int(m2.group(2)), "incidencia": float(m2.group(3).replace(",", ".")), "fallecidos": int(m2.group(4))}
+    t3 = re.sub(r"\s+", " ", rd.pages[2].extract_text() or "") if len(rd.pages) > 2 else ""
+    for key, lab in (("grave", "Dengue grave"), ("con_signos", "Dengue c/signos"), ("sin_signos", "Dengue s/signos"), ("incidencia", "Incidencia X100 mil hab.")):
+        mm = re.search(re.escape(lab) + r" ((?:[\d,]+ ){14}[\d,]+)", t3)
+        if mm:
+            v = mm.group(1).split()[-1]
+            out[key] = float(v.replace(",", ".")) if "," in v else int(v)
+    check("dengue", "Boletín semanal", "ok", f"SE {out['se']}: {out['casos']} casos y {out['fallecidos']} defunciones")
+    return out
+
+
 NORTE = {"SPUR": ("Piura", "Aeropuerto Guillermo Concha Iberico"), "SPYL": ("Talara", "Aeropuerto Capitán Víctor Montes Arias"),
          "SPME": ("Tumbes", "Aeropuerto Pedro Canga Rodríguez"), "SPHI": ("Chiclayo", "Aeropuerto José Quiñones Gonzales")}
 
@@ -573,9 +690,10 @@ except Exception as e:
 
 LABEL = {"ecmwf": "Pronóstico ECMWF", "river": "Caudal GloFAS", "goes": "Satélite GOES-19", "udep": "Radar UDEP", "coast": "Línea de costa",
          "metar": "Lluvia medida en el aeropuerto", "senamhi_open": "Avisos del SENAMHI (servicios abiertos)",
-         "metar_norte": "Aeropuertos del norte (modo avanzado)"}
+         "metar_norte": "Aeropuertos del norte (modo avanzado)",
+         "gore": "Informe diario del GORE Piura (modo avanzado)", "dengue": "Dengue, CDC-MINSA (modo avanzado)"}
 for name, fn in [("ecmwf", ecmwf), ("river", glofas), ("goes", goes), ("udep", udep), ("coast", coast),
-                 ("metar", metar), ("senamhi_open", senamhi_open), ("metar_norte", metar_norte)]:
+                 ("metar", metar), ("senamhi_open", senamhi_open), ("metar_norte", metar_norte), ("gore", gore), ("dengue", dengue)]:
     try:
         result[name] = fn(); print("ok", name)
     except Exception as e:

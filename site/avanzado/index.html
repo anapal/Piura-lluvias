@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../hoy/leaflet.css">
+<script>try{const t=localStorage.getItem("lp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Same visual system as the main dashboard (sober public-service bulletin), one column of full-width bands.
    Series colours: categorical slots 1-3 of the validated reference palette (blue, orange, aqua); observed data in ink.
@@ -96,6 +97,30 @@ svg.spk{display:inline-block;vertical-align:middle}
 iframe.windy{width:100%;height:460px;border:1px solid var(--line);border-radius:8px;margin-top:16px}
 .aviso{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.aviso:first-child{border-top:0}
 .src{font-size:13px;color:var(--mute);margin:8px 0 0}
+/* usability layer */
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+section.band{scroll-margin-top:58px}
+.secnav{position:sticky;top:0;z-index:1100;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.secnav .in{max-width:1180px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin;padding:6px max(5vw,16px)}
+.secnav a{white-space:nowrap;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px;min-height:36px;display:inline-flex;align-items:center}
+.secnav a:hover{color:var(--ink)}.secnav a.on{background:var(--panel);color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ser)}.btn[aria-pressed=true]{background:var(--panel);border-color:var(--ser)}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:14px}
+.sum{display:block;background:var(--panel);border-radius:8px;padding:12px 14px;border-left:5px solid var(--mute);text-decoration:none;color:var(--ink)}
+.sum:hover{outline:1px solid var(--line)}.sum.g{border-color:var(--okc)}.sum.y{border-color:var(--yel)}.sum.o{border-color:var(--ora)}.sum.r{border-color:var(--red)}.sum.b{border-color:var(--ser)}
+.sum .lab{font-size:13px;color:var(--mute);margin:0}.sum .val{font:700 22px/1.15 "Barlow Semi Condensed",Barlow,sans-serif;margin:4px 0 2px}.sum .sub{font-size:13px}
+.notice{display:none;position:sticky;top:50px;z-index:1050;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px max(5vw,16px) 0;font-size:15px}
+.notice.on{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.totop{position:fixed;right:16px;bottom:16px;z-index:1200;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none}
+.totop.on{display:block}
+h2 .anc{font-size:.6em;margin-left:8px;text-decoration:none;opacity:0;color:var(--mute)}h2:hover .anc,h2 .anc:focus{opacity:1}
+.radar{max-width:900px;background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-top:12px}.radar img{display:block;width:100%;height:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:12px}.seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--panel);color:var(--ser)}
+.retry{margin-left:8px}
+@media print{.secnav,.tools,.totop,.notice,iframe,.mapbox,#map,.links{display:none!important}.band{break-inside:avoid}}
 footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 </style>
 </head>
@@ -107,9 +132,24 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <p class="meta" id="upd">Piura · cargando datos…</p>
   <h1>Lluvia en Piura: modo avanzado</h1>
   <p class="dek">Los mismos temas que reporta MeteoPiura, tomados directamente de sus fuentes originales: avisos, lluvia y temperatura por estación, caudal de los ríos y presas del SENAMHI, pluviómetros de la UDEP, aeropuertos, satélite y modelos de pronóstico. Su navegador consulta los servicios públicos del SENAMHI y de la UDEP al abrir la página, así que los datos son los del momento.<sup class="fn"><a href="#n9">9</a></sup></p>
-  <ul class="links"><li><a href="#semaforo">Semáforo y avisos</a></li><li><a href="#lluvia">Lluvia por estación</a></li><li><a href="#rio">Río Piura</a></li><li><a href="#hidro">Ríos y presas</a></li><li><a href="#aeropuertos">Aeropuertos</a></li><li><a href="#temp">Temperatura</a></li><li><a href="#satelite">Satélite y radar</a></li><li><a href="#modelos">Tres modelos</a></li><li><a href="#verif">¿Qué modelo acertó?</a></li><li><a href="#otras">Dengue y otras fuentes</a></li><li><a href="#origen">Fuentes</a></li></ul>
+  <div class="tools"><button type="button" class="btn" id="refresh">Actualizar datos</button><label class="sub" for="theme">Tema</label><select id="theme"><option value="">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select><span class="sub" id="checked"></span></div>
  </div>
 </header>
+<nav class="secnav" aria-label="Secciones"><div class="in" id="secnav"></div></nav>
+<div class="notice" id="stale" role="status"><span>Esta página lleva abierta un buen rato: puede haber datos más recientes.</span><button type="button" class="btn" id="refresh2">Actualizar ahora</button></div>
+
+<section class="band" id="resumen" aria-labelledby="h-sum">
+ <div class="wrap">
+  <h2 id="h-sum">Resumen</h2>
+  <div class="sumgrid" id="sumgrid">
+   <a class="sum" id="s-medido" href="#semaforo"><p class="lab">Lo medido</p><p class="val">Cargando…</p></a>
+   <a class="sum" id="s-aviso" href="#semaforo"><p class="lab">Aviso del SENAMHI</p><p class="val">Cargando…</p></a>
+   <a class="sum" id="s-rio" href="#rio"><p class="lab">Río Piura en la ciudad</p><p class="val">Cargando…</p></a>
+   <a class="sum" id="s-lluvia" href="#aeropuertos"><p class="lab">Lluvia hoy en el aeropuerto</p><p class="val">Cargando…</p></a>
+   <a class="sum" id="s-presa" href="#hidro"><p class="lab">Presa Poechos</p><p class="val">Cargando…</p></a>
+  </div>
+ </div>
+</section>
 
 <section class="band" id="semaforo" aria-labelledby="h-tl">
  <div class="wrap">
@@ -121,17 +161,6 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   </div>
   <h3 style="margin-top:26px">Avisos meteorológicos del SENAMHI vigentes en Piura</h3>
   <div id="avisos"><p class="sub">Cargando…</p></div>
- </div>
-</section>
-
-<section class="band" id="lluvia" aria-labelledby="h-llu">
- <div class="wrap">
-  <h2 id="h-llu">Lluvia por estación</h2>
-  <p class="lede">Lluvia medida en las estaciones del SENAMHI y en los pluviómetros de la Universidad de Piura (UDEP), consultada a ambos servicios desde su navegador.<sup class="fn"><a href="#n9">9</a></sup></p>
-  <div class="pick"><label for="dept"><b>Departamento</b></label><select id="dept"><option value="PIURA">Piura</option><option value="TUMBES">Tumbes</option><option value="LAMBAYEQUE">Lambayeque</option></select></div>
-  <h3 style="margin-top:22px">Lloviendo ahora</h3><p class="sub" id="now-cap"></p><div class="tw"><table class="t stack" id="now-t"></table></div>
-  <h3 style="margin-top:26px">Lluvia del día</h3><p class="sub" id="day-cap"></p><div class="tw"><table class="t stack" id="day-t"></table></div><div id="day-more"></div>
-  <div id="udep-wrap"><h3 style="margin-top:26px">Pluviómetros de la UDEP</h3><p class="sub" id="udep-cap"></p><div class="tw"><table class="t stack" id="udep-t"></table></div></div>
  </div>
 </section>
 
@@ -159,6 +188,20 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <h3 style="margin-top:30px">Presas</h3>
   <div class="tw"><table class="t stack" id="dams"></table></div>
   <p class="src" id="dams-src"></p>
+  <h3 style="margin-top:30px">Informe diario del sistema Chira-Piura (GORE Piura)</h3>
+  <p class="sub" id="gore-cap">Caudal a las 7:00, promedio y máximo de las últimas 24 horas y lluvia en cada punto de control, según el informe diario del Gobierno Regional de Piura, que incluye las presas y canales que opera el Proyecto Especial Chira-Piura.<sup class="fn"><a href="#n12">12</a></sup></p>
+  <div id="gore"><p class="sub">Cargando…</p></div>
+ </div>
+</section>
+
+<section class="band" id="lluvia" aria-labelledby="h-llu">
+ <div class="wrap">
+  <h2 id="h-llu">Lluvia por estación</h2>
+  <p class="lede">Lluvia medida en las estaciones del SENAMHI y en los pluviómetros de la Universidad de Piura (UDEP), consultada a ambos servicios desde su navegador.<sup class="fn"><a href="#n9">9</a></sup></p>
+  <div class="pick"><label for="dept"><b>Departamento</b></label><select id="dept"><option value="PIURA">Piura</option><option value="TUMBES">Tumbes</option><option value="LAMBAYEQUE">Lambayeque</option></select></div>
+  <h3 style="margin-top:22px">Lloviendo ahora</h3><p class="sub" id="now-cap"></p><div class="tw"><table class="t stack" id="now-t"></table></div>
+  <h3 style="margin-top:26px">Lluvia del día</h3><p class="sub" id="day-cap"></p><div class="tw"><table class="t stack" id="day-t"></table></div><div id="day-more"></div>
+  <div id="udep-wrap"><h3 style="margin-top:26px">Pluviómetros de la UDEP</h3><p class="sub" id="udep-cap"></p><div class="tw"><table class="t stack" id="udep-t"></table></div></div>
  </div>
 </section>
 
@@ -183,12 +226,16 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
 <section class="band" id="satelite" aria-labelledby="h-sat">
  <div class="wrap">
   <h2 id="h-sat">Satélite y radar</h2>
-  <p class="lede">Topes de nube del satélite GOES-19 sobre la región: cuanto más fría la nube, más alta y con más probabilidad de lluvia fuerte. Debajo, la vista de satélite de Windy y el enlace al radar de la UDEP.<sup class="fn"><a href="#n11">11</a></sup></p>
+  <p class="lede">Topes de nube del satélite GOES-19 sobre la región: cuanto más fría la nube, más alta y con más probabilidad de lluvia fuerte. Debajo, la vista de satélite de Windy y el radar de la UDEP.<sup class="fn"><a href="#n11">11</a></sup></p>
   <div id="map3" class="mapbox" role="img" aria-label="Topes de nube del satélite GOES-19 sobre Piura, Tumbes y Lambayeque"></div>
   <div class="legend"><span>Tope de nube</span><span class="grad" aria-hidden="true"></span><span>desde −25 °C hasta −80 °C: más frío, nube más alta</span></div>
   <p class="note" id="goes-note"></p>
   <iframe class="windy" loading="lazy" title="Windy: satélite sobre el norte del Perú" src="https://embed.windy.com/embed2.html?lat=-5.6&amp;lon=-80.2&amp;detailLat=-5.194&amp;detailLon=-80.633&amp;width=1000&amp;height=460&amp;zoom=7&amp;level=surface&amp;overlay=satellite&amp;product=ecmwf&amp;menu=&amp;message=&amp;marker=&amp;calendar=now&amp;pressure=&amp;type=map&amp;location=coordinates&amp;detail=&amp;metricWind=km%2Fh&amp;metricTemp=%C2%B0C&amp;radarRange=-1"></iframe>
-  <ul class="links"><li><a href="https://ecrmm.udep.edu.pe/Radar/lluvia.html" target="_blank" rel="noopener">Radar de lluvias en vivo (UDEP)</a></li><li><a href="../#h-radar">Radar en el panel principal</a></li></ul>
+  <h3 style="margin-top:28px">Radar de lluvias de la UDEP</h3>
+  <p class="sub">Lluvia que está cayendo ahora sobre Piura, medida por el radar de la Estación Científica Ramón Mugica Martínez de la Universidad de Piura, que se reproduce con su autorización.<sup class="fn"><a href="#n11">11</a></sup></p>
+  <div class="seg" role="group" aria-label="Vista del radar"><button type="button" id="r-now" aria-pressed="true">Imagen actual</button><button type="button" id="r-3h" aria-pressed="false">Últimas 3 horas</button></div>
+  <div class="radar"><img id="radar-img" alt="Radar de lluvias de la UDEP: tasa de precipitación en milímetros por hora sobre Piura" loading="lazy"></div>
+  <ul class="links"><li><a href="https://ecrmm.udep.edu.pe/Radar/lluvia.html" target="_blank" rel="noopener">Radar en la web de la UDEP</a></li></ul>
  </div>
 </section>
 
@@ -215,26 +262,20 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
  </div>
 </section>
 
-<section class="band" id="otras" aria-labelledby="h-otr">
+<section class="band" id="dengue" aria-labelledby="h-dg">
  <div class="wrap">
-  <h2 id="h-otr">Dengue y otras fuentes oficiales</h2>
-  <p class="lede">Estas fuentes publican sus datos para consulta en pantalla o en documentos, sin un servicio de datos que esta página pueda leer. Se enlazan tal cual.</p>
-  <div class="tw"><table class="t">
-   <thead><tr><th>Tema</th><th>Fuente</th><th>Cómo publica</th></tr></thead>
-   <tbody>
-    <tr><td>Dengue: casos por departamento y semana</td><td><a href="https://www.dge.gob.pe/sala-situacional-dengue/" target="_blank" rel="noopener">CDC-MINSA, Sala Situacional</a></td><td>Tablero interactivo y boletines semanales en PDF.</td></tr>
-    <tr><td>Caudal medido por el Gobierno Regional</td><td>GORE Piura</td><td>Informe diario de ríos y presas, para lectura.</td></tr>
-    <tr><td>Caudal en Chulucanas, Los Ejidos y Sullana; presa Poechos hora por hora</td><td>Proyecto Especial Chira-Piura (PECHP) y COER Piura</td><td>Boletines para lectura.</td></tr>
-    <tr><td>Monitoreo hidrológico con gráficos</td><td><a href="https://observatorio.senamhi.gob.pe/investigadores/agua/monitoreo-hidrologico" target="_blank" rel="noopener">Observatorio del SENAMHI</a></td><td>La misma información que alimenta «Ríos y presas del norte».</td></tr>
-   </tbody>
-  </table></div>
+  <h2 id="h-dg">Dengue</h2>
+  <p class="lede">Casos de dengue notificados en el Perú según el boletín semanal de la Sala Situacional del CDC-MINSA. Las lluvias y el agua estancada favorecen al mosquito que lo transmite.<sup class="fn"><a href="#n13">13</a></sup></p>
+  <div class="tiles" id="dg-tiles"><p class="sub">Cargando…</p></div>
+  <p class="note" id="dg-note"></p>
+  <ul class="links"><li><a href="https://www.dge.gob.pe/sala-situacional-dengue/" target="_blank" rel="noopener">Casos por departamento y distrito en la Sala Situacional</a></li><li><a id="dg-pdf" href="https://www.dge.gob.pe/sala-situacional-dengue/" target="_blank" rel="noopener">Boletín semanal (PDF)</a></li></ul>
  </div>
 </section>
 
 <section class="band" id="origen" aria-labelledby="h-or">
  <div class="wrap">
   <h2 id="h-or">Fuentes de cada sección</h2>
-  <p class="lede">MeteoPiura (meteopiura.pages.dev, código abierto con licencia MIT) sirvió de referencia para decidir qué reportar. Sus datos no se usan: cada sección lee la fuente original.<sup class="fn"><a href="#n8">8</a></sup></p>
+  <p class="lede">MeteoPiura (meteopiura.pages.dev, código abierto con licencia MIT) sirvió de referencia para decidir qué reportar. Sus datos no se usan: cada sección lee la fuente original. La UDEP, el GORE Piura y el CDC-MINSA autorizaron el uso de sus datos e imágenes.<sup class="fn"><a href="#n8">8</a></sup></p>
   <div class="tw"><table class="t">
    <thead><tr><th>Sección</th><th>Fuente original</th><th>Cómo se obtiene</th></tr></thead>
    <tbody>
@@ -248,9 +289,11 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
     <tr><td>Presas</td><td>SENAMHI</td><td>Servicio del Observatorio (volumen útil y su cambio), desde su navegador.</td></tr>
     <tr><td>Aeropuertos</td><td>CORPAC, vía NOAA</td><td>METAR, cada hora.</td></tr>
     <tr><td>Satélite</td><td>NOAA GOES-19 y Windy</td><td>Imagen procesada cada hora por este sitio; vista de Windy insertada.</td></tr>
-    <tr><td>Radar</td><td>UDEP</td><td>Enlace.</td></tr>
+    <tr><td>Radar</td><td>UDEP</td><td>Imagen y animación servidas por la UDEP, con su autorización.</td></tr>
     <tr><td>Tres modelos y verificación</td><td>ECMWF, NOAA y DWD vía Open-Meteo; aeropuerto de Piura</td><td>Desde su navegador; idea de la verificación adaptada de MeteoPiura.</td></tr>
-    <tr><td>Dengue, GORE Piura, PECHP y COER</td><td>CDC-MINSA y entidades regionales</td><td>Enlace o mención: no ofrecen un servicio de datos legible por esta página.</td></tr>
+    <tr><td>Informe diario del sistema Chira-Piura</td><td>GORE Piura, con datos del PECHP</td><td>Archivo CSV diario que publica el GORE, leído cada hora por este sitio, con autorización.</td></tr>
+    <tr><td>Dengue</td><td>CDC-MINSA</td><td>Boletín semanal en PDF, leído por este sitio cuando sale uno nuevo, con autorización. El detalle por departamento está en la sala, enlazada.</td></tr>
+    <tr><td>COER Piura</td><td>COER Piura</td><td>Publica comunicados, no un archivo de datos; sus cifras de caudal provienen del SENAMHI y del PECHP, que ya se muestran.</td></tr>
    </tbody>
   </table></div>
  </div>
@@ -270,7 +313,9 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
    <li id="n8"><strong>MeteoPiura.</strong> Sitio de Renzo García Farfán, <a href="https://meteopiura.pages.dev/" target="_blank" rel="noopener">meteopiura.pages.dev</a>, código en <a href="https://github.com/renzo1001/meteopiura" target="_blank" rel="noopener">github.com/renzo1001/meteopiura</a>, © 2026 Renzo García Farfán, licencia MIT. De allí se adaptaron las reglas del semáforo y la idea de la verificación de modelos, y se tomó una copia simplificada del cauce del río (datos de OpenStreetMap). Sus datos no se usan. Este modo no es de MeteoPiura ni está respaldado por su autor.</li>
    <li id="n9"><strong>Servicios del SENAMHI y de la UDEP.</strong> El servicio de datos del Observatorio Nacional del Tiempo, Agua y Clima del SENAMHI (servicios.senamhi.gob.pe/api) y el de la Estación Científica Ramón Mugica Martínez de la UDEP (ecrmm.udep.edu.pe/api) son públicos, no piden clave y aceptan consultas desde otros sitios web. Su navegador los consulta directamente al abrir la página y guarda las respuestas 10 minutos para no repetir consultas. Lluvia del día del SENAMHI: de 7:00 a 7:00, con el día más reciente publicado. Lluvia ahora: milímetros en la última hora en la estación del SENAMHI más cercana a cada ciudad (se indica la distancia). UDEP: lluvia acumulada de las últimas 24 horas, en bloques de 10 minutos.</li>
    <li id="n10"><strong>Ríos y presas.</strong> SENAMHI, Observatorio: estaciones hidrológicas de monitoreo de la Dirección Zonal 1 y sus hidrogramas horarios de caudal (m³/s) o de nivel (m), con los umbrales amarillo, naranja y rojo que publica el propio servicio. Algunos umbrales de ese servicio difieren de los de la plataforma PHISIS: Tambogrande, 500, 700 y 1 200 m³/s frente a 760, 1 100 y 1 600; Puente Ñácara, 500, 800 y 1 100 frente a 647, 830 y 1 100. Aquí se usan los del servicio cuando sus datos están disponibles. Presas: porcentaje del volumen útil y cambio en las últimas dos semanas, según el mismo servicio.</li>
-   <li id="n11"><strong>Satélite y radar.</strong> GOES-19 de la NOAA (dominio público), canal 13 infrarrojo, procesado por este sitio en cada actualización y dibujado sobre el mapa. Vista de satélite de <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a> (inserción pública). Radar de la Estación Científica Ramón Mugica Martínez, UDEP, enlazado.</li>
+   <li id="n11"><strong>Satélite y radar.</strong> GOES-19 de la NOAA (dominio público), canal 13 infrarrojo, procesado por este sitio en cada actualización y dibujado sobre el mapa. Vista de satélite de <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a> (inserción pública). Radar de la Estación Científica Ramón Mugica Martínez, UDEP: imagen actual y animación de 3 horas servidas por la UDEP y reproducidas con su autorización (diciembre de 2026).</li>
+   <li id="n12"><strong>Informe diario del GORE Piura.</strong> Datos hidrometeorológicos diarios del sistema Chira-Piura que publica el Gobierno Regional de Piura (servicios.regionpiura.gob.pe/datosh) en CSV, leídos cada hora por este sitio con autorización: caudal a las 7:00, promedio y máximo de las últimas 24 horas y lluvia de 24 horas por punto, cota y volumen de las presas (msnm y millones de m³). El promedio diario del GORE no es comparable con el dato horario del SENAMHI. Se guardan los últimos 7 informes para la tendencia.</li>
+   <li id="n13"><strong>Dengue.</strong> CDC-MINSA, Sala Situacional de Dengue, boletín semanal (PDF), leído con autorización cuando se publica uno nuevo. Casos confirmados y probables acumulados en el año hasta la semana epidemiológica indicada; las semanas van de domingo a sábado. El boletín sale con una o dos semanas de retraso, y las últimas semanas suben con notificaciones tardías. Las tablas por departamento del boletín son imágenes; para ese detalle se enlaza la sala.</li>
   </ol>
  </div>
 </section>
@@ -404,6 +449,7 @@ function renderTL(D, nowD, R) {
     if (it.kind === "aviso") return `<li>${chip(it.kShow)} ${esc(cap(it.name))}${it.piura ? "" : " (otro río; no entra en el semáforo)"}</li>`;
     return `<li>${chip(it.k)} Lluvia en el aeropuerto, últimas 24 horas: ${d1(it.mm)} mm (${it.n} partes con dato)</li>`;
   }).join("");
+  setSum("s-medido", k, esc(title), "río Piura y lluvia en el aeropuerto");
   const el = $("#tl-now"); el.className = "card tl " + k;
   el.innerHTML = `<p class="k"><span class="dot" style="background:${KCOL[k]}"></span>Lo medido · ${KLAB[k]}</p>
    <p class="big">${esc(title)}</p><p style="margin:0">${esc(sentence)}</p>
@@ -417,6 +463,7 @@ function renderTL(D, nowD, R) {
   const NOW = ["sin aviso", "lluvia moderada", "lluvia fuerte", "lluvia extrema"];
   const nk = v => ({0: "g", 1: "y", 2: "o", 3: "r"}[v] || "g");
   const run = N && N.run_lima ? lima(N.run_lima) : null;
+  Object.assign(SUMAV, {k: ak, val: A ? `Nivel ${A.nivel}${A.nivel > 1 ? " · " + KLAB[ak].toLowerCase() : ""}` : "No disponible", base: A ? "aviso de lluvias de 24 horas para la ciudad" : ""}); updAviso();
   const nx = $("#tl-next"); nx.className = "card tl " + ak;
   nx.innerHTML = `<p class="k"><span class="dot" style="background:${KCOL[ak]}"></span>Lo esperado · SENAMHI</p>
    <p class="big">${A ? `Aviso de lluvias: nivel ${A.nivel}${A.nivel > 1 ? " (" + KLAB[ak].toLowerCase() + ")" : ""}` : "Aviso no disponible"}</p>
@@ -434,6 +481,8 @@ function renderRiver(R, nowD) {
   if (!R) { $("#prof").innerHTML = `<p class="sub">No hay lecturas del río.</p>`; return; }
   const age = (nowD - lima(R.leido_lima)) / 36e5, S = stationsInFlowOrder(R);
   const leg = [["5 a 8 h", "de Ñácara a Tambogrande"], ["5 a 6 h", "de Tambogrande a la ciudad"]];
+  { const e = S.find(x => x.id === "eguiguren"); if (e) { const p = e.serie[e.serie.length - 1], t = lima(p[0]), ref = e.serie.slice().reverse().find(x => (t - lima(x[0])) / 36e5 >= 2), ch = ref ? (p[1] - ref[1]) / ref[1] : 0;
+    setSum("s-rio", riverK(p[1], e.umbrales) === "g" ? "b" : riverK(p[1], e.umbrales), `${q1(p[1])} m³/s`, `${ch > 0.03 ? "subiendo" : ch < -0.03 ? "bajando" : "estable"} · ${hm(t)} · Puente Eguiguren`); } }
   $("#prof").innerHTML = S.map((s, i) => {
     const p = s.serie[s.serie.length - 1], t = lima(p[0]), q = p[1], U = s.umbrales, k = riverK(q, U);
     const ref = s.serie.slice().reverse().find(x => (t - lima(x[0])) / 36e5 >= 2), ch = ref ? (q - ref[1]) / ref[1] : 0;
@@ -448,7 +497,7 @@ function renderRiver(R, nowD) {
     ? `<p class="note">Datos horarios del SENAMHI (Observatorio), consultados por su navegador a las ${hm(nowD)}, con los umbrales de ese servicio. Tiempos de viaje medidos en las crecidas del 11 al 13 de diciembre.${fn(10)}</p>`
     : `<p class="note">El servicio del SENAMHI no respondió: se muestra la lectura copiada a mano de su plataforma ${esc(ago(age))}${age > 6 ? ", que puede no reflejar la situación actual" : ""}. Tiempos de viaje medidos en las crecidas del 11 al 13 de diciembre.${fn(2)}</p>`);
   // map
-  try {
+  whenVisible("map", () => { try {
     if (typeof L === "undefined") throw new Error("Leaflet no cargó");
     const map = L.map("map", {scrollWheelZoom: false, zoomSnap: 0.25});
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 16, attribution: "© colaboradores de OpenStreetMap"}).addTo(map);
@@ -466,7 +515,7 @@ function renderRiver(R, nowD) {
           .bindTooltip(`${SSHORT[s.id]}: ${q1(p[1])} m³/s`, {permanent: true, direction: "top", offset: [0, -10], className: "stlab"});
       });
     }
-  } catch (e) { $("#map").outerHTML = `<p class="sub">No se pudo cargar el mapa (${esc(e.message)}).</p>`; }
+  } catch (e) { $("#map").outerHTML = `<p class="sub">No se pudo cargar el mapa (${esc(e.message)}).</p>`; } });
   // chart
   const series = S.map(s => ({name: s.nombre, short: SSHORT[s.id], color: SCOL[s.id], pts: s.serie.map(p => [lima(p[0]).getTime(), p[1]]).filter(p => nowD - p[0] <= 49 * 36e5)}));
   legend($("#rio-leg"), series);
@@ -670,7 +719,7 @@ function renderHydro(HY, nowD) {
       <td class="n" data-label="Umbrales">${T && T.yellow != null ? [T.yellow, T.orange, T.red].map(x => x == null ? "–" : o.h.unit === "m" ? d1(x) : n0(x)).join(" / ") : "–"}</td>
       <td data-label="Últimas 48 h">${sparkSVG(recent, "var(--c1)")}</td></tr>`;
   }).join("") + `</tbody>`;
-  try {
+  whenVisible("map2", () => { try {
     if (typeof L === "undefined") throw new Error("Leaflet no cargó");
     const map = L.map("map2", {scrollWheelZoom: false, zoomSnap: 0.25});
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 16, attribution: "© colaboradores de OpenStreetMap · estaciones: SENAMHI"}).addTo(map);
@@ -683,11 +732,12 @@ function renderHydro(HY, nowD) {
       L.circleMarker([o.h.st.latitude, o.h.st.longitude], {radius: 8, color: "#ffffff", weight: 2, fillColor: KF[o.k] || "#8a96a6", fillOpacity: 1}).addTo(map)
         .bindTooltip(`${tcase(o.h.st.name)}: ${o.p ? fv(o.p[1], o.h.unit) + " (" + hm(new Date(o.p[0])) + ")" : "sin dato"}`, {className: "stlab"});
     }
-  } catch (e) { $("#map2").outerHTML = `<p class="sub">No se pudo cargar el mapa (${esc(e.message)}).</p>`; }
+  } catch (e) { $("#map2").outerHTML = `<p class="sub">No se pudo cargar el mapa (${esc(e.message)}).</p>`; } });
 }
 async function renderDams() {
   const [list, sum] = await Promise.all([sen("hydrology/reservoirs"), sen("hydrology/reservoirs/summary")]);
   const north = list.filter(r => r.sector === "NORTE"), items = (sum && sum.items) || [];
+  { const pq = north.find(r => r.code === "N_POE001"), it = items.find(i => i.code === "N_POE001") || {}; if (pq) setSum("s-presa", "b", `${n0(pq.percentage)} % lleno`, it.valueAtMax != null ? `${d1(it.valueAtMax)} de ${n0(it.usefulVolume)} hm³ útiles` : ""); }
   $("#dams").innerHTML = `<thead><tr><th>Presa</th><th class="n">Volumen útil ocupado</th><th class="n">Agua guardada</th><th class="n">Cambio en el periodo</th><th class="n">Fecha</th></tr></thead><tbody>` +
     north.map(r => { const it = items.find(i => i.code === r.code) || {}, cur = it.valueAtMax ?? null;
       return `<tr><td class="nm"><b>${esc(tcase(r.name))}</b></td><td class="n" data-label="Volumen útil ocupado">${r.percentage == null ? "–" : n0(r.percentage) + " %"}<span class="mmbar" style="width:${Math.max(1, (r.percentage || 0) * .6)}px"></span></td>
@@ -701,6 +751,7 @@ async function renderDams() {
 async function renderAvisos(nowD) {
   const d = await sen("risks/weather-warnings/by-location?latitude=-5.194&longitude=-80.632");
   const W = (d.weatherWarnings || []).filter(w => !w.cancelled).sort((a, b) => b.number - a.number);
+  SUMAV.n = W.length; updAviso();
   $("#avisos").innerHTML = W.length ? W.map(w => {
     const k = KCODE[w.level && w.level.code] || "y";
     return `<div class="aviso">${chip(k)}<div><b>${esc(w.numberTitle || "Aviso N.° " + w.number)}:</b> ${esc(cap(String(w.title || "").toLowerCase()))}<br>
@@ -779,7 +830,7 @@ function renderTemp(dept, N) {
 // satellite: GOES-19 image produced by this site, over the map
 function renderSat(D) {
   const g = D.goes, E = D.extent;
-  try {
+  whenVisible("map3", () => { try {
     if (typeof L === "undefined") throw new Error("Leaflet no cargó");
     const map = L.map("map3", {scrollWheelZoom: false, zoomSnap: 0.25});
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 12, attribution: "© colaboradores de OpenStreetMap · GOES-19: NOAA"}).addTo(map);
@@ -787,8 +838,101 @@ function renderSat(D) {
     map.fitBounds(B);
     if (g && g.png) L.imageOverlay(g.png, B, {opacity: .8}).addTo(map);
     L.circleMarker([-5.194, -80.632], {radius: 5, color: "#0e1a2b", weight: 2, fillColor: "#fff", fillOpacity: 1}).addTo(map).bindTooltip("Piura", {permanent: true, direction: "right", className: "stlab"});
-  } catch (e) { $("#map3").outerHTML = `<p class="sub">No se pudo cargar el mapa (${esc(e.message)}).</p>`; }
+  } catch (e) { $("#map3").outerHTML = `<p class="sub">No se pudo cargar el mapa (${esc(e.message)}).</p>`; } });
   $("#goes-note").innerHTML = g ? `Imagen del satélite GOES-19 de las ${hm(new Date(g.scan_utc))} del ${dayS(new Date(g.scan_utc))}, procesada por este sitio.${fn(11)}` : "La imagen del satélite no está disponible en esta actualización.";
+}
+
+// ------------------------------------------------------------ usability layer
+function whenVisible(id, fn) {                                  // maps start only when they come near the screen
+  const el = document.getElementById(id); if (!el) return;
+  if (!("IntersectionObserver" in window)) return fn();
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: "400px"});
+  io.observe(el);
+}
+const SUMAV = {k: null, val: null, base: "", n: null};
+function updAviso() {
+  if (!SUMAV.val) return;
+  const n = SUMAV.n, extra = n == null ? "" : `${n} aviso${n === 1 ? "" : "s"} numerado${n === 1 ? "" : "s"} vigente${n === 1 ? "" : "s"}`;
+  setSum("s-aviso", SUMAV.k, SUMAV.val, [SUMAV.base, extra].filter(Boolean).join(" · "));
+}
+function setSum(id, k, val, sub) {
+  const el = document.getElementById(id); if (!el) return;
+  el.className = "sum " + (k || "");
+  el.innerHTML = `<p class="lab">${el.querySelector(".lab").innerHTML}</p><p class="val">${val}</p>${sub ? `<p class="sub">${sub}</p>` : ""}`;
+}
+const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }};
+function refreshAll() {
+  try { Object.keys(sessionStorage).filter(k => k.startsWith("c:")).forEach(k => sessionStorage.removeItem(k)); sessionStorage.setItem("lp-scroll", String(scrollY)); } catch (e) { /* storage unavailable */ }
+  location.reload();
+}
+function setupUI() {
+  // section navigation built from the headings, with the current section highlighted
+  const secs = [...document.querySelectorAll("section.band[id]")].filter(x => x.id !== "notas");
+  const SHORT = {resumen: "Resumen", semaforo: "Semáforo", rio: "Río Piura", hidro: "Ríos y presas", lluvia: "Lluvia", aeropuertos: "Aeropuertos", temp: "Temperatura", satelite: "Satélite y radar", modelos: "Modelos", verif: "¿Quién acertó?", dengue: "Dengue", origen: "Fuentes"};
+  $("#secnav").innerHTML = secs.map(x => `<a href="#${x.id}" data-id="${x.id}">${esc(SHORT[x.id] || x.querySelector("h2").textContent)}</a>`).join("");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) {
+      document.querySelectorAll("#secnav a").forEach(a => a.classList.toggle("on", a.dataset.id === e.target.id));
+      const on = document.querySelector("#secnav a.on"); if (on) on.scrollIntoView({block: "nearest", inline: "nearest"});
+    } }), {rootMargin: "-45% 0px -50% 0px"});
+    secs.forEach(x => io.observe(x));
+  }
+  // link to each section from its heading
+  document.querySelectorAll("section.band[id] h2").forEach(h => { const id = h.closest("section").id; h.insertAdjacentHTML("beforeend", `<a class="anc" href="#${id}" aria-label="Enlace a esta sección">#</a>`); });
+  // theme
+  const th = $("#theme"); th.value = store.get("lp-theme") || "";
+  th.addEventListener("change", () => { store.set("lp-theme", th.value); if (th.value) document.documentElement.dataset.theme = th.value; else delete document.documentElement.dataset.theme; });
+  // refresh, reminder after 15 minutes, back to top
+  $("#refresh").addEventListener("click", refreshAll); $("#refresh2").addEventListener("click", refreshAll);
+  setTimeout(() => $("#stale").classList.add("on"), 15 * 6e4);
+  document.body.insertAdjacentHTML("beforeend", `<button type="button" class="totop" id="totop" aria-label="Volver arriba">↑</button>`);
+  $("#totop").addEventListener("click", () => scrollTo({top: 0}));
+  addEventListener("scroll", () => $("#totop").classList.toggle("on", scrollY > 1200), {passive: true});
+  // back to where the reader was after "Actualizar datos"
+  try { const y = +sessionStorage.getItem("lp-scroll"); if (y) { sessionStorage.removeItem("lp-scroll"); setTimeout(() => scrollTo({top: y, behavior: "instant"}), 1500); } } catch (e) { /* ignore */ }
+}
+
+// GORE Piura daily report of the Chira-Piura system (written by refresh.py)
+function renderGore(D, nowD) {
+  const G = D.gore;
+  if (!G) { $("#gore").innerHTML = `<p class="sub">El informe del GORE no está disponible en esta actualización. <a href="https://servicios.regionpiura.gob.pe/datosh" target="_blank" rel="noopener">Ver en su web</a>.</p>`; return; }
+  const day = new Date(G.fecha + "T12:00:00-05:00"), groups = {};
+  G.filas.forEach(r => (groups[r.cuenca] = groups[r.cuenca] || []).push(r));
+  const unit = u => ({"m3/s": "m³/s", "mmc": "hm³", "msnm": "m"}[u] || u);
+  const fv = (v, u) => v == null ? "–" : unit(u) === "m³/s" ? q1(v) + " m³/s" : d1(v) + " " + unit(u);
+  const head = `<thead><tr><th>Punto</th><th class="n">7:00</th><th class="n">Promedio 24 h</th><th class="n">Máximo 24 h</th><th class="n">Lluvia 24 h</th><th>7 días</th></tr></thead>`;
+  $("#gore").innerHTML = `<p class="sub">Informe del ${esc(fT(day, {weekday: "long", day: "numeric", month: "long"}))}${(nowD - day) / 864e5 > 1.6 ? " (no hay uno más reciente)" : ""} · <a href="${esc(G.csv)}" target="_blank" rel="noopener">CSV</a> · <a href="${esc(G.pdf)}" target="_blank" rel="noopener">PDF</a></p>` +
+    Object.entries(groups).map(([c, rows]) => `<h4 style="margin:18px 0 4px;font-size:16px">${esc(tcase(c))}</h4><div class="tw"><table class="t stack">${head}<tbody>` + rows.map(r => {
+      const ser = (G.serie[r.cuenca + "|" + r.punto] || []).map(([d, v]) => [new Date(d + "T12:00:00-05:00").getTime(), v]);
+      const empty = r.q07 == null && r.prom == null && r.max == null;
+      return `<tr><td class="nm"><b>${esc(tcase(r.punto))}</b>${empty ? ' <span class="sub">(sin dato hoy)</span>' : ""}</td><td class="n" data-label="7:00">${fv(r.q07, r.unidad)}</td><td class="n" data-label="Promedio 24 h">${fv(r.prom, r.unidad)}</td><td class="n" data-label="Máximo 24 h">${fv(r.max, r.unidad)}</td><td class="n" data-label="Lluvia 24 h">${r.pp == null ? "–" : d1(r.pp) + " mm"}</td><td data-label="7 días">${sparkSVG(ser, "var(--c1)", 110, 26)}</td></tr>`;
+    }).join("") + `</tbody></table></div>`).join("");
+}
+
+// dengue: national summary of the weekly bulletin (written by refresh.py)
+function renderDengue(D, nowD) {
+  const g = D.dengue;
+  if (!g) { $("#dg-tiles").innerHTML = `<p class="sub">El boletín de dengue no está disponible en esta actualización.</p>`; return; }
+  const A = g.anterior, inc = A && A.casos ? (g.casos / A.casos - 1) * 100 : null;
+  $("#dg-tiles").innerHTML = [
+    ["Casos en el Perú en " + g.anio, n0(g.casos), `hasta la semana ${g.se}`],
+    ["Frente a " + (A ? A.anio : "el año anterior"), inc == null ? "–" : (inc >= 0 ? "+" : "−") + n0(Math.abs(inc)) + " %", A ? `${n0(A.casos)} casos a la misma semana` : ""],
+    ["Fallecidos", n0(g.fallecidos), `${n0(g.relacionados)} por dengue y ${n0(g.investigacion)} en investigación`],
+    ["Incidencia", g.incidencia != null ? d1(g.incidencia) : "–", "casos por 100 000 habitantes" + (A ? ` (${d1(A.incidencia)} en ${A.anio})` : "")],
+    ["Dengue grave", g.grave != null ? n0(g.grave) : "–", g.con_signos != null ? `${n0(g.con_signos)} con signos de alarma` : ""]
+  ].map(([l, v, sb]) => `<div class="tile"><p class="lab">${esc(l)}</p><p class="big">${v}</p><p class="sub">${esc(sb)}</p></div>`).join("");
+  $("#dg-note").innerHTML = `Boletín de la semana epidemiológica ${g.se} de ${g.anio}, publicado ${g.last_modified ? "el " + esc(fT(new Date(g.last_modified), {day: "numeric", month: "long"})) : "por el CDC-MINSA"}. Las últimas semanas suben con notificaciones tardías.${fn(13)}`;
+  $("#dg-pdf").href = g.url;
+}
+
+// UDEP radar (served by UDEP, reproduced with permission)
+function renderRadar(D) {
+  const U = D.udep || {}, base = "https://ecrmm.udep.edu.pe/Radar/src/", v = Math.floor(Date.now() / 3e5);
+  const now = (U.live_img || base + "live/radar.png") + "?t=" + v, anim = (U.live_anim || base + "lluvia_3h/3h.gif") + "?t=" + v;
+  const img = $("#radar-img"), set = (src, on) => { img.src = src; $("#r-now").setAttribute("aria-pressed", String(on === "now")); $("#r-3h").setAttribute("aria-pressed", String(on === "3h")); };
+  img.onerror = () => { $(".radar").outerHTML = `<p class="sub">El radar de la UDEP no respondió. <a href="https://ecrmm.udep.edu.pe/Radar/lluvia.html" target="_blank" rel="noopener">Verlo en su web</a>.</p>`; };
+  $("#r-now").addEventListener("click", () => set(now, "now")); $("#r-3h").addEventListener("click", () => set(anim, "3h"));
+  set(now, "now");
 }
 
 // ------------------------------------------------------------ load
@@ -798,14 +942,20 @@ function renderSat(D) {
   try { D = await fetch("../data.json?t=" + Date.now()).then(r => r.json()); } catch (e) { console.error(e); }
   const gen = D.generated_utc ? new Date(D.generated_utc) : null;
   $("#upd").textContent = `Piura · ${cap(fT(nowD, {weekday: "long", day: "numeric", month: "long"}))}, ${hm(nowD)} (hora de Lima)` + (gen ? ` · datos del sitio revisados a las ${hm(gen)}` : "");
+  try { setupUI(); } catch (e) { console.error(e); }
+  $("#checked").textContent = `Datos consultados a las ${hm(nowD)}`;
   try { renderAirports(D, nowD); } catch (e) { console.error(e); }
+  { const days = (D.metar && D.metar.days) || [], t = days[days.length - 1], last = ((D.metar && D.metar.obs) || [])[0];
+    if (t) setSum("s-lluvia", t.mm >= 30 ? "y" : "b", `${d1(t.mm)} mm`, last ? `último parte: ${last.mm == null ? "sin dato" : d1(last.mm) + " mm"} a las ${hm(new Date(last.t))}` : ""); }
+  for (const f of [renderGore, renderDengue]) { try { f(D, nowD); } catch (e) { console.error(e); } }
+  try { renderRadar(D); } catch (e) { console.error(e); }
   try { renderSat(D); } catch (e) { console.error(e); }
-  const fail = (sel, e) => { const el = $(sel); if (el) el.innerHTML = `<tbody><tr><td>El servicio no respondió (${esc(String(e && e.message || e))}). Vuelva a intentarlo más tarde.</td></tr></tbody>`; };
+  const fail = (sel, e) => { const el = $(sel); if (el) el.innerHTML = `<tbody><tr><td>El servicio no respondió (${esc(String(e && e.message || e))}). <button type="button" class="btn retry" onclick="refreshAll()">Reintentar</button></td></tr></tbody>`; };
   // airports in the temperature table
   TEMP.metar = ((D.metar_norte && D.metar_norte.aeropuertos) || []).filter(a => a.t).map(a => ({dept: {Piura: "PIURA", Talara: "PIURA", Tumbes: "TUMBES", Chiclayo: "LAMBAYEQUE"}[a.ciudad], place: `${a.ciudad} (aeropuerto)`, src: "METAR (CORPAC)", t: a.temp, mx: null, mn: null, hum: rh(a.temp, a.dewp), time: hm(new Date(a.t))}));
-  renderDams().catch(e => { console.error(e); fail("#dams", e); });
+  renderDams().catch(e => { console.error(e); fail("#dams", e); setSum("s-presa", "", "No disponible", "el SENAMHI no respondió"); });
   renderAvisos(nowD).catch(e => { console.error(e); $("#avisos").innerHTML = `<p class="sub">No se pudo consultar los avisos del SENAMHI. <a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico" target="_blank" rel="noopener">Ver en su web</a>.</p>`; });
-  const dsel = $("#dept");
+  const dsel = $("#dept"); { const sv = store.get("lp-dept"); if (sv && [...dsel.options].some(o => o.value === sv)) dsel.value = sv; }
   const doDept = dept => {
     renderRainNow(dept, new Date()).catch(e => { console.error(e); fail("#now-t", e); renderTemp(dept, []); });
     renderRainDay(dept).catch(e => { console.error(e); fail("#day-t", e); });
@@ -814,10 +964,11 @@ function renderSat(D) {
   renderUDEP(nowD).then(U => { TEMP.udep = U.filter(u => u.now && u.now.temperatura != null).map(u => ({place: UDEPNAME[u.id] || tcase(u.id), src: "UDEP", t: u.now.temperatura, mx: null, mn: null, hum: u.now.humedad, time: u.now.ts ? hm(new Date(u.now.ts)) : ""})); renderTemp(dsel.value); })
     .catch(e => { console.error(e); fail("#udep-t", e); });
   doDept(dsel.value);
-  dsel.addEventListener("change", () => doDept(dsel.value));
+  dsel.addEventListener("change", () => { store.set("lp-dept", dsel.value); doDept(dsel.value); });
   $("#stamp").textContent = gen ? `Datos generados el ${fT(gen, {day: "numeric", month: "long"})} a las ${hm(gen)}.` : "";
   loadTowns(nowD);
   loadVerification(D, nowD).catch(e => { console.error(e); $("#ver-msg").textContent = "No se pudo hacer la comprobación."; });
+  try { renderTL(D, nowD, D.senamhi && D.senamhi.rio); } catch (e) { console.error(e); }   // provisional, until the hourly service answers
   // river: SENAMHI's hourly service first, the manual reading if it does not answer
   let HY = null;
   try { HY = await loadHydro(); } catch (e) { console.error(e); }

@@ -45,7 +45,7 @@ jobs:
 
       - name: Descargar datos y construir el sitio
         env:
-          UDEP_MODE: ${{ vars.UDEP_MODE || 'link' }}
+          UDEP_MODE: ${{ vars.UDEP_MODE || 'live' }}
           PREVIOUS_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
         run: |
           mkdir -p _site

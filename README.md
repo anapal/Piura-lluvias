@@ -27,7 +27,14 @@ The day-by-day forecast is fetched from Open-Meteo's ensemble API by each visito
 - **Written by `refresh.py`:** METAR of Piura, Talara, Tumbes and Chiclayo (`metar_norte()`; Tumbes closes at night and its first report carries the night's rain, flagged as `tras_cierre`), 35 days of complete daily rain at Piura airport for the model check (`metar.archivo`), and the GOES-19 image.
 - **Open-Meteo**: three models by town and the model check (forecast issued a day earlier against the airport, day by day).
 
-Sources with no data service are linked: CDC-MINSA dengue (an R Shiny dashboard and weekly PDFs), GORE Piura, PECHP and COER reports. The Observatorio service gives Tambogrande thresholds of 500/700/1,200 m³/s, while the PHISIS platform shows 760/1,100/1,600; the page uses the service's values with its data and says so in a note.
+With permission from UDEP, the Gobierno Regional de Piura and CDC-MINSA (18 Dec 2026, as reported by the site owner):
+
+- **UDEP radar:** the advanced page shows UDEP's live image and 3-hour animation (served by UDEP); the workflow now runs with `UDEP_MODE=live`, so the main page hotlinks the radar too.
+- **GORE Piura daily report** (`gore()` in `refresh.py`): the daily CSV of the Chira-Piura system at `https://servicios.regionpiura.gob.pe/datosh/csv/AAAA-MM-DD` (list at `datosh/data/AAAA/M`), last 7 reports kept for trends. It covers the dams and canals run by PECHP.
+- **Dengue** (`dengue()`): the national summary of CDC-MINSA's weekly bulletin (`https://www.dge.gob.pe/portal/docs/vigilancia/sala/AAAA/SEnn/dengue.pdf`, about 15 MB). The file is downloaded only when a newer week appears; its department tables are images, so the page links the dashboard for that detail.
+- **COER Piura** publishes statements, not a data file; its river figures come from SENAMHI and PECHP, already shown.
+
+The page also has a summary strip, a sticky section bar, a refresh button that keeps the reading position, a light/dark/automatic theme switch, a remembered department choice, maps that start only when scrolled to, a reminder after 15 minutes open, retry buttons when a service fails and a back-to-top button. The Observatorio service gives Tambogrande thresholds of 500/700/1,200 m³/s, while the PHISIS platform shows 760/1,100/1,600; the page uses the service's values with its data and says so in a note.
 
 A copy of the site before the advanced mode is in `respaldos/2026-12-18/` (commit fd0ce98).
 
