@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Lluvia en Piura · modo avanzado (experimental)</title>
-<meta name="description" content="Modo avanzado en prueba: semáforo de lo observado, el río Piura de Ñácara a la ciudad, aeropuertos del norte, tres modelos de pronóstico por ciudad y verificación de modelos. Sitio informativo independiente, no oficial.">
+<meta name="description" content="Modo avanzado en prueba: niveles de alerta observados, el río Piura de Ñácara a la ciudad, aeropuertos del norte, tres modelos de pronóstico por ciudad y verificación de modelos. Sitio informativo independiente, no oficial.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../hoy/leaflet.css">
@@ -197,6 +197,13 @@ h2 .anc{font-size:.6em;margin-left:8px;text-decoration:none;opacity:0;color:var(
 .spd{background:var(--panel);border-radius:8px;padding:10px 8px 2px}.spd svg{display:block;width:100%;height:auto;max-width:300px;margin:0 auto}
 .spd text{font:12px Barlow,sans-serif;fill:var(--mute)}.spd .v{font:700 26px "Barlow Semi Condensed",Barlow,sans-serif;fill:var(--ink)}.spd .n{font:600 14px Barlow,sans-serif;fill:var(--ink)}
 .dp.em .dr{grid-template-columns:minmax(104px,1.5fr) repeat(5,minmax(0,1fr))}
+.dbars{display:grid;grid-template-columns:minmax(0,max-content) minmax(120px,1fr) minmax(0,max-content);gap:8px 14px;align-items:center;font-size:14px;margin-top:14px}
+.dbars .tr{position:relative;height:16px;background:var(--grid);border-radius:2px}
+.dbars .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--c1);border-radius:2px 0 0 2px}
+.dbars .tr b{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px solid var(--ink)}
+.dbars .ax{position:relative;height:16px;font-size:12px;color:var(--mute)}.dbars .ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.dbars .v{white-space:nowrap}
+@media (max-width:640px){.dbars{grid-template-columns:1fr;gap:4px}.dbars>span:empty,.dbars .ax{display:none}.dbars .v{margin-bottom:8px}}
 .health{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:12px}
 .health>div{display:flex;gap:8px;align-items:flex-start;background:var(--panel);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.35}
 .health .dot{flex:none;margin-top:3px}
@@ -229,7 +236,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
  <div class="wrap">
   <h2 id="h-sum">Resumen</h2>
   <div class="sumgrid" id="sumgrid">
-   <a class="sum" id="s-medido" href="#semaforo"><p class="lab">Lo medido</p><p class="val">Cargando…</p></a>
+   <a class="sum" id="s-medido" href="#semaforo"><p class="lab">Nivel observado</p><p class="val">Cargando…</p></a>
    <a class="sum" id="s-aviso" href="#semaforo"><p class="lab">Aviso del SENAMHI</p><p class="val">Cargando…</p></a>
    <a class="sum" id="s-rio" href="#rio"><p class="lab">Río Piura en la ciudad</p><p class="val">Cargando…</p></a>
    <a class="sum" id="s-lluvia" href="#aeropuertos"><p class="lab">Lluvia hoy en el aeropuerto</p><p class="val">Cargando…</p></a>
@@ -240,8 +247,8 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
 
 <section class="band" id="semaforo" aria-labelledby="h-tl">
  <div class="wrap">
-  <h2 id="h-tl">Semáforo: lo medido y lo esperado</h2>
-  <p class="lede">El primer recuadro resume lo que ya se midió en el río y en el aeropuerto; el segundo, lo que anuncia el SENAMHI. Pueden no coincidir: un día puede estar en verde lo medido y en rojo el aviso, porque el aviso se refiere a las próximas horas.<sup class="fn"><a href="#n1">1</a></sup></p>
+  <h2 id="h-tl">Niveles de alerta: observación y pronóstico</h2>
+  <p class="lede">El primer recuadro resume las observaciones del río y del aeropuerto; el segundo, el aviso de lluvias del SENAMHI. Ambos niveles pueden diferir, porque el aviso se refiere a las próximas horas.<sup class="fn"><a href="#n1">1</a></sup></p>
   <div class="two">
    <div class="card tl n" id="tl-now"><p class="sub">Cargando…</p></div>
    <div class="card tl n" id="tl-next"><p class="sub">Cargando…</p></div>
@@ -253,64 +260,64 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
 
 <section class="band" id="rio" aria-labelledby="h-rio">
  <div class="wrap">
-  <h2 id="h-rio">El río Piura, de Ñácara a la ciudad</h2>
+  <h2 id="h-rio">Caudal del río Piura entre Ñácara y la ciudad</h2>
   <p class="lede">Caudal en las tres estaciones del SENAMHI en el curso medio y bajo del río, en el orden en que pasa el agua, con el tiempo que tardó en llegar de una a otra en las crecidas de diciembre.<sup class="fn"><a href="#n2">2</a></sup></p>
   <div class="prof" id="prof"></div>
   <div id="map" role="img" aria-label="Mapa del río Piura con las estaciones de Ñácara, Tambogrande y Puente Eguiguren"></div>
   <p class="note" id="map-note">Cauce: © colaboradores de OpenStreetMap (ODbL), vía MeteoPiura.<sup class="fn"><a href="#n7">7</a></sup> Color de cada estación: azul por debajo del umbral amarillo; amarillo, naranja o rojo según el umbral superado.</p>
-  <h3 style="margin-top:26px">El río ahora, frente a sus umbrales</h3>
-  <p class="sub">El último dato horario de cada estación en un dial: la aguja y el arco azul marcan el caudal; los tramos de color, los umbrales amarillo, naranja y rojo del SENAMHI.</p>
-  <div class="spds" id="gauges"></div>
+  <h3 style="margin-top:26px">Caudal actual y umbrales de alerta</h3>
+  <p class="sub">Último dato horario de cada estación (barra azul) frente a los tramos de los umbrales amarillo, naranja y rojo del SENAMHI. Cada estación tiene su propia escala.</p>
+  <div class="chart" id="gauges"></div>
   <h3 style="margin-top:26px">Caudal en las tres estaciones</h3>
   <div class="pick"><div class="seg" id="rio-range"></div><div class="seg" id="rio-scale"></div></div>
   <div class="legend" id="rio-leg"></div>
   <div class="chart" id="rio-chart"></div>
-  <p class="note">«3 semanas»: máximo y promedio de cada día según el SENAMHI; «4 días» y «1 día»: dato hora por hora. Un panel por estación, cada uno con su escala, sobre el mismo eje de tiempo. Las líneas de color son los umbrales amarillo, naranja y rojo del SENAMHI para esa estación. Tambogrande suele registrar más caudal que la ciudad, probablemente porque parte del agua se reparte por el valle y los canales de riego.</p>
-  <div id="wave-wrap"><h3 class="sp">La crecida río abajo</h3>
-  <p class="sub">Las tres estaciones sobre el mismo eje, hora por hora: el agua pasa primero por Ñácara, luego por Tambogrande y al final por la ciudad. Los triángulos marcan el caudal más alto de cada estación en estos días.</p>
+  <p class="note">«3 semanas»: máximo y promedio de cada día según el SENAMHI; «4 días» y «1 día»: dato hora por hora. Un panel por estación, cada uno con su escala, sobre el mismo eje de tiempo. Las líneas de color son los umbrales amarillo, naranja y rojo del SENAMHI para esa estación. Tambogrande registra con frecuencia más caudal que la ciudad; una explicación posible es la derivación de agua hacia el valle y los canales de riego.</p>
+  <div id="wave-wrap"><h3 class="sp">Propagación del caudal entre estaciones</h3>
+  <p class="sub">Caudal horario de las tres estaciones sobre un mismo eje, en el orden del flujo: Puente Ñácara, Tambogrande y Puente Eguiguren. Los triángulos indican el máximo de cada estación en el periodo.</p>
   <div class="legend" id="wave-leg"></div><div class="chart" id="wave"></div>
   <div class="kpi" id="wave-kpi"></div>
   <p class="note">Según las crecidas anteriores, el agua tarda unas 5 a 8 horas de Ñácara a Tambogrande y 5 a 6 horas de Tambogrande a la ciudad. Los picos de las tres estaciones no siempre son la misma crecida: la lluvia entre una estación y otra también suma caudal.</p></div>
-  <div id="resp-wrap"><h3 class="sp">¿Cuánta lluvia hace crecer el río en la ciudad?</h3>
-  <p class="sub">Cada punto es un día desde el 1 de noviembre: hacia la derecha, cuánto llovió aguas arriba (promedio de Puente Ñácara y Tambogrande); hacia arriba, el caudal más alto en el Puente Sánchez Cerro al día siguiente. Las líneas de color son los umbrales del SENAMHI en la ciudad.</p>
+  <div id="resp-wrap"><h3 class="sp">Lluvia aguas arriba y caudal máximo del día siguiente en la ciudad</h3>
+  <p class="sub">Un punto por día desde el 1 de noviembre. Eje horizontal: lluvia aguas arriba (promedio de Puente Ñácara y Tambogrande). Eje vertical: caudal máximo en el Puente Sánchez Cerro al día siguiente. Las líneas horizontales son los umbrales del SENAMHI en la ciudad.</p>
   <div class="chart" id="resp"></div>
   <div class="kpi" id="resp-kpi"></div>
-  <p class="note">El caudal también depende de la lluvia de los días anteriores, de la lluvia en la sierra y de cómo se opera la presa Los Ejidos: un día lluvioso no siempre hace crecer el río, y el río puede crecer sin lluvia en estos dos pluviómetros. Fuente: informe diario del GORE Piura.</p></div>
+  <p class="note">El caudal depende también de la lluvia de los días anteriores, de la lluvia en la cuenca alta y de la operación de la presa Los Ejidos. El gráfico muestra una asociación entre ambas variables, no una relación causal. Fuente: informe diario del GORE Piura.</p></div>
  </div>
 </section>
 
 <section class="band" id="hidro" aria-labelledby="h-hid">
  <div class="wrap">
   <h2 id="h-hid">Ríos y presas del norte</h2>
-  <p class="lede">Todas las estaciones hidrológicas de la Dirección Zonal 1 del SENAMHI (cuencas del Piura, del Chira y del Tumbes) con su último dato horario y sus umbrales, y el agua guardada en las presas del norte.<sup class="fn"><a href="#n10">10</a></sup></p>
+  <p class="lede">Todas las estaciones hidrológicas de la Dirección Zonal 1 del SENAMHI (cuencas del Piura, del Chira y del Tumbes) con su último dato horario y sus umbrales, y el volumen almacenado en las presas del norte.<sup class="fn"><a href="#n10">10</a></sup></p>
   <div id="map2" class="mapbox" role="img" aria-label="Mapa de las estaciones hidrológicas del norte"></div>
   <p class="note">Color: azul, por debajo de su primer umbral; amarillo, naranja o rojo según el umbral superado; gris, sin umbral o sin dato de las últimas 24 horas. Tendencia: máximo de cada día en las últimas 3 semanas.</p>
   <div class="tw"><table class="t stack" id="hid-t"><tbody><tr><td>Cargando…</td></tr></tbody></table></div>
-  <h3 class="sp">Calendario de umbrales</h3>
+  <h3 class="sp">Días sobre los umbrales de alerta por estación</h3>
   <p class="sub">Cada cuadro es un día de las últimas 3 semanas: el caudal (o el nivel) más alto de ese día frente a los umbrales del SENAMHI de cada estación. A la derecha, los días en que se superó el umbral amarillo.</p>
   <div id="tcal"><p class="sub">Cargando…</p></div>
   <div class="legend" id="tcal-leg"></div>
   <div id="hg-wrap" style="scroll-margin-top:60px">
-   <h3 class="sp">Dato horario de cada estación, con sus umbrales</h3>
-   <p class="sub">Cualquier estación de la tabla: las últimas 3 semanas (máximo y promedio de cada día) o, para ver el detalle hora por hora, los últimos 4 días o el último día. También puede abrirla con «Ver gráfico».</p>
+   <h3 class="sp">Hidrograma por estación</h3>
+   <p class="sub">Serie de la estación seleccionada en la tabla: máximo y promedio diarios de las últimas 3 semanas, o dato horario de los últimos 4 días o del último día. También puede abrirla con «Ver gráfico».</p>
    <div class="pick"><label for="hg-st"><b>Estación</b></label><select id="hg-st"></select><div class="seg" id="hg-range"></div><div class="seg" id="hg-scale"></div></div>
    <div class="legend" id="hg-leg"></div><div class="kpi" id="hg-kpi"></div>
    <div class="chart" id="hg-chart"><p class="sub">Cargando…</p></div>
   </div>
-  <h3 class="sp">Presas</h3>
-  <p class="sub">Parte llena del volumen útil de cada presa del norte; la línea punteada marca cuánto tenía el mismo día del año pasado.</p>
-  <div class="tanks" id="tanks"><p class="sub">Cargando…</p></div>
+  <h3 class="sp">Volumen útil de las presas</h3>
+  <p class="sub">Porcentaje del volumen útil ocupado en cada presa del norte; la marca vertical indica el valor del mismo día del año anterior.</p>
+  <div id="tanks"><p class="sub">Cargando…</p></div>
   <p class="src" id="dams-src"></p>
   <details><summary>Ver como tabla</summary><div class="tw"><table class="t stack" id="dams"></table></div></details>
-  <h3 class="sp">Evolución de cada presa y lluvia aguas arriba</h3>
+  <h3 class="sp">Almacenamiento de las presas y lluvia aguas arriba</h3>
   <p class="sub">Agua guardada día por día en las últimas 3 semanas o los últimos 4 días y, debajo, sobre el mismo eje de fechas, la lluvia en la cuenca que la alimenta. Para las presas derivadoras de Los Ejidos y Sullana, que no publican volumen, se muestra el nivel del embalse y el caudal que pasa aguas abajo.</p>
   <div class="pick"><label for="dam-sel"><b>Presa</b></label><select id="dam-sel"></select><div class="seg" id="dam-range"></div></div>
   <div class="legend" id="dam-leg"></div>
   <div class="chart" id="dam-chart"><p class="sub">Cargando…</p></div>
   <div class="kpi" id="dam-kpi"></div>
   <p class="note" id="dam-note"></p>
-  <h3 class="sp">Balance de agua de Poechos</h3>
-  <p class="sub">Toda el agua que entró y que salió del embalse desde el 1 de noviembre, sumada día a día a partir del caudal promedio de cada día.</p>
+  <h3 class="sp">Balance hídrico de Poechos</h3>
+  <p class="sub">Volumen acumulado de entradas y salidas del embalse desde el 1 de noviembre, calculado a partir del caudal promedio diario.</p>
   <div class="legend" id="bal-leg"></div><div class="chart" id="bal"></div>
   <div class="kpi" id="bal-kpi"></div>
   <p class="note">Un hectómetro cúbico (hm³) es un millón de metros cúbicos; un caudal de 100 m³/s durante un día suma 8,6 hm³. Se cuentan solo los días en que el informe del GORE trae la entrada y la salida. La diferencia entre lo que entra y lo que sale no coincide exactamente con el cambio del agua guardada por la evaporación, las filtraciones y la precisión de las mediciones.</p>
@@ -332,17 +339,17 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <h2 id="h-llu">Lluvia por estación</h2>
   <p class="lede">Lluvia medida en las estaciones del SENAMHI y en los pluviómetros de la Universidad de Piura (UDEP), consultada a ambos servicios desde su navegador.<sup class="fn"><a href="#n9">9</a></sup></p>
   <div class="pick"><label for="dept"><b>Departamento</b></label><select id="dept"><option value="PIURA">Piura</option><option value="TUMBES">Tumbes</option><option value="LAMBAYEQUE">Lambayeque</option></select></div>
-  <h3 style="margin-top:22px">Lloviendo ahora</h3><p class="sub" id="now-cap"></p><div class="tw"><table class="t stack" id="now-t"></table></div>
+  <h3 style="margin-top:22px">Lluvia en curso</h3><p class="sub" id="now-cap"></p><div class="tw"><table class="t stack" id="now-t"></table></div>
   <h3 style="margin-top:26px">Lluvia del día</h3><p class="sub" id="day-cap"></p>
   <div id="day-map" class="vmap" role="img" aria-label="Mapa de la lluvia del día en cada estación del SENAMHI"></div><div class="legend" id="day-leg"></div>
-  <h4 style="margin:22px 0 0;font-size:16px">Las estaciones más lluviosas</h4><div id="day-bars"></div>
+  <h4 style="margin:22px 0 0;font-size:16px">Estaciones con mayor lluvia del día</h4><div id="day-bars"></div>
   <details><summary id="day-sum">Ver la tabla de todas las estaciones</summary><div class="tw"><table class="t stack" id="day-t"></table></div></details><div id="day-more"></div>
-  <h3 style="margin-top:26px">La temporada, día por día</h3>
-  <p class="sub">Lluvia de cada día desde el 1 de noviembre en los pluviómetros del informe del GORE Piura y en el aeropuerto. Los cuadros más oscuros son los días más lluviosos; a la derecha, el total.</p>
+  <h3 style="margin-top:26px">Lluvia diaria por pluviómetro desde el 1 de noviembre</h3>
+  <p class="sub">Lluvia de cada día desde el 1 de noviembre en los pluviómetros del informe del GORE Piura y en el aeropuerto. El tono indica la cantidad de lluvia; a la derecha, el total del periodo.</p>
   <div id="rcal"><p class="sub">Cargando…</p></div>
   <div class="legend" id="rcal-leg"></div>
-  <h3 style="margin-top:26px">La carrera de la temporada</h3>
-  <p class="sub">La lluvia sumada desde el 1 de noviembre en cada pluviómetro del informe del GORE: los escalones son los días de lluvia fuerte. En color, los tres que más acumulan.</p>
+  <h3 style="margin-top:26px">Lluvia acumulada por pluviómetro desde el 1 de noviembre</h3>
+  <p class="sub">Lluvia acumulada desde el 1 de noviembre en cada pluviómetro del informe del GORE. Los aumentos bruscos corresponden a días de lluvia intensa. Se destacan en color los tres pluviómetros con mayor acumulado.</p>
   <div class="legend" id="race-leg"></div><div class="chart" id="race"></div>
   <p class="note">GORE: lluvia de las 24 horas previas a las 7:00 de ese día. Aeropuerto: lluvia de 0:00 a 24:00 según los partes METAR, desde que el sitio la guarda. Cuadro rayado: sin dato.</p>
   <div id="udep-wrap"><h3 style="margin-top:26px">Pluviómetros de la UDEP</h3><p class="sub" id="udep-cap"></p><div class="tw"><table class="t stack" id="udep-t"></table></div></div>
@@ -375,13 +382,13 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
 <section class="band" id="satelite" aria-labelledby="h-sat">
  <div class="wrap">
   <h2 id="h-sat">Satélite y radar</h2>
-  <p class="lede">Topes de nube del satélite GOES-19 sobre la región: cuanto más fría la nube, más alta y con más probabilidad de lluvia fuerte. Debajo, la vista de satélite de Windy y el radar de la UDEP.<sup class="fn"><a href="#n11">11</a></sup></p>
+  <p class="lede">Temperatura de los topes de nube del satélite GOES-19 sobre la región. Las temperaturas más bajas corresponden a nubes más altas, asociadas con mayor probabilidad de lluvia intensa. Debajo, la vista de satélite de Windy y el radar de la UDEP.<sup class="fn"><a href="#n11">11</a></sup></p>
   <div id="map3" class="mapbox" role="img" aria-label="Topes de nube del satélite GOES-19 sobre Piura, Tumbes y Lambayeque"></div>
   <div class="legend"><span>Tope de nube</span><span class="grad" aria-hidden="true"></span><span>desde −25 °C hasta −80 °C: más frío, nube más alta</span></div>
   <p class="note" id="goes-note"></p>
   <iframe class="windy" loading="lazy" title="Windy: satélite sobre el norte del Perú" src="https://embed.windy.com/embed2.html?lat=-5.6&amp;lon=-80.2&amp;detailLat=-5.194&amp;detailLon=-80.633&amp;width=1000&amp;height=460&amp;zoom=7&amp;level=surface&amp;overlay=satellite&amp;product=ecmwf&amp;menu=&amp;message=&amp;marker=&amp;calendar=now&amp;pressure=&amp;type=map&amp;location=coordinates&amp;detail=&amp;metricWind=km%2Fh&amp;metricTemp=%C2%B0C&amp;radarRange=-1"></iframe>
   <h3 style="margin-top:28px">Radar de lluvias de la UDEP</h3>
-  <p class="sub">Lluvia que está cayendo ahora sobre Piura, medida por el radar de la Estación Científica Ramón Mugica Martínez de la Universidad de Piura, que se reproduce con su autorización.<sup class="fn"><a href="#n11">11</a></sup></p>
+  <p class="sub">Precipitación en curso sobre Piura según el radar de la Estación Científica Ramón Mugica Martínez de la Universidad de Piura, que se reproduce con su autorización.<sup class="fn"><a href="#n11">11</a></sup></p>
   <div class="seg" role="group" aria-label="Vista del radar"><button type="button" id="r-now" aria-pressed="true">Imagen actual</button><button type="button" id="r-3h" aria-pressed="false">Últimas 3 horas</button></div>
   <div class="radar"><img id="radar-img" alt="Radar de lluvias de la UDEP: tasa de precipitación en milímetros por hora sobre Piura" loading="lazy"></div>
   <ul class="links"><li><a href="https://ecrmm.udep.edu.pe/Radar/lluvia.html" target="_blank" rel="noopener">Radar en la web de la UDEP</a></li></ul>
@@ -390,35 +397,35 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
 
 <section class="band" id="modelos" aria-labelledby="h-mod">
  <div class="wrap">
-  <h2 id="h-mod">Pronóstico por ciudad: tres modelos</h2>
-  <p class="lede">Lluvia de cada día según tres modelos globales: el europeo (ECMWF), el estadounidense (GFS) y el alemán (ICON). Cada uno es un solo pronóstico; cuando no coinciden, la incertidumbre es alta. Para probabilidades, vea la tabla «Probabilidad de lluvia, día por día» del <a href="../#h-tab">panel principal</a>.<sup class="fn"><a href="#n5">5</a></sup></p>
+  <h2 id="h-mod">Pronóstico de lluvia por ciudad</h2>
+  <p class="lede">Lluvia de cada día según tres modelos globales: el europeo (ECMWF), el estadounidense (GFS) y el alemán (ICON). Cada uno es un pronóstico determinista; la divergencia entre modelos indica mayor incertidumbre. Para probabilidades, vea la tabla «Probabilidad de lluvia, día por día» del <a href="../#h-tab">panel principal</a>.<sup class="fn"><a href="#n5">5</a></sup></p>
   <div class="pick"><label for="town"><b>Ciudad</b></label><select id="town"></select><span class="sub" id="fc-status">Cargando pronóstico…</span></div>
-  <h3 style="margin-top:20px">¿Por la mañana o por la tarde?</h3>
+  <h3 style="margin-top:20px">Probabilidad de lluvia por parte del día</h3>
   <p class="sub" id="dp-sub">Probabilidad de lluvia en cada parte del día, con el mismo cálculo de la versión sencilla.</p>
   <div id="dp"><p class="sub">Cargando…</p></div>
   <div class="legend" id="dp-leg"></div>
   <p class="note">Cada celda: cuántos de cada 10 pronósticos dan 0,5 mm o más de lluvia en esas seis horas, hora de Lima. «Todo el día»: 1 mm o más entre las 0:00 y las 24:00; hoy, 0,5 mm o más en las horas que faltan. «Posible lluvia fuerte»: al menos 2 de cada 10 pronósticos dan 20 mm o más en el día. Los modelos ven la región en cuadros de unos 25 km: pueden fallar con tormentas pequeñas y con la hora exacta en que empieza a llover.<sup class="fn"><a href="#n5">5</a></sup></p>
-  <h3 style="margin-top:26px">Hora por hora</h3>
-  <p class="sub">Cuántos de cada 10 pronósticos dan lluvia (0,2 mm o más) en cada hora de los próximos días. Así se ve a qué hora suele empezar a llover.</p>
+  <h3 style="margin-top:26px">Probabilidad horaria de lluvia</h3>
+  <p class="sub">Proporción de pronósticos, en décimas, que dan 0,2 mm o más de lluvia en cada hora de los próximos días. Permite identificar las horas con mayor probabilidad de lluvia.</p>
   <div id="hh"><p class="sub">Cargando…</p></div>
-  <h3 style="margin-top:26px">El reloj de la lluvia</h3>
-  <p class="sub">Las mismas probabilidades de hoy y de mañana en un reloj de 24 horas: cuanto más largo y oscuro el sector, más pronósticos dan lluvia a esa hora. La aguja marca la hora actual.</p>
-  <div class="clocks chart" id="clocks"></div>
-  <h3 style="margin-top:26px">Lluvia acumulada desde ahora</h3>
-  <p class="sub">Cuánta lluvia sumarían los próximos días según cada pronóstico. La línea azul es el valor del medio; la franja oscura reúne a la mitad de los pronósticos y la clara, a 8 de cada 10. Las líneas grises muestran cuánto llovió en los mismos días de las semanas anteriores.</p>
+  <h3 style="margin-top:26px">Probabilidad de lluvia por hora, próximas 48 horas</h3>
+  <p class="sub">Porcentaje de pronósticos que dan 0,2 mm o más de lluvia en cada hora de las próximas 48 horas.</p>
+  <div class="chart" id="clocks"></div>
+  <h3 style="margin-top:26px">Lluvia acumulada pronosticada y lluvia de semanas anteriores</h3>
+  <p class="sub">Lluvia acumulada desde ahora según el conjunto de pronósticos: mediana (línea azul), percentiles 25 a 75 (franja oscura) y percentiles 10 a 90 (franja clara). Las líneas grises muestran la lluvia de ventanas de igual duración en semanas anteriores.</p>
   <div class="legend" id="fan-leg"></div><div class="chart" id="fan"></div>
   <div class="kpi" id="fan-kpi"></div>
   <p class="note" id="fan-note"></p>
-  <h3 style="margin-top:26px">¿Cuánta lluvia cada día?</h3>
-  <p class="sub">Cómo se reparten, día por día, los pronósticos que dan 1 mm o más. Una montaña alta y angosta es un pronóstico seguro; una larga y baja, incierto. La raya vertical es el valor del medio.</p>
+  <h3 style="margin-top:26px">Distribución de la lluvia diaria pronosticada</h3>
+  <p class="sub">Distribución de la lluvia total de cada día entre los pronósticos que dan 1 mm o más. Una distribución concentrada indica mayor acuerdo entre los pronósticos. La línea vertical señala la mediana.</p>
   <div class="chart" id="ridge"></div>
-  <h3 style="margin-top:26px">Lluvia de cada día según tres modelos</h3>
+  <h3 style="margin-top:26px">Lluvia diaria por modelo</h3>
   <div class="legend" id="fc-leg"></div><div class="chart" id="fc-chart"></div>
   <div class="tw"><table class="t" id="fc"></table></div>
-  <div id="em-wrap"><h3 class="sp">La probabilidad del ECMWF, umbral por umbral</h3>
+  <div id="em-wrap"><h3 class="sp">Probabilidad de lluvia por umbral (ECMWF)</h3>
   <p class="sub" id="em-sub"></p>
   <div id="em"></div>
-  <h3 style="margin-top:26px">¿Dónde es más probable la lluvia fuerte?</h3>
+  <h3 style="margin-top:26px">Probabilidad de lluvia intensa por celda (ECMWF)</h3>
   <p class="sub" id="em-per"></p>
   <div class="pick"><div class="seg" id="em-seg" role="group" aria-label="Umbral del mapa"></div></div>
   <div id="ecm-map" class="vmap" role="img" aria-label="Mapa de la probabilidad de lluvia fuerte del ECMWF"></div>
@@ -429,11 +436,11 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
 
 <section class="band" id="verif" aria-labelledby="h-ver">
  <div class="wrap">
-  <h2 id="h-ver">¿Qué modelo acertó en Piura?</h2>
+  <h2 id="h-ver">Verificación de los pronósticos en Piura</h2>
   <p class="lede">Se compara lo que pronosticó cada modelo con un día de antelación con la lluvia medida en el aeropuerto de Piura, día por día.<sup class="fn"><a href="#n6">6</a></sup></p>
   <div id="ver-msg" class="msg">Cargando la comprobación…</div>
   <div class="tw"><table class="t stack" id="ver-t"></table></div>
-  <h3 style="margin-top:22px">Error medio diario de cada modelo</h3><p class="sub">Milímetros por día; cuanto menos, mejor.</p><div id="ver-bars"></div>
+  <h3 style="margin-top:22px">Error absoluto medio diario por modelo</h3><p class="sub">Milímetros por día; un valor menor indica mayor exactitud.</p><div id="ver-bars"></div>
   <h3 style="margin-top:26px">Lluvia acumulada en el periodo</h3>
   <div class="legend" id="ver-leg"></div>
   <div class="chart" id="ver-chart"></div>
@@ -444,10 +451,10 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
 <section class="band" id="dengue" aria-labelledby="h-dg">
  <div class="wrap">
   <h2 id="h-dg">Dengue</h2>
-  <p class="lede">Casos de dengue notificados en el Perú según el boletín semanal de la Sala Situacional del CDC-MINSA. Las lluvias y el agua estancada favorecen al mosquito que lo transmite.<sup class="fn"><a href="#n13">13</a></sup></p>
+  <p class="lede">Casos de dengue notificados en el Perú según el boletín semanal de la Sala Situacional del CDC-MINSA. Las lluvias y el agua estancada favorecen la reproducción del mosquito transmisor.<sup class="fn"><a href="#n13">13</a></sup></p>
   <div class="tiles" id="dg-tiles"><p class="sub">Cargando…</p></div>
   <p class="note" id="dg-note"></p>
-  <h3 class="sp">Casos por año en el Perú</h3>
+  <h3 class="sp">Casos de dengue por año, Perú</h3>
   <div class="seg" id="dg-mode" role="group" aria-label="Medida del gráfico"><button type="button" data-v="casos" aria-pressed="true">Casos</button><button type="button" data-v="inc" aria-pressed="false">Incidencia</button></div>
   <div class="chart" id="dg-chart"></div>
   <p class="note" id="dg-cnote"></p>
@@ -457,18 +464,18 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
 
 <section class="band" id="origen" aria-labelledby="h-or">
  <div class="wrap">
-  <h2 id="h-or">Fuentes de cada sección</h2>
+  <h2 id="h-or">Fuentes de datos</h2>
   <p class="lede">MeteoPiura (meteopiura.pages.dev, código abierto con licencia MIT) sirvió de referencia para decidir qué reportar. Sus datos no se usan: cada sección lee la fuente original. La UDEP, el GORE Piura y el CDC-MINSA autorizaron el uso de sus datos e imágenes.<sup class="fn"><a href="#n8">8</a></sup></p>
   <h3 style="margin-top:22px">Estado de las fuentes</h3>
   <p class="sub">Arriba, las comprobaciones de la última actualización del sitio (pase el cursor para ver el detalle); abajo, los servicios que su navegador acaba de consultar.</p>
   <div class="health" id="health"></div>
   <div class="health" id="health2"><p class="sub">Consultando…</p></div>
-  <h3 style="margin-top:26px">De dónde sale cada sección</h3>
+  <h3 style="margin-top:26px">Fuente de cada sección</h3>
   <div class="tw"><table class="t">
    <thead><tr><th>Sección</th><th>Fuente original</th><th>Cómo se obtiene</th></tr></thead>
    <tbody>
-    <tr><td>Semáforo: lo medido</td><td>SENAMHI (caudal horario, avisos hidrológicos) y aeropuerto de Piura</td><td>Caudal horario y avisos hidrológicos: servicio del Observatorio del SENAMHI, desde su navegador. Lluvia del aeropuerto: METAR, cada hora en el sitio. Reglas adaptadas de MeteoPiura.</td></tr>
-    <tr><td>Semáforo: lo esperado</td><td>SENAMHI</td><td>Servicios abiertos de la IDESEP (aviso de 24 horas y de muy corto plazo), cada hora.</td></tr>
+    <tr><td>Niveles de alerta: observación</td><td>SENAMHI (caudal horario, avisos hidrológicos) y aeropuerto de Piura</td><td>Caudal horario y avisos hidrológicos: servicio del Observatorio del SENAMHI, desde su navegador. Lluvia del aeropuerto: METAR, cada hora en el sitio. Reglas adaptadas de MeteoPiura.</td></tr>
+    <tr><td>Niveles de alerta: pronóstico</td><td>SENAMHI</td><td>Servicios abiertos de la IDESEP (aviso de 24 horas y de muy corto plazo), cada hora.</td></tr>
     <tr><td>Avisos meteorológicos numerados</td><td>SENAMHI</td><td>Servicio del Observatorio, por ubicación (ciudad de Piura), desde su navegador.</td></tr>
     <tr><td>Lluvia ahora y temperatura por ciudad</td><td>SENAMHI, estación más cercana</td><td>Servicio del Observatorio, desde su navegador.</td></tr>
     <tr><td>Lluvia del día por estación</td><td>SENAMHI</td><td>Servicio del Observatorio (observaciones diarias), desde su navegador.</td></tr>
@@ -492,14 +499,14 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
  <div class="wrap">
   <h2 id="h-notas">Notas y fuentes</h2>
   <ol class="notes">
-   <li id="n1"><strong>Semáforo.</strong> Lo medido toma el nivel más alto entre: el caudal de las tres estaciones frente a los umbrales amarillo, naranja y rojo del SENAMHI (solo si la lectura tiene menos de 24 horas); los avisos hidrológicos vigentes del SENAMHI en el río Piura; y la lluvia de las últimas 24 horas en el aeropuerto de Piura (30 a 60 mm, amarillo; más de 60 mm, naranja). Solo un río sobre su umbral rojo lleva el semáforo a rojo; la lluvia es orientativa. Lo esperado es el aviso de lluvias de 24 horas del SENAMHI para la ciudad y su aviso de muy corto plazo para las próximas dos horas. Reglas adaptadas de MeteoPiura.</li>
+   <li id="n1"><strong>Niveles de alerta.</strong> El nivel observado toma el nivel más alto entre: el caudal de las tres estaciones frente a los umbrales amarillo, naranja y rojo del SENAMHI (solo si la lectura tiene menos de 24 horas); los avisos hidrológicos vigentes del SENAMHI en el río Piura; y la lluvia de las últimas 24 horas en el aeropuerto de Piura (30 a 60 mm, amarillo; más de 60 mm, naranja). Solo un río sobre su umbral rojo lleva el nivel observado a rojo; la lluvia es orientativa. El nivel pronosticado corresponde a el aviso de lluvias de 24 horas del SENAMHI para la ciudad y su aviso de muy corto plazo para las próximas dos horas. Reglas adaptadas de MeteoPiura.</li>
    <li id="n2"><strong>Caudal del río.</strong> SENAMHI, plataforma de monitoreo hidrológico (PHISIS), estaciones Puente Ñácara, Tambogrande y Puente Eguiguren, copiado a mano en cada actualización que se pide; umbrales del SENAMHI. Los tiempos de viaje se midieron entre los picos de las crecidas del 11 y del 12 al 13 de diciembre de 2026 (Ñácara a Tambogrande, 8 y 5 horas; Tambogrande a Puente Eguiguren, 6 y 5 horas). Con otra lluvia o con otro caudal pueden ser distintos.</li>
    <li id="n3"><strong>Avisos del SENAMHI.</strong> Servicios geoespaciales de acceso libre de la IDESEP del SENAMHI: aviso de lluvias de 24 horas y aviso de muy corto plazo, leídos cada hora por este sitio. Los avisos hidrológicos vigentes en el departamento de Piura los consulta su navegador al servicio del Observatorio; si no responde, se usan los de la IDESEP de la última actualización del sitio.</li>
    <li id="n4"><strong>Aeropuertos.</strong> Partes METAR emitidos por CORPAC y difundidos por el Centro de Meteorología Aeronáutica de la NOAA (aviationweather.gov). La lluvia sale del grupo PP de cada parte (lluvia de la hora anterior). El aeropuerto de Tumbes cierra de noche: su primer parte de la mañana trae toda la lluvia de la noche, y se indica cuando ocurre. «Hoy» es desde la medianoche, hora de Lima. Humedad relativa calculada a partir de la temperatura y el punto de rocío.</li>
-   <li id="n5"><strong>Pronóstico.</strong> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), modelos IFS del ECMWF (9 km), GFS de la NOAA y ICON del DWD, en combinación «seamless» de Open-Meteo. Se consulta desde su navegador al abrir la página. «¿Por la mañana o por la tarde?»: pronósticos por conjuntos de Open-Meteo (ECMWF, 51 miembros; GFS de la NOAA, 31; ICON del DWD, 40), interpolados a la ciudad desde los cuatro puntos de malla de 0,25° que la rodean. Cada valor horario es la lluvia de la hora que termina a esa hora. Es el cálculo de la versión sencilla, aplicado a cualquiera de las ciudades de la lista.</li>
+   <li id="n5"><strong>Pronóstico.</strong> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), modelos IFS del ECMWF (9 km), GFS de la NOAA y ICON del DWD, en combinación «seamless» de Open-Meteo. Se consulta desde su navegador al abrir la página. «Probabilidad de lluvia por parte del día»: pronósticos por conjuntos de Open-Meteo (ECMWF, 51 miembros; GFS de la NOAA, 31; ICON del DWD, 40), interpolados a la ciudad desde los cuatro puntos de malla de 0,25° que la rodean. Cada valor horario es la lluvia de la hora que termina a esa hora. Es el cálculo de la versión sencilla, aplicado a cualquiera de las ciudades de la lista.</li>
    <li id="n6"><strong>Verificación.</strong> Pronóstico: API de corridas anteriores de Open-Meteo, variable de lluvia «previous_day1», es decir, la de la corrida emitida alrededor de un día antes, para el punto del aeropuerto. Medición: aeropuerto de Piura (METAR), solo días con al menos 20 horas con dato; este sitio guarda hasta 35 días. Métricas: lluvia total, diferencia del total, error medio diario (promedio de la diferencia absoluta) y días con lluvia de 1 mm o más acertados, no previstos y previstos de más. Es un solo punto: el aeropuerto puede no representar toda la ciudad, y un modelo representa el promedio de una celda. Con pocos días, el resultado puede cambiar mucho de una semana a otra.</li>
    <li id="n7"><strong>Cauce del río.</strong> © colaboradores de OpenStreetMap, disponible bajo la Open Database License (ODbL 1.0); versión simplificada tomada del archivo data/rios_geo.json de MeteoPiura. Mapa base: © colaboradores de OpenStreetMap.</li>
-   <li id="n8"><strong>MeteoPiura.</strong> Sitio de Renzo García Farfán, <a href="https://meteopiura.pages.dev/" target="_blank" rel="noopener">meteopiura.pages.dev</a>, código en <a href="https://github.com/renzo1001/meteopiura" target="_blank" rel="noopener">github.com/renzo1001/meteopiura</a>, © 2026 Renzo García Farfán, licencia MIT. De allí se adaptaron las reglas del semáforo y la idea de la verificación de modelos, y se tomó una copia simplificada del cauce del río (datos de OpenStreetMap). Sus datos no se usan. Este modo no es de MeteoPiura ni está respaldado por su autor.</li>
+   <li id="n8"><strong>MeteoPiura.</strong> Sitio de Renzo García Farfán, <a href="https://meteopiura.pages.dev/" target="_blank" rel="noopener">meteopiura.pages.dev</a>, código en <a href="https://github.com/renzo1001/meteopiura" target="_blank" rel="noopener">github.com/renzo1001/meteopiura</a>, © 2026 Renzo García Farfán, licencia MIT. De allí se adaptaron las reglas de los niveles de alerta y la idea de la verificación de modelos, y se tomó una copia simplificada del cauce del río (datos de OpenStreetMap). Sus datos no se usan. Este modo no es de MeteoPiura ni está respaldado por su autor.</li>
    <li id="n9"><strong>Servicios del SENAMHI y de la UDEP.</strong> El servicio de datos del Observatorio Nacional del Tiempo, Agua y Clima del SENAMHI (servicios.senamhi.gob.pe/api) y el de la Estación Científica Ramón Mugica Martínez de la UDEP (ecrmm.udep.edu.pe/api) son públicos, no piden clave y aceptan consultas desde otros sitios web. Su navegador los consulta directamente al abrir la página y guarda las respuestas 10 minutos para no repetir consultas. Lluvia del día del SENAMHI: de 7:00 a 7:00, con el día más reciente publicado. Lluvia ahora: milímetros en la última hora en la estación del SENAMHI más cercana a cada ciudad (se indica la distancia). UDEP: lluvia acumulada de las últimas 24 horas, en bloques de 10 minutos.</li>
    <li id="n10"><strong>Ríos y presas.</strong> SENAMHI, Observatorio: estaciones hidrológicas de monitoreo de la Dirección Zonal 1 y sus hidrogramas horarios de caudal (m³/s) o de nivel (m), con los umbrales amarillo, naranja y rojo que publica el propio servicio. Algunos umbrales de ese servicio difieren de los de la plataforma PHISIS: Tambogrande, 500, 700 y 1 200 m³/s frente a 760, 1 100 y 1 600; Puente Ñácara, 500, 800 y 1 100 frente a 647, 830 y 1 100. Aquí se usan los del servicio cuando sus datos están disponibles. Presas: porcentaje del volumen útil y su cambio, según el mismo servicio; la marca «hace un año» es el volumen del mismo día de 2025 que da el servicio. Los gráficos dibujan los tres umbrales; con «Ajustada al caudal», la escala llega solo hasta el umbral amarillo y los superiores se anotan como fuera de escala.</li>
    <li id="n11"><strong>Satélite y radar.</strong> GOES-19 de la NOAA (dominio público), canal 13 infrarrojo, procesado por este sitio en cada actualización y dibujado sobre el mapa. Vista de satélite de <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a> (inserción pública). Radar de la Estación Científica Ramón Mugica Martínez, UDEP: imagen actual y animación de 3 horas servidas por la UDEP y reproducidas con su autorización (diciembre de 2026).</li>
@@ -604,7 +611,7 @@ function renderTL(D, nowD, R) {
   if (R) {
     for (const s of stationsInFlowOrder(R)) {
       const p = s.serie[s.serie.length - 1], t = lima(p[0]), age = (nowD - t) / 36e5;
-      if (age > 24) { notes.push(`${s.nombre}: el último dato es de ${ago(age)}; no entra en el semáforo.`); continue; }
+      if (age > 24) { notes.push(`${s.nombre}: el último dato es de ${ago(age)}; no entra en el nivel de alerta.`); continue; }
       have = true; items.push({kind: "rio", k: riverK(p[1], s.umbrales), name: s.nombre, v: p[1], t, src: R.api ? "SENAMHI, dato horario" : "lectura manual"});
     }
   }
@@ -636,12 +643,12 @@ function renderTL(D, nowD, R) {
   const [title, sentence, acts] = TXT[k];
   const lines = items.map(it => {
     if (it.kind === "rio") return `<li>${chip(it.k)} ${esc(it.name)}: ${q1(it.v)} m³/s a las ${hm(it.t)} del ${dayS(it.t)} (${esc(it.src)})</li>`;
-    if (it.kind === "aviso") return `<li>${chip(it.kShow)} ${esc(cap(it.name))}${it.piura ? "" : " (otro río; no entra en el semáforo)"}</li>`;
+    if (it.kind === "aviso") return `<li>${chip(it.kShow)} ${esc(cap(it.name))}${it.piura ? "" : " (otro río; no entra en el nivel de alerta)"}</li>`;
     return `<li>${chip(it.k)} Lluvia en el aeropuerto, últimas 24 horas: ${d1(it.mm)} mm (${it.n} partes con dato)</li>`;
   }).join("");
   setSum("s-medido", k, esc(title), "río Piura y lluvia en el aeropuerto");
   const el = $("#tl-now"); el.className = "card tl " + k;
-  el.innerHTML = `<p class="k"><span class="dot" style="background:${KCOL[k]}"></span>Lo medido · ${KLAB[k]}</p>
+  el.innerHTML = `<p class="k"><span class="dot" style="background:${KCOL[k]}"></span>Nivel observado · ${KLAB[k]}</p>
    <p class="big">${esc(title)}</p><p style="margin:0">${esc(sentence)}</p>
    <ul>${acts.map(a => `<li>${esc(a)}</li>`).join("")}</ul>
    <details><summary>Qué entra en el cálculo</summary><ul>${lines || "<li>Ningún dato vigente.</li>"}</ul>${notes.map(n => `<p class="sub">${esc(n)}</p>`).join("")}
@@ -655,7 +662,7 @@ function renderTL(D, nowD, R) {
   const run = N && N.run_lima ? lima(N.run_lima) : null;
   Object.assign(SUMAV, {k: ak, val: A ? `Nivel ${A.nivel}${A.nivel > 1 ? " · " + KLAB[ak].toLowerCase() : ""}` : "No disponible", base: A ? "aviso de lluvias de 24 horas para la ciudad" : "", lv: A ? A.nivel : null}); updAviso();
   const nx = $("#tl-next"); nx.className = "card tl " + ak;
-  nx.innerHTML = `<p class="k"><span class="dot" style="background:${KCOL[ak]}"></span>Lo esperado · SENAMHI</p>
+  nx.innerHTML = `<p class="k"><span class="dot" style="background:${KCOL[ak]}"></span>Nivel pronosticado · SENAMHI</p>
    <p class="big">${A ? `Aviso de lluvias: nivel ${A.nivel}${A.nivel > 1 ? " (" + KLAB[ak].toLowerCase() + ")" : ""}` : "Aviso no disponible"}</p>${A ? ladderL(A.nivel) : ""}
    <p style="margin:0">${esc(ATXT[ak])}${A && A.fecha ? ` Emitido el ${esc(fT(new Date(A.fecha + "T12:00:00-05:00"), {weekday: "long", day: "numeric", month: "long"}))}.` : ""}${fn(3)}</p>
    ${N ? `<div class="steps">${[["Ahora", N.ahora], [run ? "Hacia las " + hm(new Date(run.getTime() + 36e5)) : "En 1 hora", N.h1], [run ? "Hacia las " + hm(new Date(run.getTime() + 72e5)) : "En 2 horas", N.h2]].map(([l, v]) => `<div class="${nk(v)}">${esc(l)}<b>${esc(cap(NOW[v] || "sin dato"))}</b></div>`).join("")}</div>
@@ -721,7 +728,7 @@ function renderRiver(R, nowD) {
   };
   drawRio(); scaleSeg("rio-scale", drawRio); rangeSeg("rio-range", ["1d", "4d", "3w"], drawRio);
   try { renderWave(R, S); } catch (e) { console.error(e); }
-  try { $("#gauges").innerHTML = S.map(speedo).join(""); } catch (e) { console.error(e); }
+  try { responsive($("#gauges"), w => riverBullets(S, w)); } catch (e) { console.error(e); }
 }
 
 // ------------------------------------------------------------ airports
@@ -871,8 +878,10 @@ async function renderEnsViz(E, i, now) {
       const n = Math.round(d.m.filter(m => m[k] >= 0.2).length / d.m.length * 10);
       return `<i class="${dpCls(n)}${d.iso === today && k === h ? " now" : ""}" title="${esc(lab(d.iso))}, ${k}:00 a ${k + 1}:00: ${n} de cada 10 pronósticos dan lluvia"></i>`;
     }).join("") + `</div>`).join("") + `</div>`;
-  const d0 = days[0], d1x = days[1];
-  $("#clocks").innerHTML = (d0 ? rainClock(d0, d0.iso === today, h, lab(d0.iso), "a") : "") + (d1x ? rainClock(d1x, false, 0, lab(d1x.iso), "b") : "");
+  { const hp = [];                                    // probability of 0.2 mm or more in each of the next 48 hours
+    for (const d of days) for (let k = 0; k < 24; k++) { const t0 = new Date(`${d.iso}T${String(k).padStart(2, "0")}:00:00-05:00`).getTime(); if (t0 + 36e5 <= +now || hp.length >= 48) continue; hp.push([t0 + 18e5, Math.round(d.m.filter(m => m[k] >= 0.2).length / d.m.length * 100)]); }
+    tsChart($("#clocks"), {panels: [{title: `${town} · % de pronósticos con 0,2 mm o más`, h: 170, kind: "bars", minTop: 100, series: [{name: "Probabilidad de 0,2 mm o más", color: "var(--c1)", pts: hp}], fmtY: n0, fmtV: v => v + " %"}],
+      barW: 36e5, xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, de ${hm(new Date(t - 18e5))} a ${hm(new Date(t + 18e5))}`, aria: `Probabilidad de lluvia por hora en ${town}, próximas 48 horas`}); }
   responsive($("#ridge"), w => ridgeSVG(E, now, w));
   // accumulated rain from now: percentiles across members, hour by hour
   const N = days[0] ? days[0].m.length : 0, cum = new Float64Array(N), P = {lo: [], q1: [], md: [], q3: [], hi: []};
@@ -889,17 +898,17 @@ async function renderEnsViz(E, i, now) {
   if (+$("#town").value !== i) return;
   const past = PW ? PW.out.map(w => ({name: `Del ${dayM(new Date(w.days[0] + "T12:00:00-05:00"))} al ${dayM(new Date(w.days[L - 1] + "T12:00:00-05:00"))}${PW.P.src === "model" ? " (estimada)" : ""}`, short: rangeLab(w.days[0], w.days[L - 1]),
     color: `color-mix(in srgb, var(--ink) ${Math.max(22, 74 - (w.j - 1) * 10)}%, transparent)`, width: 1.6, pts: w.pts, fmtV: v => d1(v) + " mm"})) : [];
-  const S = [{name: "8 de cada 10 pronósticos", kind: "band", color: "var(--c1)", opacity: .14, pts: P.lo, fmtV: (v, q) => `${d1(q[1])} a ${d1(q[2])} mm`},
-             {name: "La mitad de los pronósticos", kind: "band", color: "var(--c1)", opacity: .26, pts: P.q1, fmtV: (v, q) => `${d1(q[1])} a ${d1(q[2])} mm`},
-             ...past, {name: "Valor del medio", short: "medio", color: "var(--c1)", width: 2.5, pts: P.md, fmtV: v => d1(v) + " mm"}];
-  $("#fan-leg").innerHTML = `<span><span class="sq" style="background:var(--c1);opacity:.3"></span>8 de cada 10 pronósticos</span><span><span class="sq" style="background:var(--c1);opacity:.55"></span>la mitad de los pronósticos</span><span><span class="sw" style="background:var(--c1)"></span>valor del medio</span>` +
-    (past.length ? `<span><span class="sw" style="background:color-mix(in srgb, var(--ink) 55%, transparent)"></span>los mismos ${L} días de semanas anteriores, ${PW.P.src === "gore" ? "medidos" : "estimados"} (más oscuro, más reciente)</span>` : "");
+  const S = [{name: "Percentiles 10 a 90", kind: "band", color: "var(--c1)", opacity: .14, pts: P.lo, fmtV: (v, q) => `${d1(q[1])} a ${d1(q[2])} mm`},
+             {name: "Percentiles 25 a 75", kind: "band", color: "var(--c1)", opacity: .26, pts: P.q1, fmtV: (v, q) => `${d1(q[1])} a ${d1(q[2])} mm`},
+             ...past, {name: "Mediana", short: "mediana", color: "var(--c1)", width: 2.5, pts: P.md, fmtV: v => d1(v) + " mm"}];
+  $("#fan-leg").innerHTML = `<span><span class="sq" style="background:var(--c1);opacity:.3"></span>percentiles 10 a 90</span><span><span class="sq" style="background:var(--c1);opacity:.55"></span>percentiles 25 a 75</span><span><span class="sw" style="background:var(--c1)"></span>mediana</span>` +
+    (past.length ? `<span><span class="sw" style="background:color-mix(in srgb, var(--ink) 55%, transparent)"></span>ventanas anteriores de ${L} días, ${PW.P.src === "gore" ? "observadas" : "estimadas"} (tono más oscuro: más reciente)</span>` : "");
   tsChart($("#fan"), {panels: [{title: `Lluvia acumulada en ${town} · mm`, h: 220, series: S, fmtY: f1, fmtV: v => d1(v) + " mm", minTop: 5}],
     xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `Hasta el ${dayS(new Date(t))} a las ${hm(new Date(t))}`, snap: 1.5 * 36e5, aria: `Lluvia acumulada en ${town} en los próximos días según ${N} pronósticos`});
   const wmax = PW && PW.out.length ? PW.out.reduce((a, w) => w.tot > a.tot ? w : a) : null;
-  $("#fan-kpi").innerHTML = `<span>Hasta el ${esc(dayS(end))}: lo más probable, <b>${n0(P.md[e][1])} mm</b></span><span>La mitad de los pronósticos: <b>${n0(P.q1[e][1])} a ${n0(P.q1[e][2])} mm</b></span><span>1 de cada 10 da más de <b>${n0(P.lo[e][2])} mm</b></span>` +
-    (PW && PW.out.length ? `<span>Los ${L} días anteriores: <b>${n0(PW.out[0].tot)} mm</b></span><span>La ventana más lluviosa: <b>${esc(rangeLab(wmax.days[0], wmax.days[L - 1]))}, ${n0(wmax.tot)} mm</b></span>` : "");
-  $("#fan-note").textContent = PW && PW.out.length ? (PW.P.src === "gore" ? `Líneas grises: lluvia medida en ${listES(PW.P.names)} (informe diario del GORE Piura; la lluvia de 24 horas hasta las 7:00 se asigna al día anterior y los días sin lluvia anotada cuentan como 0), en ventanas de ${L} días hacia atrás hasta el 1 de noviembre, dibujadas desde ahora para compararlas con el pronóstico.`
+  $("#fan-kpi").innerHTML = `<span>Hasta el ${esc(dayS(end))}: mediana <b>${n0(P.md[e][1])} mm</b></span><span>Percentiles 25 a 75: <b>${n0(P.q1[e][1])} a ${n0(P.q1[e][2])} mm</b></span><span>Percentil 90: <b>${n0(P.lo[e][2])} mm</b></span>` +
+    (PW && PW.out.length ? `<span>Ventana anterior de ${L} días: <b>${n0(PW.out[0].tot)} mm</b></span><span>Ventana con mayor lluvia: <b>${esc(rangeLab(wmax.days[0], wmax.days[L - 1]))}, ${n0(wmax.tot)} mm</b></span>` : "");
+  $("#fan-note").textContent = PW && PW.out.length ? (PW.P.src === "gore" ? `Líneas grises: lluvia observada en ${listES(PW.P.names)} (informe diario del GORE Piura; la lluvia de 24 horas hasta las 7:00 se asigna al día anterior y los días sin lluvia anotada cuentan como 0), en ventanas de ${L} días hacia atrás hasta el 1 de noviembre, dibujadas desde ahora para compararlas con el pronóstico.`
     : `Líneas grises: lluvia estimada por el modelo de Open-Meteo para ${TOWNS[i][0]} en ventanas de ${L} días hacia atrás, porque ninguna fuente del sitio tiene un pluviómetro en esta ciudad; es una estimación, no una medición.`) : "";
 }
 // days above each SENAMHI threshold, station by station, over the last three weeks
@@ -1011,7 +1020,7 @@ function ridgeSVG(E, now, W) {
     g += `<path d="${path}" style="fill:var(--c1);opacity:.30"/><path d="${path}" style="fill:none;stroke:var(--c1);stroke-width:1.5"/><line x1="${padL}" x2="${X(X1)}" y1="${y0}" y2="${y0}" style="stroke:var(--line)"/>`;
     if (med != null) { const fi = Math.round(med / X1 * 96), yt = y0 - (D.f[Math.min(96, fi)] || 0) * sc; g += `<line x1="${X(med)}" x2="${X(med)}" y1="${y0}" y2="${yt.toFixed(1)}" style="stroke:var(--ink);stroke-width:1.5"/>`; }
     g += `<text x="${padL - 8}" y="${y0 - 4}" text-anchor="end" class="lab">${esc(d.iso === today ? "Hoy" : cap(fT(new Date(d.iso + "T12:00:00-05:00"), {weekday: "short", day: "numeric"}).replace(".", "")))}</text>` +
-      `<text x="${X(X1) + 10}" y="${y0 - 4}">${Math.round(n / N * 10)}/10 con lluvia${narrow ? "" : med != null ? ` · medio ${f1(med)} mm` : ""}</text>`;
+      `<text x="${X(X1) + 10}" y="${y0 - 4}">${Math.round(n / N * 10)}/10 con lluvia${narrow ? "" : med != null ? ` · mediana ${f1(med)} mm` : ""}</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Cómo se reparte la lluvia de cada día entre los pronósticos">${g}</svg>`;
 }
@@ -1050,7 +1059,25 @@ async function pastWindows(i, now, L) {
 const rangeLab = (a, b) => { const A = new Date(a + "T12:00:00-05:00"), B = new Date(b + "T12:00:00-05:00"), ma = fT(A, {month: "short"}).replace(".", "").toLowerCase(), mb = fT(B, {month: "short"}).replace(".", "").toLowerCase();
   return ma === mb ? `${A.getUTCDate()}–${fT(B, {day: "numeric"})} ${mb}` : `${fT(A, {day: "numeric"})} ${ma}–${fT(B, {day: "numeric"})} ${mb}`; };
 
-// river gauges: the latest hourly flow on a dial with the station's yellow, orange and red bands
+// latest hourly flow of each river station as a bullet bar over its threshold bands (one scale per station)
+function riverBullets(S, W) {
+  const rows = S.filter(s => s.umbrales && s.umbrales.rojo != null && s.serie.length);
+  const narrow = W < 560, padL = narrow ? 8 : 150, padR = narrow ? 8 : 230, rowH = narrow ? 76 : 62, H = rows.length * rowH + 8;
+  const x0 = padL, x1 = W - padR;
+  let g = "";
+  rows.forEach((s, i) => {
+    const U = s.umbrales, last = s.serie[s.serie.length - 1], v = last[1], t = lima(last[0]), ref = s.serie.slice().reverse().find(x => (t - lima(x[0])) / 36e5 >= 3), ch = ref ? v - ref[1] : 0;
+    const top = niceCeil(Math.max(U.rojo * 1.1, v * 1.05)), X = x => x0 + Math.min(x, top) / top * (x1 - x0), y = 8 + i * rowH + (narrow ? 22 : 6), k = riverK(v, U);
+    const band = (a, b, col, op) => `<rect x="${X(a).toFixed(1)}" y="${y}" width="${Math.max(0, X(b) - X(a)).toFixed(1)}" height="22" style="fill:${col};opacity:${op}"/>`;
+    g += band(0, U.amarillo, "var(--grid)", 1) + band(U.amarillo, U.naranja, "var(--yel)", .45) + band(U.naranja, U.rojo, "var(--ora)", .45) + band(U.rojo, top, "var(--red)", .4) +
+      `<rect x="${x0}" y="${y + 7}" width="${Math.max(1, X(v) - x0).toFixed(1)}" height="8" style="fill:var(--c1)"/>`;
+    for (const [x, lb] of [[0, "0"], [U.amarillo, n0(U.amarillo)], [U.naranja, n0(U.naranja)], [U.rojo, n0(U.rojo)], [top, n0(top)]]) g += `<line x1="${X(x)}" x2="${X(x)}" y1="${y + 22}" y2="${y + 26}" style="stroke:var(--mute)"/><text x="${X(x)}" y="${y + 37}" text-anchor="middle">${lb}</text>`;
+    const lab = `<tspan class="lab">${esc(s.nombre)}</tspan>`, val = `${q1(v)} m³/s · ${KLAB[k].toLowerCase()} · ${ch > v * .03 ? "en aumento" : ch < -v * .03 ? "en descenso" : "estable"} (${hm(t)})`;
+    g += narrow ? `<text x="${x0}" y="${y - 7}">${lab} · ${esc(val)}</text>` : `<text x="${x0 - 10}" y="${y + 15}" text-anchor="end">${lab}</text><text x="${x1 + 10}" y="${y + 15}">${esc(val)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Caudal actual de cada estación frente a sus umbrales">${g}</svg>`;
+}
+// river gauges: the latest hourly flow on a dial with the station's yellow, orange and red bands (no longer shown)
 function speedo(s) {
   const U = s.umbrales, ser = s.serie, last = ser[ser.length - 1]; if (!last || !U || U.rojo == null) return "";
   const v = last[1], t = lima(last[0]), ref = ser.slice().reverse().find(x => (t - lima(x[0])) / 36e5 >= 3), ch = ref ? v - ref[1] : 0;
@@ -1290,13 +1317,11 @@ async function renderDams() {
   { const pq = north.find(r => r.code === "N_POE001"), it = items.find(i => i.code === "N_POE001") || {}, ly = LY.N_POE001;
     if (pq) setSum("s-presa", "b", `${n0(pq.percentage)} % lleno`, (it.valueAtMax != null ? `${d1(it.valueAtMax)} de ${n0(it.usefulVolume)} hm³ útiles` : "") + (ly ? ` · hace un año, ${n0(ly.percentage)} %` : ""),
       `<span class="gauge sm" style="display:block"><i style="width:${cl(pq.percentage)}%"></i>${ly ? `<span class="tk" style="left:${cl(ly.percentage)}%;background:var(--ink)"></span>` : ""}</span>`); }
-  $("#tanks").innerHTML = north.map(r => {
-    const it = items.find(i => i.code === r.code) || {}, L = LY[r.code], p = cl(r.percentage), lp = L ? cl(L.percentage) : null;
-    return `<div class="tank"><p style="margin:0"><b>${esc(tcase(r.name))}</b></p>
-      <div class="vs" role="img" aria-label="${esc(tcase(r.name))}: ${n0(r.percentage)} % del volumen útil${L ? `; hace un año, ${n0(L.percentage)} %` : ""}"><i style="height:${p}%"></i>${lp != null ? `<span class="ly" style="bottom:${lp}%"></span><span class="lyl" style="bottom:${lp}%;${lp > 78 ? "transform:translateY(100%)" : ""}">hace un año: ${n0(L.percentage)} %</span>` : ""}</div>
-      <p class="pc">${r.percentage == null ? "–" : n0(r.percentage) + " %"}</p><p class="sub">${it.valueAtMax != null ? `${d1(it.valueAtMax)} de ${n0(it.usefulVolume)} hm³ útiles` : ""}</p>
-      ${it.difference != null && since ? `<p class="sub">${it.difference >= 0 ? "+" : "−"}${d1(Math.abs(it.difference))} hm³ desde el ${esc(since)}</p>` : ""}</div>`;
-  }).join("");
+  $("#tanks").innerHTML = `<div class="dbars" role="img" aria-label="Porcentaje del volumen útil de cada presa del norte y valor de hace un año">` + north.map(r => {
+    const it = items.find(i => i.code === r.code) || {}, L = LY[r.code];
+    return `<span class="l">${esc(tcase(r.name))}</span><div class="tr"><i style="width:${cl(r.percentage)}%"></i>${L ? `<b style="left:${cl(L.percentage)}%" title="Hace un año: ${n0(L.percentage)} %"></b>` : ""}</div>` +
+      `<span class="v"><b>${r.percentage == null ? "–" : n0(r.percentage) + " %"}</b>${it.valueAtMax != null ? ` · ${d1(it.valueAtMax)} de ${n0(it.usefulVolume)} hm³` : ""}${L ? ` · hace un año: ${n0(L.percentage)} %` : ""}</span>`;
+  }).join("") + `<span></span><div class="ax">${[0, 25, 50, 75, 100].map(x => `<span style="left:${x}%">${x} %</span>`).join("")}</div><span></span></div>`;
   $("#dams").innerHTML = `<thead><tr><th>Presa</th><th class="n">Volumen útil ocupado</th><th class="n">Hace un año</th><th class="n">Agua guardada</th><th class="n">Cambio en el periodo</th><th class="n">Fecha</th></tr></thead><tbody>` +
     north.map(r => { const it = items.find(i => i.code === r.code) || {}, cur = it.valueAtMax ?? null, L = LY[r.code];
       return `<tr><td class="nm"><b>${esc(tcase(r.name))}</b></td><td class="n" data-label="Volumen útil ocupado">${r.percentage == null ? "–" : n0(r.percentage) + " %"}</td>
@@ -1436,7 +1461,7 @@ function refreshAll() {
 function setupUI() {
   // section navigation built from the headings, with the current section highlighted
   const secs = [...document.querySelectorAll("section.band[id]")].filter(x => x.id !== "notas");
-  const SHORT = {resumen: "Resumen", semaforo: "Semáforo", rio: "Río Piura", hidro: "Ríos y presas", lluvia: "Lluvia", aeropuertos: "Aeropuertos", temp: "Temperatura", satelite: "Satélite y radar", modelos: "Modelos", verif: "¿Quién acertó?", dengue: "Dengue", origen: "Fuentes"};
+  const SHORT = {resumen: "Resumen", semaforo: "Alertas", rio: "Río Piura", hidro: "Ríos y presas", lluvia: "Lluvia", aeropuertos: "Aeropuertos", temp: "Temperatura", satelite: "Satélite y radar", modelos: "Modelos", verif: "Verificación", dengue: "Dengue", origen: "Fuentes"};
   $("#secnav").innerHTML = secs.map(x => `<a href="#${x.id}" data-id="${x.id}">${esc(SHORT[x.id] || x.querySelector("h2").textContent)}</a>`).join("") +
     `<a href="#" id="refresh3" role="button" title="Volver a consultar todos los servicios" style="margin-left:auto">↻ Actualizar</a>`;
   $("#refresh3").addEventListener("click", ev => { ev.preventDefault(); refreshAll(); });
