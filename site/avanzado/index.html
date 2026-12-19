@@ -176,6 +176,22 @@ h2 .anc{font-size:.6em;margin-left:8px;text-decoration:none;opacity:0;color:var(
 @media (max-width:560px){.dp{font-size:13px}.dp .dh small{display:none}.dp .dh .ln{display:none}.dp .dh .sh{display:inline}}
 .dp .dh .sh{display:none}
 .legend .dpsw{width:14px;height:12px;border-radius:3px;vertical-align:-1px}.dpsw.p0{background:var(--panel);border:1px solid var(--line)}.dpsw.p1{background:#e3effd}.dpsw.p2{background:#cce3fd}.dpsw.p3{background:#9dc8f7}.dpsw.p4{background:#519ced}.dpsw.p5{background:#2370cd}
+.hh{margin-top:12px;font-size:13px}
+.hh .hr{display:grid;grid-template-columns:64px repeat(24,minmax(0,1fr));gap:2px;margin-top:2px;align-items:center}
+.hh i{display:block;height:24px;border-radius:2px}
+.hh .hx span{font-size:11px;color:var(--mute);white-space:nowrap}
+.hh .hl{font-weight:600;white-space:nowrap}
+.hh .p0{background:var(--panel)}.hh .p1{background:#e3effd}.hh .p2{background:#cce3fd}.hh .p3{background:#9dc8f7}.hh .p4{background:#519ced}.hh .p5{background:#2370cd}
+.hh .past,.tcal .nd{background:repeating-linear-gradient(45deg,var(--grid) 0 2px,transparent 2px 5px)}
+.hh .now{box-shadow:inset 0 0 0 2px var(--ink)}
+.tscroll{overflow-x:auto;margin-top:12px}.tcal{font-size:13px}
+.tcal .tr2{display:grid;gap:2px;margin-top:2px;align-items:center}
+.tcal i{display:block;height:20px;border-radius:2px}
+.tcal .hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px}
+.tcal .tn{font-size:12px;color:var(--mute);text-align:right;white-space:nowrap}
+.tcal .ax span{font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible}
+.tcal .b1{background:#e3effd}.tcal .b2{background:#9dc8f7}.tcal .b3{background:#519ced}.tcal .y{background:var(--yel)}.tcal .o{background:var(--ora)}.tcal .r{background:var(--red)}.tcal .z{background:var(--panel)}
+.legend .sq{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
 .health{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:12px}
 .health>div{display:flex;gap:8px;align-items:flex-start;background:var(--panel);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.35}
 .health .dot{flex:none;margin-top:3px}
@@ -242,6 +258,11 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div class="legend" id="rio-leg"></div>
   <div class="chart" id="rio-chart"></div>
   <p class="note">«3 semanas»: máximo y promedio de cada día según el SENAMHI; «4 días» y «1 día»: dato hora por hora. Un panel por estación, cada uno con su escala, sobre el mismo eje de tiempo. Las líneas de color son los umbrales amarillo, naranja y rojo del SENAMHI para esa estación. Tambogrande suele registrar más caudal que la ciudad, probablemente porque parte del agua se reparte por el valle y los canales de riego.</p>
+  <div id="wave-wrap"><h3 class="sp">La crecida río abajo</h3>
+  <p class="sub">Las tres estaciones sobre el mismo eje, hora por hora: el agua pasa primero por Ñácara, luego por Tambogrande y al final por la ciudad. Los triángulos marcan el caudal más alto de cada estación en estos días.</p>
+  <div class="legend" id="wave-leg"></div><div class="chart" id="wave"></div>
+  <div class="kpi" id="wave-kpi"></div>
+  <p class="note">Según las crecidas anteriores, el agua tarda unas 5 a 8 horas de Ñácara a Tambogrande y 5 a 6 horas de Tambogrande a la ciudad. Los picos de las tres estaciones no siempre son la misma crecida: la lluvia entre una estación y otra también suma caudal.</p></div>
  </div>
 </section>
 
@@ -252,6 +273,10 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div id="map2" class="mapbox" role="img" aria-label="Mapa de las estaciones hidrológicas del norte"></div>
   <p class="note">Color: azul, por debajo de su primer umbral; amarillo, naranja o rojo según el umbral superado; gris, sin umbral o sin dato de las últimas 24 horas. Tendencia: máximo de cada día en las últimas 3 semanas.</p>
   <div class="tw"><table class="t stack" id="hid-t"><tbody><tr><td>Cargando…</td></tr></tbody></table></div>
+  <h3 class="sp">Calendario de umbrales</h3>
+  <p class="sub">Cada cuadro es un día de las últimas 3 semanas: el caudal (o el nivel) más alto de ese día frente a los umbrales del SENAMHI de cada estación. A la derecha, los días en que se superó el umbral amarillo.</p>
+  <div id="tcal"><p class="sub">Cargando…</p></div>
+  <div class="legend" id="tcal-leg"></div>
   <div id="hg-wrap" style="scroll-margin-top:60px">
    <h3 class="sp">Dato horario de cada estación, con sus umbrales</h3>
    <p class="sub">Cualquier estación de la tabla: las últimas 3 semanas (máximo y promedio de cada día) o, para ver el detalle hora por hora, los últimos 4 días o el último día. También puede abrirla con «Ver gráfico».</p>
@@ -294,6 +319,11 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div id="day-map" class="vmap" role="img" aria-label="Mapa de la lluvia del día en cada estación del SENAMHI"></div><div class="legend" id="day-leg"></div>
   <h4 style="margin:22px 0 0;font-size:16px">Las estaciones más lluviosas</h4><div id="day-bars"></div>
   <details><summary id="day-sum">Ver la tabla de todas las estaciones</summary><div class="tw"><table class="t stack" id="day-t"></table></div></details><div id="day-more"></div>
+  <h3 style="margin-top:26px">La temporada, día por día</h3>
+  <p class="sub">Lluvia de cada día desde el 1 de noviembre en los pluviómetros del informe del GORE Piura y en el aeropuerto. Los cuadros más oscuros son los días más lluviosos; a la derecha, el total.</p>
+  <div id="rcal"><p class="sub">Cargando…</p></div>
+  <div class="legend" id="rcal-leg"></div>
+  <p class="note">GORE: lluvia de las 24 horas previas a las 7:00 de ese día. Aeropuerto: lluvia de 0:00 a 24:00 según los partes METAR, desde que el sitio la guarda. Cuadro rayado: sin dato.</p>
   <div id="udep-wrap"><h3 style="margin-top:26px">Pluviómetros de la UDEP</h3><p class="sub" id="udep-cap"></p><div class="tw"><table class="t stack" id="udep-t"></table></div></div>
  </div>
 </section>
@@ -347,6 +377,13 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div id="dp"><p class="sub">Cargando…</p></div>
   <div class="legend" id="dp-leg"></div>
   <p class="note">Cada celda: cuántos de cada 10 pronósticos dan 0,5 mm o más de lluvia en esas seis horas, hora de Lima. «Todo el día»: 1 mm o más entre las 0:00 y las 24:00; hoy, 0,5 mm o más en las horas que faltan. «Posible lluvia fuerte»: al menos 2 de cada 10 pronósticos dan 20 mm o más en el día. Los modelos ven la región en cuadros de unos 25 km: pueden fallar con tormentas pequeñas y con la hora exacta en que empieza a llover.<sup class="fn"><a href="#n5">5</a></sup></p>
+  <h3 style="margin-top:26px">Hora por hora</h3>
+  <p class="sub">Cuántos de cada 10 pronósticos dan lluvia (0,2 mm o más) en cada hora de los próximos días. Así se ve a qué hora suele empezar a llover.</p>
+  <div id="hh"><p class="sub">Cargando…</p></div>
+  <h3 style="margin-top:26px">Lluvia acumulada desde ahora</h3>
+  <p class="sub">Cuánta lluvia sumarían los próximos días según cada pronóstico. La línea es el valor del medio; la franja oscura reúne a la mitad de los pronósticos y la clara, a 8 de cada 10.</p>
+  <div class="legend" id="fan-leg"></div><div class="chart" id="fan"></div>
+  <div class="kpi" id="fan-kpi"></div>
   <h3 style="margin-top:26px">Lluvia de cada día según tres modelos</h3>
   <div class="legend" id="fc-leg"></div><div class="chart" id="fc-chart"></div>
   <div class="tw"><table class="t" id="fc"></table></div>
@@ -647,6 +684,7 @@ function renderRiver(R, nowD) {
       : {panels, xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 2 * 36e5, gapMs: 7 * 36e5, aria: `Caudal horario de las tres estaciones ${{"1d": "del último día", "4d": "de los últimos 4 días", "3w": "de los últimos días"}[r]}, con los umbrales de cada una`});
   };
   drawRio(); scaleSeg("rio-scale", drawRio); rangeSeg("rio-range", ["1d", "4d", "3w"], drawRio);
+  try { renderWave(R, S); } catch (e) { console.error(e); }
 }
 
 // ------------------------------------------------------------ airports
@@ -745,7 +783,7 @@ function ensDays(P, W) {
   }
   const days = {};                                    // each value is the rain of the hour that ends at its label
   P[0].hourly.time.forEach((t, h) => { const d = new Date(new Date(t + ":00-05:00").getTime() - 36e5); (days[limaISO(d)] = days[limaISO(d)] || new Array(24))[limaHr(d)] = h; });
-  return {n: mem.length, days: Object.entries(days).filter(([, a]) => a.length === 24 && a.every(x => x != null)).map(([iso, idx]) => ({iso, m: mem.map(v => idx.map(h => v[h]))}))};
+  return {n: mem.length, days: Object.entries(days).filter(([, a]) => a.filter(x => x != null).length === 24).map(([iso, idx]) => ({iso, m: mem.map(v => idx.map(h => v[h]))}))};
 }
 function ensFor(i) {
   if (ENSC[i]) return ENSC[i];
@@ -782,7 +820,92 @@ async function renderParts(i) {
         st.parts.map((p, k) => p == null ? `<span role="cell" class="past">ya pasó</span>` : `<span role="cell" class="${dpCls(Math.round(p * 10))}" aria-label="${DPARTS[k][0]}: ${Math.round(p * 10)} de cada 10">${Math.round(p * 10)}/10</span>`).join("") +
         `<span role="cell" class="tot"><b>${kd}/10</b>${isT ? " en lo que queda" : ""}${kh >= 2 ? `<small>posible lluvia fuerte</small>` : ""}</span></div>`;
     }).join("") + `</div>`;
+  try { renderEnsViz(E, i, now); } catch (e) { console.error(e); }
   $("#dp-leg").innerHTML = `<span>De cada 10 pronósticos, cuántos dan lluvia:</span>` + [["p0", "0"], ["p1", "1"], ["p2", "2 a 3"], ["p3", "4 a 5"], ["p4", "6 a 8"], ["p5", "9 a 10"]].map(([c, l]) => `<span><span class="sw dpsw ${c}"></span>${l}</span>`).join("");
+}
+
+// ------------------------------------------------------------ hour by hour and accumulated rain, from the same ensemble as the parts of the day
+function renderEnsViz(E, i, now) {
+  const today = limaISO(now), h = limaHr(now), days = E.days.filter(d => d.iso >= today).slice(0, 7), town = TOWNS[i][0];
+  const lab = iso => iso === today ? "Hoy" : cap(fT(new Date(iso + "T12:00:00-05:00"), {weekday: "short", day: "numeric"}).replace(".", ""));
+  $("#hh").innerHTML = `<div class="hh" role="img" aria-label="Probabilidad de lluvia hora por hora en ${esc(town)}"><div class="hr hx"><span></span>${Array.from({length: 24}, (_, k) => `<span>${k % 3 === 0 ? k + " h" : ""}</span>`).join("")}</div>` +
+    days.map(d => `<div class="hr"><span class="hl">${esc(lab(d.iso))}</span>` + Array.from({length: 24}, (_, k) => {
+      if (d.iso === today && k < h) return `<i class="past" title="${esc(lab(d.iso))}, ${k}:00: ya pasó"></i>`;
+      const n = Math.round(d.m.filter(m => m[k] >= 0.2).length / d.m.length * 10);
+      return `<i class="${dpCls(n)}${d.iso === today && k === h ? " now" : ""}" title="${esc(lab(d.iso))}, ${k}:00 a ${k + 1}:00: ${n} de cada 10 pronósticos dan lluvia"></i>`;
+    }).join("") + `</div>`).join("") + `</div>`;
+  // accumulated rain from now: percentiles across members, hour by hour
+  const N = days[0] ? days[0].m.length : 0, cum = new Float64Array(N), P = {lo: [], q1: [], md: [], q3: [], hi: []};
+  for (const d of days) for (let k = 0; k < 24; k++) {
+    const t0 = new Date(`${d.iso}T${String(k).padStart(2, "0")}:00:00-05:00`).getTime();
+    if (t0 + 36e5 <= +now) continue;
+    for (let j = 0; j < N; j++) cum[j] += d.m[j][k];
+    const srt = Array.from(cum).sort((a, b) => a - b), q = f => srt[Math.min(N - 1, Math.round(f * (N - 1)))], t = t0 + 36e5;
+    P.lo.push([t, q(.1), q(.9)]); P.q1.push([t, q(.25), q(.75)]); P.md.push([t, q(.5)]);
+  }
+  if (!P.md.length) { $("#fan").innerHTML = ""; return; }
+  const S = [{name: "8 de cada 10 pronósticos", kind: "band", color: "var(--c1)", opacity: .14, pts: P.lo, fmtV: (v, q) => `${d1(q[1])} a ${d1(q[2])} mm`},
+             {name: "La mitad de los pronósticos", kind: "band", color: "var(--c1)", opacity: .26, pts: P.q1, fmtV: (v, q) => `${d1(q[1])} a ${d1(q[2])} mm`},
+             {name: "Valor del medio", short: "medio", color: "var(--c1)", width: 2.5, pts: P.md, fmtV: v => d1(v) + " mm"}];
+  $("#fan-leg").innerHTML = `<span><span class="sq" style="background:var(--c1);opacity:.3"></span>8 de cada 10 pronósticos</span><span><span class="sq" style="background:var(--c1);opacity:.55"></span>la mitad de los pronósticos</span><span><span class="sw" style="background:var(--c1)"></span>valor del medio</span>`;
+  tsChart($("#fan"), {panels: [{title: `Lluvia acumulada en ${town} · mm`, h: 220, series: S, fmtY: f1, fmtV: v => d1(v) + " mm", minTop: 5}],
+    xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `Hasta el ${dayS(new Date(t))} a las ${hm(new Date(t))}`, snap: 1.5 * 36e5, aria: `Lluvia acumulada en ${town} en los próximos días según ${N} pronósticos`});
+  const e = P.md.length - 1, end = new Date(P.md[e][0] - 1);
+  $("#fan-kpi").innerHTML = `<span>Hasta el ${esc(dayS(end))}: lo más probable, <b>${n0(P.md[e][1])} mm</b></span><span>La mitad de los pronósticos: <b>${n0(P.q1[e][1])} a ${n0(P.q1[e][2])} mm</b></span><span>1 de cada 10 da más de <b>${n0(P.lo[e][2])} mm</b></span>`;
+}
+// days above each SENAMHI threshold, station by station, over the last three weeks
+async function renderThrCal(HY) {
+  const L = Object.values(HY).filter(h => h.v && h.thr && h.thr.yellow != null);
+  if (!L.length) { $("#tcal").innerHTML = `<p class="sub">Sin estaciones con umbrales.</p>`; return; }
+  L.sort((a, b) => String(a.river || "").localeCompare(String(b.river || "")) || a.st.name.localeCompare(b.st.name));
+  const DD = await Promise.all(L.map(h => loadDaily(h.st.code, h.v))), x0 = dayWin("3w"), x1 = noon(limaISO(new Date())), days = [];
+  for (let t = x0; t <= x1; t += 864e5) days.push(t);
+  const cols = `grid-template-columns:minmax(96px,150px) repeat(${days.length},minmax(0,1fr)) 36px`;
+  const K = {y: "amarillo", o: "naranja", r: "rojo"}, lvl = (v, T) => v == null ? "nd" : T.red != null && v >= T.red ? "r" : T.orange != null && v >= T.orange ? "o" : v >= T.yellow ? "y" : v >= T.yellow * 2 / 3 ? "b3" : v >= T.yellow / 3 ? "b2" : "b1";
+  $("#tcal").innerHTML = `<div class="tscroll"><div class="tcal" style="min-width:${140 + days.length * 9}px" role="img" aria-label="Días por encima de los umbrales del SENAMHI en cada estación, últimas 3 semanas">` +
+    `<div class="tr2 ax" style="${cols}"><span></span>${days.map((t, k) => `<span>${k % 7 === 0 || k === days.length - 1 ? esc(dayM(new Date(t))) : ""}</span>`).join("")}<span></span></div>` +
+    L.map((h, i) => {
+      const by = new Map((DD[i] || []).map(q => [q.t, q.max])), lev = h.unit === "m", fv = v => lev ? d1(v) + " m" : q1(v) + " m³/s";
+      let over = 0;
+      const cells = days.map(t => { const v = by.get(t), k = lvl(v, h.thr); if (K[k]) over++; return `<i class="${k}" title="${esc(tcase(h.st.name))}, ${esc(dayM(new Date(t)))}: ${v == null ? "sin dato" : fv(v)}${K[k] ? " · sobre el umbral " + K[k] : ""}"></i>`; }).join("");
+      return `<div class="tr2" style="${cols}"><span class="hl" title="${esc(tcase(h.river || ""))}">${esc(tcase(h.st.name))}</span>${cells}<span class="tn">${over ? over + " d" : "–"}</span></div>`;
+    }).join("") + `</div></div>`;
+  $("#tcal-leg").innerHTML = [["b1", "menos de 1/3 del amarillo"], ["b2", "1/3 a 2/3"], ["b3", "2/3 al amarillo"], ["y", "sobre el amarillo"], ["o", "sobre el naranja"], ["r", "sobre el rojo"]]
+    .map(([c, l]) => `<span><span class="sq tcal-${c}" style="background:${{b1: "#e3effd", b2: "#9dc8f7", b3: "#519ced", y: "var(--yel)", o: "var(--ora)", r: "var(--red)"}[c]}"></span>${l}</span>`).join("");
+}
+// season rain calendar: GORE rain gauges and the airport, since 1 Nov
+function renderRainCal(D) {
+  const G = goreIdx(D), el = $("#rcal");
+  if (!G) { el.innerHTML = `<p class="sub">El historial del informe del GORE todavía no está disponible.</p>`; return; }
+  const A = D.gore.archivo, keys = Object.keys(A.puntos || {}).filter(k => G.days.some(d => (G.get(k, d) || [])[3] != null));
+  const NM = {"PRESAEJIDOS|COTEEMBALSE": "Presa Los Ejidos", "PRESAEJIDOS|PTESANCHEZCERRO": "Puente Sánchez Cerro", "PRESASULLANA|COTAEMBALSE": "Presa Sullana", "PRESASULLANA|RIOCHIRASULLANA": "Río Chira en Sullana",
+    "RESERVORIOPOECHOS|ENTRADA": "Poechos, entrada", "RESERVORIOPOECHOS|COTAREPRESA": "Poechos, represa", "SALIDADERESERVORIO|RIOCHIRAALIVIADERO": "Poechos, aliviadero", "PUNTOSDECONTROLCD|CHECKKM29900": "Canal de derivación, km 29,9", "PUNTOSDECONTROLCD|CURUMUY": "Curumuy"};
+  const rows = keys.map(k => ({lab: NM[GN(k)] || tcase(k.split("|")[1]), title: tcase(k.split("|")[0]), v: G.days.map(d => (G.get(k, d) || [])[3] ?? null)}));
+  const M = new Map([...((D.metar && D.metar.archivo) || []), ...((D.metar && D.metar.days) || [])].map(x => [x.d, x.n >= 20 || x.d === limaISO(new Date()) ? x.mm : null]));
+  if (M.size) rows.push({lab: "Aeropuerto de Piura", title: "METAR", v: G.days.map(d => M.has(d) ? M.get(d) : null)});
+  rows.forEach(r => r.tot = r.v.reduce((a, x) => a + (x || 0), 0));
+  rows.sort((a, b) => b.tot - a.tot);
+  const cols = `grid-template-columns:minmax(96px,150px) repeat(${G.days.length},minmax(0,1fr)) 44px`;
+  el.innerHTML = `<div class="tscroll"><div class="tcal" style="min-width:${150 + G.days.length * 9}px" role="img" aria-label="Lluvia de cada día desde el 1 de noviembre en cada pluviómetro">` +
+    `<div class="tr2 ax" style="${cols}"><span></span>${G.days.map((d, k) => `<span>${k % 7 === 0 ? esc(dayM(new Date(d + "T12:00:00-05:00"))) : ""}</span>`).join("")}<span></span></div>` +
+    rows.map(r => `<div class="tr2" style="${cols}"><span class="hl" title="${esc(r.title)}">${esc(r.lab)}</span>` +
+      r.v.map((x, k) => `<i class="${x == null ? "nd" : x < 0.1 ? "z" : ""}" style="${x != null && x >= 0.1 ? "background:" + rainCol(x) : ""}" title="${esc(r.lab)}, ${esc(dayM(new Date(G.days[k] + "T12:00:00-05:00")))}: ${x == null ? "sin dato" : d1(x) + " mm"}"></i>`).join("") +
+      `<span class="tn"><b>${n0(r.tot)}</b> mm</span></div>`).join("") + `</div></div>`;
+  $("#rcal-leg").innerHTML = `<span>Lluvia del día:</span><span><span class="sq" style="background:var(--panel);border:1px solid var(--line)"></span>0</span>` +
+    RAINBINS.map(([t, c], k) => `<span><span class="sq" style="background:${c}"></span>${f1(t)}${RAINBINS[k + 1] ? " a " + f1(RAINBINS[k + 1][0]) : " o más"} mm</span>`).join("");
+}
+// the three river stations on one axis, with each one's highest hourly flow of these days
+function renderWave(R, S) {
+  if (!R || !R.api) { $("#wave-wrap").style.display = "none"; return; }
+  const W = S.map(s => ({s, pts: s.serie.map(p => [lima(p[0]).getTime(), p[1]])})).filter(w => w.pts.length > 1);
+  const pk = W.map(w => { let b = null, bi = 0; w.pts.forEach((q, k) => { if (!b || q[1] > b[1]) { b = q; bi = k; } }); return {q: b, edge: bi < 3 || bi > w.pts.length - 3}; });
+  const ser = W.map(w => ({name: w.s.nombre, short: SSHORT[w.s.id], color: SCOL[w.s.id], pts: w.pts}));
+  legend($("#wave-leg"), ser);
+  tsChart($("#wave"), {panels: [{title: "Caudal horario · m³/s", h: 240, series: ser, notes: pk.map(o => o.q && {x: o.q[0], v: o.q[1], text: "▲"}).filter(Boolean), fmtY: n0, fmtV: v => q1(v) + " m³/s"}],
+    xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 1.5 * 36e5, gapMs: 7 * 36e5, aria: "Caudal horario de Ñácara, Tambogrande y la ciudad sobre el mismo eje, con el pico de cada una"});
+  const first = pk[0] && pk[0].q;
+  $("#wave-kpi").innerHTML = W.map((w, k) => { const o = pk[k]; if (!o.q) return ""; const lag = k && first && !o.edge && !pk[0].edge ? (o.q[0] - first[0]) / 36e5 : null;
+    return `<span>${esc(SSHORT[w.s.id])}: pico de <b>${q1(o.q[1])} m³/s</b>, ${esc(dayS(new Date(o.q[0])))} a las ${hm(new Date(o.q[0]))}${o.edge ? " (al borde del periodo: el caudal venía bajando o sigue subiendo)" : ""}${lag != null && lag > 0 && lag < 48 ? `, ${n0(lag)} h después de Ñácara` : ""}</span>`; }).join("");
 }
 
 // ------------------------------------------------------------ verification against Piura airport
@@ -1145,7 +1268,7 @@ function tsChart(box, cfg) {
     const geo = [];
     for (const p of cfg.panels) {
       const h = p.h || 150, top = y, bot = y + h, fY = p.fmtY || n0;
-      const vals = p.series.flatMap(s => s.pts.map(q => q[1])).filter(v => v != null && isFinite(v));
+      const vals = p.series.flatMap(s => s.pts.flatMap(q => (s.kind || p.kind) === "band" ? [q[1], q[2]] : [q[1]])).filter(v => v != null && isFinite(v));
       const thr = p.thr || [], sc = p.thrScale || "all", inThr = sc === "all" ? thr : sc === "first" ? thr.slice(0, 1) : [];
       const vmax = Math.max(p.minTop || 1, ...vals.map(v => v * (p.notes ? 1.14 : 1)), ...inThr.map(t => t.v), ...(p.refs || []).map(r => r.v * 1.04));
       const hiThr = Math.max(0, ...inThr.map(t => t.v));
@@ -1170,6 +1293,11 @@ function tsChart(box, cfg) {
       if (over.length) g += `<text class="thr" x="${m.l + iw}" y="${narrow ? top + 12 : top - 9}" text-anchor="end">fuera de escala: ${esc(over.join(", "))}</text>`;
       const bars = p.series.filter(s => (s.kind || p.kind) === "bars"), ends = [];
       for (const s of p.series) {
+        if ((s.kind || p.kind) === "band") {
+          const P = s.pts.filter(q => q[1] != null && q[2] != null);
+          if (P.length > 1) g += `<path d="M${P.map(q => `${X(q[0]).toFixed(1)},${Y(q[2]).toFixed(1)}`).join("L")}L${P.slice().reverse().map(q => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join("L")}Z" style="fill:${s.color};opacity:${s.opacity || .18}"/>`;
+          continue;
+        }
         if ((s.kind || p.kind) === "bars") {
           const slot = bw ? iw * bw / (xb - xa) : 8, n = bars.length, w = Math.max(1, (slot - 2) / n), i = bars.indexOf(s);
           for (const q of s.pts) if (q[1] != null && q[1] > 0) {
@@ -1214,7 +1342,7 @@ function tsChart(box, cfg) {
       rows = rows.filter(o => Math.abs(o.q[0] - tx) <= snap);
       if (!rows.length) { leave(); return; }
       xh.setAttribute("x1", X(tx)); xh.setAttribute("x2", X(tx)); xh.style.display = "";
-      hd.innerHTML = rows.filter(o => (o.s.kind || o.G.p.kind) !== "bars").map(o => `<circle cx="${X(o.q[0])}" cy="${o.G.Y(o.q[1])}" r="5" style="fill:${o.s.color};stroke:var(--bg);stroke-width:2"/>`).join("");
+      hd.innerHTML = rows.filter(o => !["bars", "band"].includes(o.s.kind || o.G.p.kind)).map(o => `<circle cx="${X(o.q[0])}" cy="${o.G.Y(o.q[1])}" r="5" style="fill:${o.s.color};stroke:var(--bg);stroke-width:2"/>`).join("");
       tip.innerHTML = `<b>${esc((cfg.fmtTip || String)(tx))}</b>` + rows.map(o => `<br><span class="sw" style="background:${qc(o.q) || o.s.color}"></span>${esc(o.s.name)}: <b>${esc((o.s.fmtV || o.G.p.fmtV || n0)(o.q[1], o.q))}</b>`).join("");
       tip.style.display = "block";
       const bx = box.getBoundingClientRect(), left = ev.clientX - bx.left + 14;
@@ -1632,7 +1760,7 @@ function renderRadar(D) {
   { const days = (D.metar && D.metar.days) || [], t = days[days.length - 1], last = ((D.metar && D.metar.obs) || [])[0];
     const wk = [...new Map([...((D.metar && D.metar.archivo) || []), ...days].map(x => [x.d, x.mm])).entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-7).map(x => x[1]);
     if (t) setSum("s-lluvia", t.mm >= 30 ? "y" : "b", `${d1(t.mm)} mm`, (last ? `último parte: ${last.mm == null ? "sin dato" : d1(last.mm) + " mm"} a las ${hm(new Date(last.t))}` : "") + " · barras: últimos 7 días", miniBars(wk, "var(--c1)", 150, 26, 5)); }
-  for (const f of [renderGore, renderDengue, renderHealth, renderAirportCharts, initDamEvo]) { try { f(D, nowD); } catch (e) { console.error(e); } }
+  for (const f of [renderGore, renderDengue, renderHealth, renderAirportCharts, initDamEvo, renderRainCal]) { try { f(D, nowD); } catch (e) { console.error(e); } }
   try { renderRadar(D); } catch (e) { console.error(e); }
   try { renderSat(D); } catch (e) { console.error(e); }
   const fail = (sel, e) => { const el = $(sel); if (el) el.innerHTML = `<tbody><tr><td>El servicio no respondió (${esc(String(e && e.message || e))}). <button type="button" class="btn retry" onclick="refreshAll()">Reintentar</button></td></tr></tbody>`; };
@@ -1668,8 +1796,8 @@ function renderRadar(D) {
     } else svc("SENAMHI: avisos hidrológicos", false); }
   try { renderTL(D, nowD, R); } catch (e) { console.error(e); }
   try { renderRiver(R, nowD); } catch (e) { console.error(e); }
-  if (HY) { try { renderHydro(HY, nowD); } catch (e) { console.error(e); } try { renderHG(HY); } catch (e) { console.error(e); } try { renderGore(D, nowD, HY); } catch (e) { console.error(e); } }
-  else { fail("#hid-t", "SENAMHI"); $("#hg-wrap").style.display = "none"; }
+  if (HY) { try { renderHydro(HY, nowD); } catch (e) { console.error(e); } try { renderHG(HY); } catch (e) { console.error(e); } whenVisible("tcal", () => renderThrCal(HY).catch(e => { console.error(e); $("#tcal").innerHTML = `<p class="sub">No se pudo armar el calendario.</p>`; })); try { renderGore(D, nowD, HY); } catch (e) { console.error(e); } }
+  else { fail("#hid-t", "SENAMHI"); $("#hg-wrap").style.display = "none"; $("#tcal").innerHTML = `<p class="sub">El servicio del SENAMHI no respondió.</p>`; }
   try { renderFlowEvo(D, HY); } catch (e) { console.error(e); }
 })();
 </script>
