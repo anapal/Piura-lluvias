@@ -253,7 +253,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <p class="src" id="dams-src"></p>
   <details><summary>Ver como tabla</summary><div class="tw"><table class="t stack" id="dams"></table></div></details>
   <h3 class="sp">Evolución de cada presa y lluvia aguas arriba</h3>
-  <p class="sub">Agua guardada día por día desde el 1 de noviembre y, debajo, sobre el mismo eje de fechas, la lluvia en la cuenca que la alimenta.</p>
+  <p class="sub">Agua guardada día por día desde el 1 de noviembre y, debajo, sobre el mismo eje de fechas, la lluvia en la cuenca que la alimenta. Para las presas derivadoras de Los Ejidos y Sullana, que no publican volumen, se muestra el nivel del embalse y el caudal que pasa aguas abajo.</p>
   <div class="pick"><label for="dam-sel"><b>Presa</b></label><select id="dam-sel"></select></div>
   <div class="legend" id="dam-leg"></div>
   <div class="chart" id="dam-chart"><p class="sub">Cargando…</p></div>
@@ -414,7 +414,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
    <li id="n11"><strong>Satélite y radar.</strong> GOES-19 de la NOAA (dominio público), canal 13 infrarrojo, procesado por este sitio en cada actualización y dibujado sobre el mapa. Vista de satélite de <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a> (inserción pública). Radar de la Estación Científica Ramón Mugica Martínez, UDEP: imagen actual y animación de 3 horas servidas por la UDEP y reproducidas con su autorización (diciembre de 2026).</li>
    <li id="n12"><strong>Informe diario del GORE Piura.</strong> Datos hidrometeorológicos diarios del sistema Chira-Piura que publica el Gobierno Regional de Piura (servicios.regionpiura.gob.pe/datosh) en CSV, leídos cada hora por este sitio con autorización: caudal a las 7:00, promedio y máximo de las últimas 24 horas y lluvia de 24 horas por punto, cota y volumen de las presas (msnm y millones de m³). El promedio diario del GORE no es comparable con el dato horario del SENAMHI. El sitio guarda todos los informes desde el 1 de noviembre de 2026 para los gráficos de evolución; la lluvia de un día es la de las 24 horas previas a las 7:00 de ese día. Para comparar con los umbrales del SENAMHI se usa el máximo de 24 horas y la estación del SENAMHI del mismo tramo: Puente Eguiguren para el Puente Sánchez Cerro (ambos en la ciudad, aguas abajo de Los Ejidos), Puente Simón Rodríguez para el río Chira en Sullana, y la misma estación en Tambogrande, Puente Ñácara, Ardilla y El Ciruelo.</li>
    <li id="n13"><strong>Dengue.</strong> CDC-MINSA, Sala Situacional de Dengue, boletín semanal (PDF), leído con autorización cuando se publica uno nuevo. Casos confirmados y probables acumulados en el año hasta la semana epidemiológica indicada; las semanas van de domingo a sábado. El boletín sale con una o dos semanas de retraso, y las últimas semanas suben con notificaciones tardías. Las tablas por departamento del boletín son imágenes; para ese detalle se enlaza la sala. El gráfico por año usa la tabla del mismo boletín: años completos y, para el año en curso, hasta la semana del boletín.</li>
-   <li id="n14"><strong>Evolución de las presas.</strong> Volumen útil de Poechos, San Lorenzo, Tinajones y Gallito Ciego según el servicio del Observatorio del SENAMHI, que lo toma del reporte de embalses de la Autoridad Nacional del Agua (ANA). Ese servicio no responde a los servidores que actualizan este sitio, así que su navegador le pide el volumen de un día de cada dos desde el 1 de noviembre de 2026, y de los tres últimos días, y guarda en este navegador los días pasados, que no cambian; para Poechos se usa primero el volumen diario del informe del GORE Piura, que es completo, y el del SENAMHI solo en los días que falten. Lluvia aguas arriba: para Poechos, promedio de las estaciones Puente Internacional (río Macará), Ardilla y El Ciruelo (río Chira) y Paraje Grande (río Quiroz) del informe del GORE; para San Lorenzo, que recibe agua del Quiroz, Paraje Grande. Para Tinajones y Gallito Ciego no hay pluviómetros en las fuentes del sitio y se muestra la lluvia diaria estimada por los modelos de Open-Meteo en dos puntos de la cuenca alta: es una estimación, no una medición. Una presa puede bajar aunque llueva, porque su volumen también depende del agua que se suelta.</li>
+   <li id="n14"><strong>Evolución de las presas.</strong> Volumen útil de Poechos, San Lorenzo, Tinajones y Gallito Ciego según el servicio del Observatorio del SENAMHI, que lo toma del reporte de embalses de la Autoridad Nacional del Agua (ANA). Ese servicio no responde a los servidores que actualizan este sitio, así que su navegador le pide el volumen de un día de cada dos desde el 1 de noviembre de 2026, y de los tres últimos días, y guarda en este navegador los días pasados, que no cambian; para Poechos se usa primero el volumen diario del informe del GORE Piura, que es completo, y el del SENAMHI solo en los días que falten. Lluvia aguas arriba: para Poechos, promedio de las estaciones Puente Internacional (río Macará), Ardilla y El Ciruelo (río Chira) y Paraje Grande (río Quiroz) del informe del GORE; para San Lorenzo, que recibe agua del Quiroz, Paraje Grande. Para Tinajones y Gallito Ciego no hay pluviómetros en las fuentes del sitio y se muestra la lluvia diaria estimada por los modelos de Open-Meteo en dos puntos de la cuenca alta: es una estimación, no una medición. Una presa puede bajar aunque llueva, porque su volumen también depende del agua que se suelta. Los Ejidos y Sullana son presas derivadoras: no se publica su volumen, así que se muestra la cota de su embalse y el caudal aguas abajo (Puente Sánchez Cerro y río Chira en Sullana) del informe del GORE, con la lluvia de Puente Ñácara y Tambogrande para Los Ejidos y de la cuenca del Chira para Sullana.</li>
   </ol>
  </div>
 </section>
@@ -1049,7 +1049,7 @@ function tsChart(box, cfg) {
   let lastW = 0;
   const draw = () => {
     const W = Math.max(300, box.clientWidth); if (Math.abs(W - lastW) < 2) return; lastW = W;
-    const narrow = W < 520, m = {l: 46, r: narrow ? 58 : 84, t: 24, b: 30}, gap = 36;
+    const narrow = W < 520, m = {l: 46, r: narrow ? 70 : 84, t: 24, b: 30}, gap = 36;
     const xs = cfg.panels.flatMap(p => p.series.flatMap(s => s.pts.filter(q => q[1] != null).map(q => q[0])));
     if (!xs.length) { holder.innerHTML = `<p class="sub">${esc(cfg.empty || "Sin datos para dibujar.")}</p>`; return; }
     const bw = cfg.barW || 0, xa = (cfg.x0 ?? Math.min(...xs)) - bw / 2, xb = (cfg.x1 ?? Math.max(...xs)) + bw / 2;
@@ -1062,11 +1062,15 @@ function tsChart(box, cfg) {
       const vals = p.series.flatMap(s => s.pts.map(q => q[1])).filter(v => v != null && isFinite(v));
       const thr = p.thr || [], sc = p.thrScale || "all", inThr = sc === "all" ? thr : sc === "first" ? thr.slice(0, 1) : [];
       const vmax = Math.max(p.minTop || 1, ...vals.map(v => v * (p.notes ? 1.14 : 1)), ...inThr.map(t => t.v), ...(p.refs || []).map(r => r.v * 1.04));
-      const st = niceStep(vmax, h < 130 ? 3 : 4), hiThr = Math.max(0, ...inThr.map(t => t.v));
-      let topV = Math.ceil(vmax / st - 1e-9) * st;
+      const hiThr = Math.max(0, ...inThr.map(t => t.v));
+      let st = niceStep(vmax, h < 130 ? 3 : 4), lo = 0, topV = Math.ceil(vmax / st - 1e-9) * st;
       if (hiThr && topV - hiThr < topV * .06) topV += st;              // room above the highest threshold for its label
-      const Y = v => bot - Math.max(0, Math.min(v, topV)) / topV * h;
-      for (let v = 0; v <= topV + 1e-9; v += st) g += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--grid)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(fY(v))}</text>`;
+      if (p.zero === false && vals.length) {                            // a water level is read against its own range, not from zero
+        const mn = Math.min(...vals), mx = Math.max(...vals);
+        st = niceStep(Math.max(mx - mn, p.minSpan || 0.5), 3); lo = Math.floor(mn / st + 1e-9) * st; topV = Math.max(lo + st, Math.ceil(mx / st - 1e-9) * st);
+      }
+      const Y = v => bot - (Math.max(lo, Math.min(v, topV)) - lo) / ((topV - lo) || 1) * h;
+      for (let v = lo; v <= topV + 1e-9; v += st) g += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--grid)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(fY(v))}</text>`;
       for (const t of ticks) g += `<line x1="${X(t)}" x2="${X(t)}" y1="${top}" y2="${bot}" style="stroke:var(--grid)"/>`;
       if (p.title) g += `<text class="ptitle" x="${m.l}" y="${top - 9}">${esc(p.title)}</text>`;
       const over = [];
@@ -1219,8 +1223,32 @@ const DAMS = [
   {code: "N_POE001", name: "Poechos", up: P_UP, flow: [["RESERVORIO POECHOS|ENTRADA", "Entra al embalse", "entra", "var(--c3)"], ["SALIDA DE RESERVORIO|TOTAL SALIDA", "Sale del embalse", "sale", "var(--c2)"]]},
   {code: "N_SAN001", name: "San Lorenzo", up: ["RÍO QUIROZ|PARAJE GRANDE"]},
   {code: "N_TIN001", name: "Tinajones", om: [[-6.62, -78.95], [-6.56, -78.65]], omName: "Santa Cruz y Chota (Cajamarca), en las cuencas del Chancay y del Chotano"},
-  {code: "N_GAL001", name: "Gallito Ciego", om: [[-7.12, -78.82], [-7.25, -78.66]], omName: "San Pablo y Magdalena (Cajamarca), en la cuenca del Jequetepeque"}
+  {code: "N_GAL001", name: "Gallito Ciego", om: [[-7.12, -78.82], [-7.25, -78.66]], omName: "San Pablo y Magdalena (Cajamarca), en la cuenca del Jequetepeque"},
+  {code: "EJIDOS", name: "Los Ejidos (derivadora, río Piura)", level: "PRESA EJIDOS|COTE EMBALSE", up: ["RÍO PIURA|PTE. ÑACARA", "RÍO PIURA|TAMBOGRANDE"],
+   flow: [["PRESA EJIDOS|PTE. SÁNCHEZ CERRO", "Pasa por el Puente Sánchez Cerro", "aguas abajo", "var(--c3)"]]},
+  {code: "SULLANA", name: "Sullana (derivadora, río Chira)", level: "PRESA SULLANA|COTA EMBALSE", up: ["PRESA SULLANA|RÍO CHIRA(SULLANA)", ...P_UP],
+   flow: [["PRESA SULLANA|RÍO CHIRA(SULLANA)", "Río Chira aguas abajo", "aguas abajo", "var(--c3)"]]}
 ];
+// diversion dams: no stored volume is published; the GORE report gives the pool level (cota) and the flow below the dam
+function renderLevelEvo(D, dam, G, box) {
+  if (!G) { box.innerHTML = `<p class="sub">El historial del informe del GORE todavía no está disponible.</p>`; $("#dam-kpi").innerHTML = ""; $("#dam-leg").innerHTML = ""; $("#dam-note").innerHTML = ""; return; }
+  const d2 = x => x.toFixed(2).replace(".", ",");
+  const lv = G.days.map(d => { const r = G.get(dam.level, d); return [noon(d), r ? (r[0] ?? r[2]) : null]; }).filter(q => q[1] != null);
+  const fs = dam.flow.map(([k, nm, sh, c]) => ({name: nm, short: sh, color: c, pts: G.days.map(d => [noon(d), gProm(G.get(k, d))]).filter(q => q[1] != null)})).filter(x => x.pts.length);
+  const rain = upRain(G, dam.up), panels = [];
+  if (lv.length) panels.push({title: "Nivel del embalse · m s. n. m.", h: 150, zero: false, series: [{name: "Nivel del embalse", color: "var(--c1)", pts: lv}], fmtY: d1, fmtV: v => d2(v) + " m"});
+  if (fs.length) panels.push({title: "Caudal promedio del día aguas abajo · m³/s", h: 130, series: fs, fmtY: n0, fmtV: v => q1(v) + " m³/s"});
+  if (rain.length) panels.push({title: "Lluvia aguas arriba · mm/día", h: 110, kind: "bars", minTop: 5, series: [{name: "Lluvia aguas arriba", color: "var(--c1)", pts: rain, fmtV: (v, q) => d1(v) + " mm" + (q && q[2] > 1 ? ` (${q[2]} estaciones)` : "")}], fmtY: f1});
+  legend($("#dam-leg"), []);
+  if (!panels.length) { box.innerHTML = `<p class="sub">El informe del GORE no trae datos de esta presa.</p>`; $("#dam-kpi").innerHTML = ""; $("#dam-note").innerHTML = ""; return; }
+  const x1 = Math.max(...panels.flatMap(p => p.series.flatMap(x => x.pts.map(q => q[0]))));
+  tsChart(box, {panels, barW: 864e5, x0: noon("2026-11-01"), x1, xTicks: dayTicks, fmtX: fmtDay, fmtTip: fmtDayL, aria: `Nivel del embalse de la presa ${dam.name}, caudal aguas abajo y lluvia aguas arriba desde el 1 de noviembre`});
+  const a = lv[0], b = lv[lv.length - 1], hiL = lv.reduce((m, q) => !m || q[1] > m[1] ? q : m, null), pk = fs[0] ? fs[0].pts.reduce((m, q) => !m || q[1] > m[1] ? q : m, null) : null, tot = rain.reduce((x, q) => x + q[1], 0);
+  $("#dam-kpi").innerHTML = (a ? `<span>Nivel del ${esc(fmtDay(a[0]))} al ${esc(fmtDay(b[0]))}: de ${d2(a[1])} a <b>${d2(b[1])} m</b> (${b[1] >= a[1] ? "+" : "−"}${d2(Math.abs(b[1] - a[1]))} m); el más alto, ${d2(hiL[1])} m el ${esc(fmtDay(hiL[0]))}</span>` : "") +
+    (pk ? `<span>Caudal aguas abajo más alto: <b>${q1(pk[1])} m³/s</b> el ${esc(fmtDay(pk[0]))} (promedio del día)</span>` : "") +
+    (rain.length ? `<span>Lluvia aguas arriba en el periodo: <b>${n0(tot)} mm</b></span>` : "");
+  $("#dam-note").innerHTML = `Nivel del embalse (cota, en metros sobre el nivel del mar) y caudal: informe diario del GORE Piura, con datos del Proyecto Especial Chira-Piura.${fn(12)} Es una presa derivadora: guarda poca agua y su nivel depende sobre todo de cómo se operan las compuertas, por eso no se expresa en porcentaje lleno; el caudal aguas abajo es lo que sigue a la crecida. Lluvia: ${dam.up.length > 1 ? "promedio de las estaciones" : "estación"} ${esc(listES(dam.up.map(k => tcase(k.split("|")[1]))))}, 24 horas hasta las 7:00. La comparación con los umbrales del SENAMHI está en el gráfico de caudal diario, más abajo.`;
+}
 const OMC = {};
 async function upModel(dam) {                             // modelled daily rain at two upstream points (Open-Meteo), complete days since 1 Nov
   if (OMC[dam.code]) return OMC[dam.code];
@@ -1252,6 +1280,7 @@ async function damHistory() {
 }
 async function renderDamEvo(D, code) {
   const box = $("#dam-chart"), dam = DAMS.find(d => d.code === code) || DAMS[0], G = goreIdx(D);
+  if (dam.level) return renderLevelEvo(D, dam, G, box);
   box.innerHTML = `<p class="sub">Consultando el volumen de cada día al SENAMHI…</p>`;
   let P = {dias: {}, util: {}};
   try { P = await damHistory(); } catch (e) { if (dam.code !== "N_POE001" || !G) throw e; }
