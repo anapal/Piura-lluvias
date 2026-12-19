@@ -1282,7 +1282,7 @@ async function renderDamEvo(D, code) {
   const v0 = vol[0], v1 = vol[vol.length - 1], tot = (rain || []).reduce((a, q) => a + q[1], 0), wet = (rain || []).reduce((a, q) => !a || q[1] > a[1] ? q : a, null);
   $("#dam-kpi").innerHTML = v0 && v1 ? `<span>Del ${esc(fmtDay(v0[0]))} al ${esc(fmtDay(v1[0]))}: <b>${v1[1] >= v0[1] ? "+" : "−"}${d1(Math.abs(v1[1] - v0[1]))} hm³</b> (de ${d1(v0[1])} a ${d1(v1[1])} hm³${util ? `, ${n0(v1[1] / util * 100)} % de la capacidad útil` : ""})</span>` +
     (rain && rain.length ? `<span>Lluvia ${dam.om ? "estimada " : ""}aguas arriba en el periodo: <b>${n0(tot)} mm</b>${wet && wet[1] >= 1 ? `; el día más lluvioso, ${esc(fmtDay(wet[0]))}, con ${d1(wet[1])} mm` : ""}</span>` : "") : "";
-  $("#dam-note").innerHTML = `Volumen útil: SENAMHI, Observatorio, con datos de la Autoridad Nacional del Agua, ${dam.code === "N_POE001" && G ? "; para Poechos se usa primero el volumen diario del informe del GORE Piura, y el del SENAMHI solo en los días que falten" : ", un día de cada dos y los tres últimos"}.${fn(14)} ${dam.flow ? "Caudal que entra y que sale: informe diario del GORE Piura. " : ""}${esc(note)}`;
+  $("#dam-note").innerHTML = `Volumen útil: SENAMHI, Observatorio, con datos de la Autoridad Nacional del Agua${dam.code === "N_POE001" && G ? "; para Poechos se usa primero el volumen diario del informe del GORE Piura, y el del SENAMHI solo en los días que falten" : ", un día de cada dos y los tres últimos"}.${fn(14)} ${dam.flow ? "Caudal que entra y que sale: informe diario del GORE Piura. " : ""}${esc(note)}`;
 }
 function initDamEvo(D) {
   const sel = $("#dam-sel"); sel.innerHTML = DAMS.map(d => `<option value="${d.code}">${esc(d.name)}</option>`).join("");
