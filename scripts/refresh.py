@@ -546,6 +546,9 @@ def epi_week(d):
     return y, (d - s).days // 7 + 1
 
 
+DENGUE_MAX_S = 180        # the bulletin is large and its server can be very slow: never hold back the river and rain data for it
+
+
 def dengue():
     """National summary of the weekly dengue room of CDC-MINSA (PDF, published about a week after the week
     closes). Permission to reuse obtained by the site owner (18 Dec 2026). The 15 MB file is downloaded only
@@ -572,20 +575,43 @@ def dengue():
     if old.get("url") == url and old.get("last_modified") == lm and old.get("por_anio"):
         check("dengue", "Boletín semanal", "ok", f"SE {n}, sin cambios desde la última lectura")
         return old
+
+    def keep_old(reason):
+        """Show the previous bulletin and leave the new one alone for a day, instead of downloading it again every hour."""
+        print("dengue:", reason)
+        if not old.get("casos"):
+            raise RuntimeError(reason)
+        result["carried_over"].append("dengue")
+        check("dengue", "Boletín semanal", "warn", f"{reason} (SE {n}); se muestra la SE {old['se']}")
+        return dict(old, no_leido={"url": url, "last_modified": lm, "motivo": reason,
+                                   "reintentar_utc": (NOW + dt.timedelta(hours=24)).isoformat(timespec="minutes")})
+
+    skip = old.get("no_leido") or {}
+    if skip.get("url") == url and skip.get("last_modified") == lm and NOW < dt.datetime.fromisoformat(skip["reintentar_utc"]):
+        result["carried_over"].append("dengue")
+        check("dengue", "Boletín semanal", "warn", f"{skip['motivo']} (SE {n}); se muestra la SE {old['se']}")
+        return old
     from pypdf import PdfReader
     path = os.path.join(WORK, "dengue.pdf")
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=600) as r, open(path, "wb") as f:
-        while True:
-            b = r.read(1 << 20)
-            if not b:
-                break
-            f.write(b)
+    t0 = time.monotonic()
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r, open(path, "wb") as f:
+            while True:
+                b = r.read1(1 << 16)
+                if not b:
+                    break
+                f.write(b)
+                if time.monotonic() - t0 > DENGUE_MAX_S:
+                    raise TimeoutError
+    except OSError:                                          # includes timeouts and dropped connections
+        return keep_old("el boletín nuevo no terminó de descargarse")
     rd = PdfReader(path)
     t1 = re.sub(r"\s+", " ", rd.pages[0].extract_text() or "")
     m = re.search(r"Hasta la SE (\d+) del (\d{4}), se han notificado (\d+) casos.*?se report[óo] (\d+) defunciones \((\d+) relacionadas a dengue y (\d+) en investigaci[óo]n\)", t1)
     if not m:
-        raise ValueError("no se reconoció el resumen nacional")
+        print("dengue, texto de la página 1:", t1[:1500])
+        return keep_old("no se reconoció el resumen nacional del boletín nuevo")
     out = {"url": url, "last_modified": lm, "se": int(m.group(1)), "anio": int(m.group(2)), "casos": int(m.group(3)),
            "fallecidos": int(m.group(4)), "relacionados": int(m.group(5)), "investigacion": int(m.group(6))}
     m2 = re.search(r"En el (\d{4}) en la misma semana se ha notificado (\d+) casos y la incidencia de ([\d,]+) por 100 mil hab\. Se notific[óo] (\d+) defunciones", t1)
