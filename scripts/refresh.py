@@ -816,13 +816,80 @@ def elnino():
             "sst34": [v[4] for _, v in rows], "a34": [v[5] for _, v in rows]}
 
 
+# ------------------------------------------------------------ sea surface temperature map, NOAA OISST v2.1 (advanced mode)
+OISST = "https://noaa-cdr-sea-surface-temp-optimum-interpolation-pds.s3.amazonaws.com/"
+
+
+def sstmap():
+    """Mean of the last seven daily OISST v2.1 fields minus the 1991-2020 mean for the date (sst_clim_1991_2020.npz, built
+    by sst_climatology.py), so the map uses the same base period as the CPC index. Two grids, as signed bytes in tenths
+    of a degree, north to south (-128 = land): tropical Pacific at 0.5 deg and the coast of Peru at 0.25 deg."""
+    maybe_fail("sstmap")
+    import netCDF4
+    files = {}
+    today = NOW.date()
+    for first in (today.replace(day=1), (today.replace(day=1) - dt.timedelta(days=1)).replace(day=1)):
+        with urllib.request.urlopen(OISST + "?list-type=2&prefix=data/v2.1/avhrr/%s/" % first.strftime("%Y%m"), timeout=60) as r:
+            for key in re.findall(r"<Key>([^<]+)</Key>", r.read().decode()):
+                m = re.search(r"\.(\d{8})(_preliminary)?\.nc$", key)
+                if m and (m.group(1) not in files or not m.group(2)):      # the final file replaces the preliminary one
+                    files[m.group(1)] = key
+    days = sorted(files)[-7:]
+    if len(days) < 7:
+        raise RuntimeError("menos de 7 días disponibles")
+    dates = [dt.datetime.strptime(d, "%Y%m%d").date() for d in days]
+    if (dates[-1] - dates[0]).days > 9:
+        raise RuntimeError("faltan días recientes")
+    age = (NOW.astimezone(LIMA).date() - dates[-1]).days
+    keys = [files[d].rsplit("/", 1)[-1] for d in days]
+    note = lambda: check("sstmap", "Mapa de temperatura del mar", "ok" if age <= 4 else "warn", f"7 días hasta el {dates[-1]:%d/%m/%Y}")
+    old = (prev or {}).get("sstmap") or {}
+    if old.get("archivos") == keys:
+        note()
+        return old
+    tot = None
+    for d in days:
+        with urllib.request.urlopen(OISST + files[d], timeout=120) as r:
+            ds = netCDF4.Dataset("oisst", memory=r.read())
+        if abs(float(ds["lat"][280]) + 19.875) > 1e-3 or abs(float(ds["lon"][480]) - 120.125) > 1e-3:
+            raise ValueError("la grilla de OISST cambió")
+        f = ds["sst"][0, 0, 280:440, 480:1160].astype("f8").filled(np.nan); ds.close()
+        tot = f if tot is None else tot + f
+    c = np.load(os.path.join(HERE, "sst_clim_1991_2020.npz"))["c"].astype("f8")
+    c = np.where(c == -9999, np.nan, c / 20)
+    mid = dates[3]; m15 = mid.replace(day=15)                              # monthly means interpolated to the middle day
+    oth = ((m15 + dt.timedelta(days=31)) if mid >= m15 else (m15 - dt.timedelta(days=31))).replace(day=15)
+    w = abs((mid - m15).days) / abs((oth - m15).days)
+    a = tot / 7 - (c[mid.month - 1] * (1 - w) + c[oth.month - 1] * w)
+    lat = -19.875 + .25 * np.arange(160); lon = 120.125 + .25 * np.arange(680); cw = np.cos(np.radians(lat))[:, None]
+
+    def box(s, n, west, east):
+        k = (lat[:, None] > s) & (lat[:, None] < n) & (lon > west) & (lon < east) & np.isfinite(a)
+        return round(float((a * cw)[k].sum() / (cw * np.ones(680))[k].sum()), 1)
+
+    def pack(g):
+        b = np.where(np.isfinite(g), np.clip(np.round(g * 10), -127, 127), -128).astype("i1")[::-1]
+        return base64.b64encode(b.tobytes()).decode()
+    q = a.reshape(80, 2, 340, 2); ok = np.isfinite(q).sum(axis=(1, 3))
+    half = np.where(ok >= 2, np.nansum(q, axis=(1, 3)) / np.maximum(ok, 1), np.nan)
+    valid = float(np.isfinite(a).mean())
+    if valid < .8:
+        raise ValueError("demasiadas celdas sin dato")
+    note()
+    return {"desde": dates[0].isoformat(), "hasta": dates[-1].isoformat(), "archivos": keys,
+            "a12": box(-10, 0, 270, 280), "a34": box(-5, 5, 190, 240),
+            "pacifico": {"w": 340, "h": 80, "lon0": 120, "lat1": 20, "d": .5, "b64": pack(half)},
+            "costa": {"w": 80, "h": 100, "lon0": 265, "lat1": 5, "d": .25, "b64": pack(a[:100, 580:660])}}
+
+
 LABEL = {"ecmwf": "Pronóstico ECMWF", "river": "Caudal GloFAS", "goes": "Satélite GOES-19", "udep": "Radar UDEP", "coast": "Línea de costa",
          "metar": "Lluvia medida en el aeropuerto", "senamhi_open": "Avisos del SENAMHI (servicios abiertos)",
          "metar_norte": "Aeropuertos del norte (modo avanzado)",
          "gore": "Informe diario del GORE Piura (modo avanzado)", "dengue": "Dengue, CDC-MINSA (modo avanzado)",
-         "elnino": "Índice de El Niño, NOAA (modo avanzado)"}
+         "elnino": "Índice de El Niño, NOAA (modo avanzado)",
+         "sstmap": "Mapa de temperatura del mar, NOAA (modo avanzado)"}
 for name, fn in [("ecmwf", ecmwf), ("river", glofas), ("goes", goes), ("udep", udep), ("coast", coast),
-                 ("metar", metar), ("senamhi_open", senamhi_open), ("metar_norte", metar_norte), ("gore", gore), ("elnino", elnino), ("dengue", dengue)]:
+                 ("metar", metar), ("senamhi_open", senamhi_open), ("metar_norte", metar_norte), ("gore", gore), ("elnino", elnino), ("sstmap", sstmap), ("dengue", dengue)]:
     try:
         result[name] = fn(); print("ok", name)
     except Exception as e:
