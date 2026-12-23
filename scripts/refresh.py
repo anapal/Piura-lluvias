@@ -784,12 +784,45 @@ except Exception as e:
     if "404" not in repr(e):                       # no previous site yet (first run) is not an error
         result["errors"].append("previous: %s" % repr(e)[:150])
 
+# ------------------------------------------------------------ El Niño sea surface temperature index, NOAA CPC (advanced mode)
+NINO_URL = "https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for"
+
+
+def elnino():
+    """Weekly Niño 1+2 and Niño 3.4 sea surface temperature (OISST.v2.1, anomalies against 1991-2020), published by
+    NOAA's Climate Prediction Center on Mondays. Values are kept as tenths of a degree, one per week from "inicio"."""
+    maybe_fail("elnino")
+    with urllib.request.urlopen(urllib.request.Request(NINO_URL, headers=UA), timeout=60) as r:
+        txt = r.read().decode("ascii", "replace")
+    rows = []
+    for line in txt.splitlines():
+        m = re.match(r"\s*(\d{2})([A-Z]{3})(\d{4})\s", line)
+        if not m:
+            continue
+        mon = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split().index(m.group(2)) + 1
+        v = re.findall(r"-?\d+\.\d", line[m.end():])                  # SST and anomaly run together when negative: "20.6-0.1"
+        if len(v) != 8:
+            raise ValueError("fila semanal incompleta: %r" % line[:60])
+        rows.append((dt.date(int(m.group(3)), mon, int(m.group(1))), [round(float(x) * 10) for x in v]))
+    if len(rows) < 2000 or any((b[0] - a[0]).days != 7 for a, b in zip(rows, rows[1:])):
+        raise ValueError("la serie semanal está incompleta")
+    if any(not (100 <= v[i] <= 400 and -100 <= v[i + 1] <= 100) for _, v in rows for i in (0, 4)):
+        raise ValueError("valores fuera de rango")
+    last = rows[-1][0]
+    age = (NOW.astimezone(LIMA).date() - last).days
+    check("elnino", "Índice semanal", "ok" if age <= 14 else "warn", f"última semana: centrada en el {last:%d/%m/%Y}")
+    return {"url": NINO_URL, "inicio": rows[0][0].isoformat(), "ultima": last.isoformat(),
+            "sst12": [v[0] for _, v in rows], "a12": [v[1] for _, v in rows],
+            "sst34": [v[4] for _, v in rows], "a34": [v[5] for _, v in rows]}
+
+
 LABEL = {"ecmwf": "Pronóstico ECMWF", "river": "Caudal GloFAS", "goes": "Satélite GOES-19", "udep": "Radar UDEP", "coast": "Línea de costa",
          "metar": "Lluvia medida en el aeropuerto", "senamhi_open": "Avisos del SENAMHI (servicios abiertos)",
          "metar_norte": "Aeropuertos del norte (modo avanzado)",
-         "gore": "Informe diario del GORE Piura (modo avanzado)", "dengue": "Dengue, CDC-MINSA (modo avanzado)"}
+         "gore": "Informe diario del GORE Piura (modo avanzado)", "dengue": "Dengue, CDC-MINSA (modo avanzado)",
+         "elnino": "Índice de El Niño, NOAA (modo avanzado)"}
 for name, fn in [("ecmwf", ecmwf), ("river", glofas), ("goes", goes), ("udep", udep), ("coast", coast),
-                 ("metar", metar), ("senamhi_open", senamhi_open), ("metar_norte", metar_norte), ("gore", gore), ("dengue", dengue)]:
+                 ("metar", metar), ("senamhi_open", senamhi_open), ("metar_norte", metar_norte), ("gore", gore), ("elnino", elnino), ("dengue", dengue)]:
     try:
         result[name] = fn(); print("ok", name)
     except Exception as e:
