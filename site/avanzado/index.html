@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Lluvia en Piura · modo avanzado (experimental)</title>
-<meta name="description" content="Modo avanzado en prueba: niveles de alerta observados, el río Piura de Ñácara a la ciudad, aeropuertos del norte, tres modelos de pronóstico por ciudad y verificación de modelos. Sitio informativo independiente, no oficial.">
+<meta name="description" content="Modo avanzado en prueba: niveles de alerta observados, el río Piura de Chulucanas a la ciudad, aeropuertos del norte, tres modelos de pronóstico por ciudad y verificación de modelos. Sitio informativo independiente, no oficial.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../hoy/leaflet.css">
@@ -261,10 +261,10 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
 
 <section class="band" id="rio" aria-labelledby="h-rio">
  <div class="wrap">
-  <h2 id="h-rio">Caudal del río Piura entre Ñácara y la ciudad</h2>
+  <h2 id="h-rio">Caudal del río Piura entre Chulucanas y la ciudad de Piura</h2>
   <p class="lede">Caudal en las tres estaciones del SENAMHI en el curso medio y bajo del río, en el orden en que pasa el agua, con el tiempo que tardó en llegar de una a otra en las crecidas de diciembre.<sup class="fn"><a href="#n2">2</a></sup></p>
   <div class="prof" id="prof"></div>
-  <div id="map" role="img" aria-label="Mapa del río Piura con las estaciones de Ñácara, Tambogrande y Puente Eguiguren"></div>
+  <div id="map" role="img" aria-label="Mapa del río Piura con las estaciones de Chulucanas, Tambogrande y Piura"></div>
   <p class="note" id="map-note">Cauce: © colaboradores de OpenStreetMap (ODbL), vía MeteoPiura.<sup class="fn"><a href="#n7">7</a></sup> Color de cada estación: azul por debajo del umbral amarillo; amarillo, naranja o rojo según el umbral superado.</p>
   <h3 style="margin-top:26px">Caudal actual y umbrales de alerta</h3>
   <p class="sub">Último dato horario de cada estación (barra azul) frente a los tramos de los umbrales amarillo, naranja y rojo del SENAMHI. Cada estación tiene su propia escala.</p>
@@ -275,12 +275,12 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div class="chart" id="rio-chart"></div>
   <p class="note">«3 semanas»: máximo y promedio de cada día según el SENAMHI (el día de hoy, con los datos por hora disponibles); «4 días» y «1 día»: dato hora por hora. Un panel por estación, cada uno con su escala, sobre el mismo eje de tiempo. Las líneas de color son los umbrales amarillo, naranja y rojo del SENAMHI para esa estación. Tambogrande registra con frecuencia más caudal que la ciudad; una explicación posible es la derivación de agua hacia el valle y los canales de riego.</p>
   <div id="wave-wrap"><h3 class="sp">Propagación del caudal entre estaciones</h3>
-  <p class="sub">Caudal horario de las tres estaciones sobre un mismo eje, en el orden del flujo: Puente Ñácara, Tambogrande y Puente Eguiguren. Los triángulos indican el máximo de cada estación en el periodo.</p>
+  <p class="sub">Caudal horario de las tres estaciones sobre un mismo eje, en el orden del flujo: Chulucanas, Tambogrande y Piura. Los triángulos indican el máximo de cada estación en el periodo.</p>
   <div class="legend" id="wave-leg"></div><div class="chart" id="wave"></div>
   <div class="kpi" id="wave-kpi"></div>
-  <p class="note">Según las crecidas anteriores, el agua tarda unas 5 a 8 horas de Ñácara a Tambogrande y 5 a 6 horas de Tambogrande a la ciudad. Los picos de las tres estaciones no siempre son la misma crecida: la lluvia entre una estación y otra también suma caudal.</p></div>
+  <p class="note">Según las crecidas anteriores, el agua tarda unas 5 a 8 horas de Chulucanas a Tambogrande y 5 a 6 horas de Tambogrande a Piura. Los picos de las tres estaciones no siempre son la misma crecida: la lluvia entre una estación y otra también suma caudal.</p></div>
   <div id="resp-wrap"><h3 class="sp">Lluvia aguas arriba y caudal máximo del día siguiente en la ciudad</h3>
-  <p class="sub">Un punto por día desde el 1 de noviembre. Eje horizontal: lluvia aguas arriba (promedio de Puente Ñácara y Tambogrande). Eje vertical: caudal máximo en el Puente Sánchez Cerro al día siguiente. Las líneas horizontales son los umbrales del SENAMHI en la ciudad.</p>
+  <p class="sub">Un punto por día desde el 1 de noviembre. Eje horizontal: lluvia aguas arriba (promedio de Chulucanas y Tambogrande). Eje vertical: caudal máximo en la ciudad de Piura al día siguiente, según el informe del GORE. Las líneas horizontales son los umbrales del SENAMHI en la ciudad.</p>
   <div class="chart" id="resp"></div>
   <div class="kpi" id="resp-kpi"></div>
   <p class="note">El caudal depende también de la lluvia de los días anteriores, de la lluvia en la cuenca alta y de la operación de la presa Los Ejidos. El gráfico muestra una asociación entre ambas variables, no una relación causal. Fuente: informe diario del GORE Piura.</p></div>
@@ -523,7 +523,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <h2 id="h-notas">Notas y fuentes</h2>
   <ol class="notes">
    <li id="n1"><strong>Niveles de alerta.</strong> El nivel observado toma el nivel más alto entre: el caudal de las tres estaciones frente a los umbrales amarillo, naranja y rojo del SENAMHI (solo si la lectura tiene menos de 24 horas); los avisos hidrológicos vigentes del SENAMHI en el río Piura; y la lluvia de las últimas 24 horas en el aeropuerto de Piura (30 a 60 mm, amarillo; más de 60 mm, naranja). Solo un río sobre su umbral rojo lleva el nivel observado a rojo; la lluvia es orientativa. El nivel pronosticado corresponde a el aviso de lluvias de 24 horas del SENAMHI para la ciudad y su aviso de muy corto plazo para las próximas dos horas. Reglas adaptadas de MeteoPiura.</li>
-   <li id="n2"><strong>Caudal del río.</strong> SENAMHI, plataforma de monitoreo hidrológico (PHISIS), estaciones Puente Ñácara, Tambogrande y Puente Eguiguren, copiado a mano en cada actualización que se pide; umbrales del SENAMHI. Los tiempos de viaje se midieron entre los picos de las crecidas del 11 y del 12 al 13 de diciembre de 2026 (Ñácara a Tambogrande, 8 y 5 horas; Tambogrande a Puente Eguiguren, 6 y 5 horas). Con otra lluvia o con otro caudal pueden ser distintos.</li>
+   <li id="n2"><strong>Caudal del río.</strong> SENAMHI, plataforma de monitoreo hidrológico (PHISIS), estaciones Chulucanas (Puente Ñácara), Tambogrande y Piura (Puente Eguiguren), copiado a mano en cada actualización que se pide; umbrales del SENAMHI. Los tiempos de viaje se midieron entre los picos de las crecidas del 11 y del 12 al 13 de diciembre de 2026 (Chulucanas a Tambogrande, 8 y 5 horas; Tambogrande a Piura, 6 y 5 horas). Con otra lluvia o con otro caudal pueden ser distintos.</li>
    <li id="n3"><strong>Avisos del SENAMHI.</strong> Servicios geoespaciales de acceso libre de la IDESEP del SENAMHI: aviso de lluvias de 24 horas y aviso de muy corto plazo, leídos cada hora por este sitio. Los avisos hidrológicos vigentes en el departamento de Piura los consulta su navegador al servicio del Observatorio; si no responde, se usan los de la IDESEP de la última actualización del sitio.</li>
    <li id="n4"><strong>Aeropuertos.</strong> Partes METAR emitidos por CORPAC y difundidos por el Centro de Meteorología Aeronáutica de la NOAA (aviationweather.gov). La lluvia sale del grupo PP de cada parte (lluvia de la hora anterior). El aeropuerto de Tumbes cierra de noche: su primer parte de la mañana trae toda la lluvia de la noche, y se indica cuando ocurre. «Hoy» es desde la medianoche, hora de Lima. Humedad relativa calculada a partir de la temperatura y el punto de rocío.</li>
    <li id="n5"><strong>Pronóstico.</strong> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), modelos IFS del ECMWF (9 km), GFS de la NOAA y ICON del DWD, en combinación «seamless» de Open-Meteo. Se consulta desde su navegador al abrir la página. «Probabilidad de lluvia por parte del día»: pronósticos por conjuntos de Open-Meteo (ECMWF, 51 miembros; GFS de la NOAA, 31; ICON del DWD, 40), interpolados a la ciudad desde los cuatro puntos de malla de 0,25° que la rodean. Cada valor horario es la lluvia de la hora que termina a esa hora. Es el cálculo de la versión sencilla, aplicado a cualquiera de las ciudades de la lista.</li>
@@ -531,7 +531,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
    <li id="n7"><strong>Cauce del río.</strong> © colaboradores de OpenStreetMap, disponible bajo la Open Database License (ODbL 1.0); versión simplificada tomada del archivo data/rios_geo.json de MeteoPiura. Mapa base: © colaboradores de OpenStreetMap.</li>
    <li id="n8"><strong>MeteoPiura.</strong> Sitio de Renzo García Farfán, <a href="https://meteopiura.pages.dev/" target="_blank" rel="noopener">meteopiura.pages.dev</a>, código en <a href="https://github.com/renzo1001/meteopiura" target="_blank" rel="noopener">github.com/renzo1001/meteopiura</a>, © 2026 Renzo García Farfán, licencia MIT. De allí se adaptaron las reglas de los niveles de alerta y la idea de la verificación de modelos, y se tomó una copia simplificada del cauce del río (datos de OpenStreetMap). Sus datos no se usan. Este modo no es de MeteoPiura ni está respaldado por su autor.</li>
    <li id="n9"><strong>Servicios del SENAMHI y de la UDEP.</strong> El servicio de datos del Observatorio Nacional del Tiempo, Agua y Clima del SENAMHI (servicios.senamhi.gob.pe/api) y el de la Estación Científica Ramón Mugica Martínez de la UDEP (ecrmm.udep.edu.pe/api) son públicos, no piden clave y aceptan consultas desde otros sitios web. Su navegador los consulta directamente al abrir la página y guarda las respuestas 10 minutos para no repetir consultas. Lluvia del día del SENAMHI: de 7:00 a 7:00, con el día más reciente publicado. Lluvia ahora: milímetros en la última hora en la estación del SENAMHI más cercana a cada ciudad (se indica la distancia). UDEP: lluvia acumulada de las últimas 24 horas, en bloques de 10 minutos.</li>
-   <li id="n10"><strong>Ríos y presas.</strong> SENAMHI, Observatorio: estaciones hidrológicas de monitoreo de la Dirección Zonal 1 y sus hidrogramas horarios de caudal (m³/s) o de nivel (m), con los umbrales amarillo, naranja y rojo que publica el propio servicio. Algunos umbrales de ese servicio difieren de los de la plataforma PHISIS: Tambogrande, 500, 700 y 1 200 m³/s frente a 760, 1 100 y 1 600; Puente Ñácara, 500, 800 y 1 100 frente a 647, 830 y 1 100. Aquí se usan los del servicio cuando sus datos están disponibles. Presas: porcentaje del volumen útil y su cambio, según el mismo servicio; la marca «hace un año» es el volumen del mismo día de 2025 que da el servicio. Los gráficos dibujan los tres umbrales; con «Ajustada al caudal», la escala llega solo hasta el umbral amarillo y los superiores se anotan como fuera de escala.</li>
+   <li id="n10"><strong>Ríos y presas.</strong> Las estaciones ubicadas en un puente se nombran por su localidad: Piura (Puente Eguiguren en el SENAMHI y Puente Sánchez Cerro en el informe del GORE), Chulucanas (Puente Ñácara), Amotape (Puente Simón Rodríguez) y La Tina (Puente Internacional Macará, en la frontera con el Ecuador). SENAMHI, Observatorio: estaciones hidrológicas de monitoreo de la Dirección Zonal 1 y sus hidrogramas horarios de caudal (m³/s) o de nivel (m), con los umbrales amarillo, naranja y rojo que publica el propio servicio. Algunos umbrales de ese servicio difieren de los de la plataforma PHISIS: Tambogrande, 500, 700 y 1 200 m³/s frente a 760, 1 100 y 1 600; Chulucanas, 500, 800 y 1 100 frente a 647, 830 y 1 100. Aquí se usan los del servicio cuando sus datos están disponibles. Presas: porcentaje del volumen útil y su cambio, según el mismo servicio; la marca «hace un año» es el volumen del mismo día de 2025 que da el servicio. Los gráficos dibujan los tres umbrales; con «Ajustada al caudal», la escala llega solo hasta el umbral amarillo y los superiores se anotan como fuera de escala.</li>
    <li id="n11"><strong>Satélite y radar.</strong> GOES-19 de la NOAA (dominio público), canal 13 infrarrojo, procesado por este sitio en cada actualización y dibujado sobre el mapa. Vista de satélite de <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a> (inserción pública). Radar de la Estación Científica Ramón Mugica Martínez, UDEP: imagen actual y animación de 3 horas servidas por la UDEP y reproducidas con su autorización (diciembre de 2026).</li>
    <li id="n12"><strong>Informe diario del GORE Piura.</strong> Datos hidrometeorológicos diarios del sistema Chira-Piura que publica el Gobierno Regional de Piura (servicios.regionpiura.gob.pe/datosh) en CSV, leídos cada hora por este sitio con autorización: caudal a las 7:00, promedio y máximo de las últimas 24 horas y lluvia de 24 horas por punto, cota y volumen de las presas (msnm y millones de m³). El promedio diario del GORE no es comparable con el dato horario del SENAMHI. El sitio guarda todos los informes desde el 1 de noviembre de 2026 para los gráficos de evolución; la lluvia de un día es la de las 24 horas previas a las 7:00 de ese día. Para comparar con los umbrales del SENAMHI se usa el máximo de 24 horas y la estación del SENAMHI del mismo tramo: Puente Eguiguren para el Puente Sánchez Cerro (ambos en la ciudad, aguas abajo de Los Ejidos), Puente Simón Rodríguez para el río Chira en Sullana, y la misma estación en Tambogrande, Puente Ñácara, Ardilla y El Ciruelo.</li>
    <li id="n13"><strong>Dengue.</strong> CDC-MINSA, Sala Situacional de Dengue, boletín semanal (PDF), leído con autorización cuando se publica uno nuevo. Casos confirmados y probables acumulados en el año hasta la semana epidemiológica indicada; las semanas van de domingo a sábado. El boletín sale con una o dos semanas de retraso, y las últimas semanas suben con notificaciones tardías. Las tablas por departamento del boletín son imágenes; para ese detalle se enlaza la sala. El gráfico por año usa la tabla del mismo boletín: años completos y, para el año en curso, hasta la semana del boletín.</li>
@@ -650,7 +650,7 @@ function renderTL(D, nowD, R) {
     have = true;
     for (const h of H) {
       const k = {1: "y", 2: "o", 3: "r"}[h.nivel] || "y", piura = /R[ÍI]O\s+PIURA/i.test(h.titulo || "");
-      const est = String(h.nom_estacion || "").toLowerCase().replace(/\bpte\.?\s/, "puente ").replace(/(^|\s)\S/g, c => c.toUpperCase());
+      const est = townOf(h.nom_estacion) || String(h.nom_estacion || "").toLowerCase().replace(/\bpte\.?\s/, "puente ").replace(/(^|\s)\S/g, c => c.toUpperCase());
       items.push({kind: "aviso", k: piura ? k : null, kShow: k, name: `aviso hidrológico N.° ${h.num_aviso} (${est})`, piura});
     }
   }
@@ -703,14 +703,14 @@ function renderTL(D, nowD, R) {
 // ------------------------------------------------------------ river
 const STXY = {eguiguren: [-5.18792, -80.625], tambogrande: [-4.9369, -80.3437], nacara: [-5.112894, -80.172974]};
 const SCOL = {nacara: "var(--c3)", tambogrande: "var(--c2)", eguiguren: "var(--c1)"};
-const SSHORT = {nacara: "Ñácara", tambogrande: "Tambogrande", eguiguren: "Ciudad"};
+const SSHORT = {nacara: "Chulucanas", tambogrande: "Tambogrande", eguiguren: "Piura"};
 function renderRiver(R, nowD) {
   if (!R) { $("#prof").innerHTML = `<p class="sub">No hay lecturas del río.</p>`; return; }
   const age = (nowD - lima(R.leido_lima)) / 36e5, S = stationsInFlowOrder(R);
-  const LEG = {"nacara>tambogrande": ["5 a 8 h", "de Ñácara a Tambogrande"], "tambogrande>eguiguren": ["5 a 6 h", "de Tambogrande a la ciudad"], "nacara>eguiguren": ["10 a 18 h", "de Ñácara a la ciudad"]};
+  const LEG = {"nacara>tambogrande": ["5 a 8 h", "de Chulucanas a Tambogrande"], "tambogrande>eguiguren": ["5 a 6 h", "de Tambogrande a Piura"], "nacara>eguiguren": ["10 a 18 h", "de Chulucanas a Piura"]};
   const leg = S.slice(1).map((s, i) => LEG[S[i].id + ">" + s.id]);
   { const e = S.find(x => x.id === "eguiguren"); if (e) { const p = e.serie[e.serie.length - 1], t = lima(p[0]), ref = e.serie.slice().reverse().find(x => (t - lima(x[0])) / 36e5 >= 2), ch = ref ? (p[1] - ref[1]) / ref[1] : 0;
-    setSum("s-rio", riverK(p[1], e.umbrales) === "g" ? "b" : riverK(p[1], e.umbrales), `${q1(p[1])} m³/s`, `${ch > 0.03 ? "subiendo" : ch < -0.03 ? "bajando" : "estable"} · ${hm(t)} · Puente Eguiguren`, sparkSVG(e.serie.map(x => [lima(x[0]).getTime(), x[1]]).filter(x => nowD - x[0] <= 48 * 36e5), "var(--c1)", 150, 28)); } }
+    setSum("s-rio", riverK(p[1], e.umbrales) === "g" ? "b" : riverK(p[1], e.umbrales), `${q1(p[1])} m³/s`, `${ch > 0.03 ? "subiendo" : ch < -0.03 ? "bajando" : "estable"} · ${hm(t)} · ciudad de Piura`, sparkSVG(e.serie.map(x => [lima(x[0]).getTime(), x[1]]).filter(x => nowD - x[0] <= 48 * 36e5), "var(--c1)", 150, 28)); } }
   $("#prof").innerHTML = S.map((s, i) => {
     const p = s.serie[s.serie.length - 1], t = lima(p[0]), q = p[1], U = s.umbrales, k = riverK(q, U);
     const ref = s.serie.slice().reverse().find(x => (t - lima(x[0])) / 36e5 >= 2), ch = ref ? (q - ref[1]) / ref[1] : 0;
@@ -968,7 +968,7 @@ function renderRainCal(D) {
   const G = goreIdx(D), el = $("#rcal");
   if (!G) { el.innerHTML = `<p class="sub">El historial del informe del GORE todavía no está disponible.</p>`; return; }
   const A = D.gore.archivo, keys = Object.keys(A.puntos || {}).filter(k => G.days.some(d => (G.get(k, d) || [])[3] != null));
-  const NM = {"PRESAEJIDOS|COTEEMBALSE": "Presa Los Ejidos", "PRESAEJIDOS|PTESANCHEZCERRO": "Puente Sánchez Cerro", "PRESASULLANA|COTAEMBALSE": "Presa Sullana", "PRESASULLANA|RIOCHIRASULLANA": "Río Chira en Sullana",
+  const NM = {"PRESAEJIDOS|COTEEMBALSE": "Presa Los Ejidos", "PRESAEJIDOS|PTESANCHEZCERRO": "Piura (dato del GORE)", "PRESASULLANA|COTAEMBALSE": "Presa Sullana", "PRESASULLANA|RIOCHIRASULLANA": "Río Chira en Sullana",
     "RESERVORIOPOECHOS|ENTRADA": "Poechos, entrada", "RESERVORIOPOECHOS|COTAREPRESA": "Poechos, represa", "SALIDADERESERVORIO|RIOCHIRAALIVIADERO": "Poechos, aliviadero", "PUNTOSDECONTROLCD|CHECKKM29900": "Canal de derivación, km 29,9", "PUNTOSDECONTROLCD|CURUMUY": "Curumuy"};
   const rows = keys.map(k => ({lab: NM[GN(k)] || tcase(k.split("|")[1]), title: tcase(k.split("|")[0]), v: G.days.map(d => (G.get(k, d) || [])[3] ?? null)}));
   const M = new Map([...((D.metar && D.metar.archivo) || []), ...((D.metar && D.metar.days) || [])].map(x => [x.d, x.n >= 20 || x.d === limaISO(new Date()) ? x.mm : null]));
@@ -992,10 +992,10 @@ function renderWave(R, S) {
   const ser = W.map(w => ({name: w.s.nombre, short: SSHORT[w.s.id], color: SCOL[w.s.id], pts: w.pts}));
   legend($("#wave-leg"), ser);
   tsChart($("#wave"), {panels: [{title: "Caudal horario · m³/s", h: 240, series: ser, notes: pk.map(o => o.q && {x: o.q[0], v: o.q[1], text: "▲"}).filter(Boolean), fmtY: n0, fmtV: v => q1(v) + " m³/s"}],
-    xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 1.5 * 36e5, gapMs: 7 * 36e5, aria: "Caudal horario de Ñácara, Tambogrande y la ciudad sobre el mismo eje, con el pico de cada una"});
+    xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 1.5 * 36e5, gapMs: 7 * 36e5, aria: "Caudal horario de Chulucanas, Tambogrande y Piura sobre el mismo eje, con el pico de cada una"});
   const first = pk[0] && pk[0].q;
   $("#wave-kpi").innerHTML = W.map((w, k) => { const o = pk[k]; if (!o.q) return ""; const lag = k && first && !o.edge && !pk[0].edge ? (o.q[0] - first[0]) / 36e5 : null;
-    return `<span>${esc(SSHORT[w.s.id])}: pico de <b>${q1(o.q[1])} m³/s</b>, ${esc(dayS(new Date(o.q[0])))} a las ${hm(new Date(o.q[0]))}${o.edge ? " (al borde del periodo: el caudal venía bajando o sigue subiendo)" : ""}${lag != null && lag > 0 && lag < 48 ? `, ${n0(lag)} h después de Ñácara` : ""}</span>`; }).join("");
+    return `<span>${esc(SSHORT[w.s.id])}: pico de <b>${q1(o.q[1])} m³/s</b>, ${esc(dayS(new Date(o.q[0])))} a las ${hm(new Date(o.q[0]))}${o.edge ? " (al borde del periodo: el caudal venía bajando o sigue subiendo)" : ""}${lag != null && lag > 0 && lag < 48 ? `, ${n0(lag)} h después de Chulucanas` : ""}</span>`; }).join("");
 }
 
 // ------------------------------------------------------------ round 3: rain clock, ridgeline, ECMWF matrix and map, river gauges, Poechos balance,
@@ -1003,9 +1003,9 @@ function renderWave(R, S) {
 let DG = null;                                       // data.json of this visit, for functions called from the forecast loader
 const PHEX = ["#ffffff", "#e3effd", "#cce3fd", "#9dc8f7", "#519ced", "#2370cd"], pIdx = n => n >= 9 ? 5 : n >= 6 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0;
 const niceCeil = (x, n = 4) => { const st = niceStep(x, n); return Math.ceil(x / st - 1e-9) * st; };
-const GNM = {"PRESAEJIDOS|COTEEMBALSE": "Presa Los Ejidos", "PRESAEJIDOS|PTESANCHEZCERRO": "Puente Sánchez Cerro", "PRESASULLANA|COTAEMBALSE": "Presa Sullana", "PRESASULLANA|RIOCHIRASULLANA": "Río Chira en Sullana",
+const GNM = {"PRESAEJIDOS|COTEEMBALSE": "Presa Los Ejidos", "PRESAEJIDOS|PTESANCHEZCERRO": "Piura (dato del GORE)", "PRESASULLANA|COTAEMBALSE": "Presa Sullana", "PRESASULLANA|RIOCHIRASULLANA": "Río Chira en Sullana",
   "RESERVORIOPOECHOS|ENTRADA": "Poechos, entrada", "SALIDADERESERVORIO|RIOCHIRAALIVIADERO": "Poechos, aliviadero", "PUNTOSDECONTROLCD|CHECKKM29900": "Canal de derivación, km 29,9", "PUNTOSDECONTROLCD|CURUMUY": "Curumuy",
-  "RIOPIURA|PTENACARA": "Puente Ñácara", "RIOPIURA|TAMBOGRANDE": "Tambogrande"};
+  "RIOPIURA|PTENACARA": "Chulucanas", "RIOPIURA|TAMBOGRANDE": "Tambogrande"};
 const gLab = k => GNM[GN(k)] || tcase(k.split("|")[1]);
 // redraw an SVG at the width of its box, and again when that width changes
 function responsive(box, draw) {
@@ -1268,7 +1268,11 @@ async function getJSON(url, ttl = 6e5) {                    // responses kept 10
 }
 const sen = (path, ttl) => getJSON(SEN + path, ttl).then(j => { if (!j || j.status === false) throw new Error((j && j.message) || "sin datos"); return j.data; });
 const isoL = ms => new Date(ms - 5 * 36e5).toISOString().slice(0, 16);   // "AAAA-MM-DDTHH:MM", Lima time
-const tcase = x => String(x || "").toLowerCase().replace(/(^|[\s(.-])(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Del|La|El|Los|Las|Y)\b/g, w => w.toLowerCase()).replace(/^./, c => c.toUpperCase());
+// stations at a bridge are shown by their town: SENAMHI's own warnings place Ñácara in Chulucanas, Eguiguren in Piura and Simón Rodríguez in Amotape
+const TOWN = [[/^(puente|pte\.?)\s+eguiguren$/i, "Piura"], [/^(puente|pte\.?)\s+[ñn][áa]cara$/i, "Chulucanas"], [/^(puente|pte\.?)\s+sim[óo]n\s+rodr[íi]guez$/i, "Amotape"],
+  [/^(puente|pte\.?)\s+int(\.|ernacional)(\s+macar[áa])?$/i, "La Tina"], [/^(puente|pte\.?)\s+s[áa]nchez\s+cerro$/i, "Piura (dato del GORE)"]];
+const townOf = x => (TOWN.find(([re]) => re.test(String(x || "").trim())) || [])[1];
+const tcase = x => townOf(x) || String(x || "").toLowerCase().replace(/(^|[\s(.-])(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Del|La|El|Los|Las|Y)\b/g, w => w.toLowerCase()).replace(/^./, c => c.toUpperCase());
 const KCODE = {2: "y", 3: "o", 4: "r"};
 function sparkSVG(pts, color, w = 130, h = 30) {
   if (!pts || pts.length < 2) return "";
@@ -1777,7 +1781,7 @@ const DAMS = [
   {code: "N_TIN001", name: "Tinajones", om: [[-6.62, -78.95], [-6.56, -78.65]], omName: "Santa Cruz y Chota (Cajamarca), en las cuencas del Chancay y del Chotano"},
   {code: "N_GAL001", name: "Gallito Ciego", om: [[-7.12, -78.82], [-7.25, -78.66]], omName: "San Pablo y Magdalena (Cajamarca), en la cuenca del Jequetepeque"},
   {code: "EJIDOS", name: "Los Ejidos (derivadora, río Piura)", level: "PRESA EJIDOS|COTE EMBALSE", up: ["RÍO PIURA|PTE. ÑACARA", "RÍO PIURA|TAMBOGRANDE"],
-   flow: [["PRESA EJIDOS|PTE. SÁNCHEZ CERRO", "Pasa por el Puente Sánchez Cerro", "aguas abajo", "var(--c3)"]]},
+   flow: [["PRESA EJIDOS|PTE. SÁNCHEZ CERRO", "Pasa por la ciudad de Piura", "aguas abajo", "var(--c3)"]]},
   {code: "SULLANA", name: "Sullana (derivadora, río Chira)", level: "PRESA SULLANA|COTA EMBALSE", up: ["PRESA SULLANA|RÍO CHIRA(SULLANA)", ...P_UP],
    flow: [["PRESA SULLANA|RÍO CHIRA(SULLANA)", "Río Chira aguas abajo", "aguas abajo", "var(--c3)"]]}
 ];
@@ -1876,14 +1880,14 @@ function initDamEvo(D) {
 }
 // flow points of the GORE report, with SENAMHI's thresholds where a SENAMHI station measures the same reach
 const FLOWPTS = [
-  {id: "ejidos", name: "Presa Los Ejidos: río Piura en el Puente Sánchez Cerro", key: "PRESA EJIDOS|PTE. SÁNCHEZ CERRO", sen: "210503", up: ["RÍO PIURA|PTE. ÑACARA", "RÍO PIURA|TAMBOGRANDE"]},
+  {id: "ejidos", name: "Presa Los Ejidos: río Piura en la ciudad de Piura", key: "PRESA EJIDOS|PTE. SÁNCHEZ CERRO", sen: "210503", up: ["RÍO PIURA|PTE. ÑACARA", "RÍO PIURA|TAMBOGRANDE"]},
   {id: "sullana", name: "Presa Sullana: río Chira en Sullana", key: "PRESA SULLANA|RÍO CHIRA(SULLANA)", sen: "47E0B1DE", up: ["PRESA SULLANA|RÍO CHIRA(SULLANA)", ...P_UP]},
   {id: "tambogrande", name: "Río Piura en Tambogrande", key: "RÍO PIURA|TAMBOGRANDE", sen: "47E0522C", up: ["RÍO PIURA|TAMBOGRANDE", "RÍO PIURA|PTE. ÑACARA"]},
-  {id: "nacara", name: "Río Piura en el Puente Ñácara", key: "RÍO PIURA|PTE. ÑACARA", sen: "47E0415A", up: ["RÍO PIURA|PTE. ÑACARA"]},
+  {id: "nacara", name: "Río Piura en Chulucanas", key: "RÍO PIURA|PTE. ÑACARA", sen: "47E0415A", up: ["RÍO PIURA|PTE. ÑACARA"]},
   {id: "poechos", name: "Río Chira: entrada a Poechos", key: "RESERVORIO POECHOS|ENTRADA", sen: null, up: P_UP},
   {id: "ciruelo", name: "Río Chira en El Ciruelo", key: "RÍO CHIRA|EL CIRUELO", sen: "47E9177A", up: P_UP},
   {id: "ardilla", name: "Río Chira en Ardilla", key: "RÍO CHIRA|ARDILLA", sen: "47E09732", up: ["RÍO CHIRA|ARDILLA", "RÍO MACARA|PUENTE INTERNACIONAL"]},
-  {id: "macara", name: "Río Macará en el Puente Internacional", key: "RÍO MACARA|PUENTE INTERNACIONAL", sen: "47E0C74E", up: ["RÍO MACARA|PUENTE INTERNACIONAL"]},
+  {id: "macara", name: "Río Macará en La Tina", key: "RÍO MACARA|PUENTE INTERNACIONAL", sen: "47E0C74E", up: ["RÍO MACARA|PUENTE INTERNACIONAL"]},
   {id: "quiroz", name: "Río Quiroz en Paraje Grande", key: "RÍO QUIROZ|PARAJE GRANDE", sen: null, up: ["RÍO QUIROZ|PARAJE GRANDE"]}
 ];
 function renderFlowEvo(D, HY) {
@@ -2162,6 +2166,7 @@ function renderRadar(D) {
   const nowD = new Date();
   let D = {};
   try { D = await fetch("../data.json?t=" + Date.now()).then(r => r.json()); } catch (e) { console.error(e); }
+  ((D && D.senamhi && D.senamhi.rio && D.senamhi.rio.estaciones) || []).forEach(s => { s.nombre = tcase(s.nombre); });
   const gen = D.generated_utc ? new Date(D.generated_utc) : null;
   $("#upd").textContent = `Piura · ${cap(fT(nowD, {weekday: "long", day: "numeric", month: "long"}))}, ${hm(nowD)} (hora de Lima)` + (gen ? ` · datos del sitio revisados a las ${hm(gen)}` : "");
   try { setupUI(); } catch (e) { console.error(e); }

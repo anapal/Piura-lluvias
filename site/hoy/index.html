@@ -156,7 +156,7 @@ details{margin-top:12px;font-size:15px}summary{cursor:pointer;font-weight:600;mi
   <details><summary>Ver el caudal ahora en la web del SENAMHI</summary>
    <ol class="steps">
     <li>Abra la <a href="https://www.senamhi.gob.pe/?p=monitoreo-hidrologico" target="_blank" rel="noopener">plataforma de monitoreo hidrológico del SENAMHI</a>.</li>
-    <li>En el mapa, elija «Dirección Zonal 01» y la estación «Puente Eguiguren» (ciudad), «Tambogrande» o «Puente Ñácara» (río arriba), y pulse el punto.</li>
+    <li>En el mapa, elija «Dirección Zonal 01» y la estación «Puente Eguiguren» (ciudad de Piura), «Tambogrande» o «Puente Ñácara» (Chulucanas, río arriba), y pulse el punto.</li>
     <li>En el gráfico, pulse «Datos Horarios» debajo de las curvas: sin ese paso solo se ven las líneas de los umbrales.</li>
    </ol>
   </details>
@@ -183,7 +183,7 @@ details{margin-top:12px;font-size:15px}summary{cursor:pointer;font-weight:600;mi
    <li id="n4"><strong>Próximas 2 horas.</strong> Aviso de lluvia a muy corto plazo del SENAMHI (nowcasting): zonas con lluvia moderada, fuerte o extrema según datos del satélite GOES-19, ahora y a 1 y 2 horas. El SENAMHI lo calcula cada 10 minutos y lo describe como un producto referencial, en etapa de calibración. Esta página toma el último análisis disponible en su revisión horaria y comprueba si alguna zona con aviso toca el área urbana de Piura, Castilla y Veintiséis de Octubre.</li>
    <li id="n5"><strong>Pronóstico por día.</strong> 122 pronósticos del ECMWF (51), la NOAA de EE. UU. (31) y el servicio meteorológico alemán DWD (40), obtenidos de Open-Meteo en el momento en que se abre la página, para los cuatro puntos de su malla más cercanos, e interpolados al centro de Piura. Lluvia en un día: 1 mm o más entre las 0:00 y las 24:00; en cada parte del día: 0,5 mm o más en esas seis horas; «hoy» cuenta solo las horas que faltan. Los modelos ven la región en cuadros de unos 25 km y pueden fallar con tormentas pequeñas.</li>
    <li id="n6"><strong>Cantidad de lluvia.</strong> «Lo más probable» es el valor central de los pronósticos que dan lluvia; «en un día malo» es el valor que solo 1 de cada 10 pronósticos supera. 1 mm de lluvia es 1 litro por metro cuadrado. Las frases sobre charcos y calles anegadas son orientativas.</li>
-   <li id="n7"><strong>Caudal del río.</strong> Caudal medido por el SENAMHI en Puente Eguiguren (ciudad) y, río arriba, en Tambogrande y Puente Ñácara, copiado a mano de su plataforma de monitoreo hidrológico, con sus umbrales amarillo, naranja y rojo. En las crecidas de diciembre de 2026, el agua tardó en llegar a la ciudad unas 5 a 6 horas desde Tambogrande y unas 10 a 18 horas desde Ñácara; en Tambogrande el caudal suele ser mayor que en la ciudad, probablemente porque parte del agua se reparte por el valle y los canales de riego antes de llegar. El dato se oculta si tiene más de 24 horas.</li>
+   <li id="n7"><strong>Caudal del río.</strong> Caudal medido por el SENAMHI en la ciudad de Piura (estación Puente Eguiguren) y, río arriba, en Tambogrande y en Chulucanas (estación Puente Ñácara), copiado a mano de su plataforma de monitoreo hidrológico, con sus umbrales amarillo, naranja y rojo. En las crecidas de diciembre de 2026, el agua tardó en llegar a la ciudad unas 5 a 6 horas desde Tambogrande y unas 10 a 18 horas desde Chulucanas; en Tambogrande el caudal suele ser mayor que en la ciudad, probablemente porque parte del agua se reparte por el valle y los canales de riego antes de llegar. El dato se oculta si tiene más de 24 horas.</li>
    <li id="n8"><strong>Sierra.</strong> Probabilidad del ECMWF de que el promedio de la cuenca alta del río Piura reciba 20 mm o más en 24 horas, de 7:00 a 7:00 como el SENAMHI. Es la misma cifra del panel técnico.</li>
    <li id="n9"><strong>Nubes de tormenta.</strong> Satélite GOES-19 de la NOAA: proporción de la zona con topes de nube más fríos que −50 °C, que suelen asociarse a tormentas. El satélite no mide lluvia.</li>
   </ol>
@@ -303,11 +303,12 @@ function renderWarnings(D, nowD) {
   else $("#hidro").innerHTML = H.slice().sort((a, b) => b.nivel - a.nivel).map(h => {
     const lvl = {1: 2, 2: 3, 3: 4}[h.nivel] || 2, [lab, cls] = LV[lvl];
     const rio = (h.titulo || "").match(/R[ÍI]O\s+([A-ZÁÉÍÓÚÑ ]+?)\s+-/i), est = title((h.nom_estacion || "").replace(/\bPTE\.?\s/i, "puente "));
-    const where = h.nom_distrito ? ` (distrito de ${title(h.nom_distrito)}, ${title(h.nom_provincia)})` : "";
+    const bridge = /^(puente|pte\.?)\s/i.test(h.nom_estacion || "") && h.nom_distrito;   // a station at a bridge is shown by its district
+    const where = bridge ? "" : h.nom_distrito ? ` (distrito de ${title(h.nom_distrito)}, ${title(h.nom_provincia)})` : "";
     // fecha_hora is UTC (a 00:00Z issue on 5 Dec appeared at 19:00 on 4 Dec, Lima time)
     const fd = h.fecha_hora ? new Date(/Z$|[+-]\d\d:?\d\d$/.test(h.fecha_hora) ? h.fecha_hora : h.fecha_hora + "Z") : null;
     const fecha = fd && !isNaN(fd) ? `${dayLong(fd)} a las ${hm(fd)}` : "";
-    return `<div class="warn"><span class="lvl ${cls}">${esc(h.color_text ? cap(h.color_text.toLowerCase()) : lab)}</span><div><strong>Río ${esc(rio ? title(rio[1]) : "")}, estación ${esc(est)}${esc(where)}</strong>
+    return `<div class="warn"><span class="lvl ${cls}">${esc(h.color_text ? cap(h.color_text.toLowerCase()) : lab)}</span><div><strong>Río ${esc(rio ? title(rio[1]) : "")}${bridge ? ` en ${/^piura$/i.test(h.nom_distrito) ? "la ciudad de Piura" : esc(title(h.nom_distrito))}` : `, estación ${esc(est)}${esc(where)}`}</strong>
       <span class="sub">${esc(h.peligro_nivel || "")} ${esc(h.recomendacion_nivel || "")} Aviso N.° ${esc(h.num_aviso)}${fecha ? ", emitido el " + esc(fecha) : ""}.${fn(2)}</span></div></div>`;
   }).join("");
   if (S && S.enfen) $("#enfen").innerHTML = `Contexto: ${esc(S.enfen.estado)} (ENFEN, ${esc(S.enfen.comunicado)}, ${esc(fT(new Date(S.enfen.fecha + "T12:00:00-05:00"), {day: "numeric", month: "long"}))}).`;
@@ -447,6 +448,8 @@ function spark(serie, color) {
   const pts = v.map((y, i) => `${((t[i] - x0) / (x1 - x0) * W).toFixed(1)},${(H - 4 - y / y1 * (H - 8)).toFixed(1)}`).join(" ");
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
 }
+// stations are shown by their town; SENAMHI's warnings place Puente Ñácara in Chulucanas and Puente Eguiguren in Piura
+const PLACE = {eguiguren: "Ciudad de Piura", tambogrande: "Tambogrande, río arriba, entre Chulucanas y Piura", nacara: "Chulucanas, río arriba"};
 function renderRiver(D, nowD) {
   const R = D.senamhi && D.senamhi.rio, H = (D.senamhi_open && D.senamhi_open.hidro) || [];
   const norm = s => (s || "").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\bPTE\.?\s/, "PUENTE ").trim();
@@ -455,7 +458,7 @@ function renderRiver(D, nowD) {
   if (age > 24) { $("#rio").innerHTML = `<p class="sub">No hay una lectura reciente del caudal. Consulte la <a href="${MONITOREO}" target="_blank" rel="noopener">plataforma del SENAMHI</a>.${fn(7)}</p>`; return; }
   $("#rio").innerHTML = R.estaciones.map(s => {
     const last = s.serie[s.serie.length - 1], t = lima(last[0]), q = last[1], U = s.umbrales;
-    if ((read - t) / 36e5 > 24) return `<div class="station"><p class="sub" style="margin:0">${esc(s.nombre)}, ${esc(s.donde)}</p>
+    if ((read - t) / 36e5 > 24) return `<div class="station"><p class="sub" style="margin:0">${esc(PLACE[s.id] || s.nombre + ", " + s.donde)}</p>
      <p class="sub"><b>Sin lectura reciente.</b> La última disponible es de las ${esc(hm(t))} del ${esc(fT(t, {weekday: "long", day: "numeric"}))} (${nf(q)} m³/s) y no refleja la situación actual.${fn(7)}</p></div>`;
     const ref = s.serie.slice().reverse().find(p => (t - lima(p[0])) / 36e5 >= 2);   // trend over the last 2 to 3 hours
     const ch = ref ? (q - ref[1]) / ref[1] : 0, trend = ch > 0.03 ? "subiendo" : ch < -0.03 ? "bajando" : "estable";
@@ -463,7 +466,7 @@ function renderRiver(D, nowD) {
     const w = H.find(h => norm(h.nom_estacion) === norm(s.nombre));
     const top = U.rojo * 1.15, pct = x => Math.min(100, x / top * 100), pk = lima(s.pico.t);
     return `<div class="station">
-     <p class="sub" style="margin:0">${esc(s.nombre)}, ${esc(s.donde)}${w ? ` · <b style="color:var(--crit)">aviso ${esc((w.color_text || "").toLowerCase())} vigente</b>` : ""}</p>
+     <p class="sub" style="margin:0">${esc(PLACE[s.id] || s.nombre + ", " + s.donde)}${w ? ` · <b style="color:var(--crit)">aviso ${esc((w.color_text || "").toLowerCase())} vigente</b>` : ""}</p>
      <p class="say" style="font-size:clamp(24px,4.4vw,30px)">${nf(q)} m³/s, ${esc(trend)}</p>
      <p class="sub">Dato de las ${esc(hm(t))} del ${esc(fT(t, {weekday: "long", day: "numeric"}))}; ${esc(lvl)}.${fn(7)}</p>
      <div class="gauge" role="img" aria-label="${nf(q)} metros cúbicos por segundo; umbrales amarillo ${U.amarillo}, naranja ${U.naranja}, rojo ${U.rojo}">
@@ -473,7 +476,7 @@ function renderRiver(D, nowD) {
      ${spark(s.serie, "var(--s4)")}
      <p class="sub" style="font-size:13px">Últimas 48 horas. Máximo de los últimos días: ${nf(s.pico.q)} m³/s el ${esc(fT(pk, {weekday: "long", day: "numeric"}))} a las ${esc(hm(pk))}.</p>
     </div>`;
-  }).join("") + `<p class="sub" style="margin-top:12px">El agua tarda en llegar a la ciudad unas 5 a 6 horas desde Tambogrande y unas 10 a 18 horas desde Ñácara (crecidas de diciembre de 2026). Datos copiados a mano de la web del SENAMHI ${esc(ago(age))}; pueden no ser los más recientes.</p>`;
+  }).join("") + `<p class="sub" style="margin-top:12px">El agua tarda en llegar a la ciudad unas 5 a 6 horas desde Tambogrande y unas 10 a 18 horas desde Chulucanas (crecidas de diciembre de 2026). Datos copiados a mano de la web del SENAMHI ${esc(ago(age))}; pueden no ser los más recientes.</p>`;
 }
 function renderBasin(D, nowD) {
   const rows = ((D.ecmwf && D.ecmwf.days) || []).filter(r => new Date(r.end_lima) > nowD);
