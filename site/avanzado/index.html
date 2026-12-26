@@ -731,6 +731,8 @@ function renderRiver(R, nowD) {
   $("#prof").insertAdjacentHTML("afterend", R.api
     ? `<p class="note">Datos horarios del SENAMHI (Observatorio), consultados por su navegador a las ${hm(nowD)}, con los umbrales de ese servicio. Tiempos de viaje medidos en las crecidas del 11 al 13 de diciembre.${fn(10)}</p>`
     : `<p class="note">El servicio del SENAMHI no respondió: se muestra la lectura copiada a mano de su plataforma ${esc(ago(age))}${age > 6 ? ", que puede no reflejar la situación actual" : ""}. Tiempos de viaje medidos en las crecidas del 11 al 13 de diciembre.${fn(2)}</p>`);
+  const copies = R.estaciones.filter(s => s.copia && s.id !== "tambogrande").map(s => `${s.nombre} (${hm(lima(s.serie[s.serie.length - 1][0]))})`);
+  if (copies.length) $("#prof").insertAdjacentHTML("afterend", `<p class="note"><strong>El SENAMHI no respondió para ${esc(listES(copies))}:</strong> se muestra la última copia guardada en este sitio. <button type="button" class="btn retry" onclick="refreshAll()">Reintentar</button></p>`);
   $("#prof").insertAdjacentHTML("afterend", staleNote(R));
   // map
   whenVisible("map", () => { try {
@@ -1302,7 +1304,8 @@ async function getJSON(url, ttl = 6e5) {                    // responses kept 10
   try { const c = JSON.parse(sessionStorage.getItem(k) || "null"); if (c && Date.now() - c.t < ttl) return c.v; } catch (e) { /* storage unavailable */ }
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
   try {
-    const r = await fetch(url, {signal: ctl.signal}); if (!r.ok) throw new Error("HTTP " + r.status);
+    const r = await fetch(url, {signal: ctl.signal, cache: "no-store"});   // never the browser's own older copy
+    if (!r.ok) throw new Error("HTTP " + r.status);
     const v = await r.json();
     try { sessionStorage.setItem(k, JSON.stringify({t: Date.now(), v})); } catch (e) { /* storage full */ }
     return v;
@@ -1326,10 +1329,11 @@ const mmCell = (v, mx, lab, unit = "mm") => v == null ? `<td class="n" data-labe
 
 // hydrological stations of SENAMHI's zonal office 1 (Piura, Chira and Tumbes basins), with hourly hydrograms
 async function loadHydro() {
-  const list = await sen("hydrology/stations?product=MONITORING&zone=01");
+  const twice = path => sen(path).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => sen(path)));   // a second try before giving a station up
+  const list = await twice("hydrology/stations?product=MONITORING&zone=01").catch(() => [["210503", "PUENTE EGUIGUREN"], ["47E0415A", "PUENTE ÑACARA"]].map(([code, name]) => ({code, name, variableOption: "FLOW"})));
   const res = await Promise.allSettled(list.map(st => {
     const v = st.variableOption === "LEVEL" ? "LEVEL" : "FLOW";
-    return sen(`hydrology/stations/${encodeURIComponent(st.code)}/hydrogram?type=HOURLY&variable=${v}`).then(h => ({st, h, v}));
+    return twice(`hydrology/stations/${encodeURIComponent(st.code)}/hydrogram?type=HOURLY&variable=${v}`).then(h => ({st, h, v}));
   }));
   const HY = {};
   for (const r of res) if (r.status === "fulfilled") {
@@ -2255,6 +2259,8 @@ function renderRadar(D) {
     } else svc("SENAMHI: avisos hidrológicos", false); }
   try { renderTL(D, nowD, R); } catch (e) { console.error(e); }
   try { renderRiver(R, nowD); } catch (e) { console.error(e); }
+  { const e = R && R.estaciones.find(x => x.id === "eguiguren"), p = e && e.serie[e.serie.length - 1];
+    if (p) $("#checked").textContent += ` · último caudal en Piura: ${hm(lima(p[0]))} del ${dayS(lima(p[0]))}${R.api ? "" : " (copia del sitio; el SENAMHI no respondió)"}`; }
   if (HY) { try { renderHydro(HY, nowD); } catch (e) { console.error(e); } try { renderHG(HY); } catch (e) { console.error(e); } whenVisible("tcal", () => renderThrCal(HY).catch(e => { console.error(e); $("#tcal").innerHTML = `<p class="sub">No se pudo armar el calendario.</p>`; })); try { renderGore(D, nowD, HY); } catch (e) { console.error(e); } }
   else { fail("#hid-t", "SENAMHI"); $("#hg-wrap").style.display = "none"; $("#tcal").innerHTML = `<p class="sub">El servicio del SENAMHI no respondió.</p>`; }
   try { renderFlowEvo(D, HY); } catch (e) { console.error(e); }

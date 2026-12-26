@@ -183,7 +183,7 @@ details{margin-top:12px;font-size:15px}summary{cursor:pointer;font-weight:600;mi
    <li id="n4"><strong>Próximas 2 horas.</strong> Aviso de lluvia a muy corto plazo del SENAMHI (nowcasting): zonas con lluvia moderada, fuerte o extrema según datos del satélite GOES-19, ahora y a 1 y 2 horas. El SENAMHI lo calcula cada 10 minutos y lo describe como un producto referencial, en etapa de calibración. Esta página toma el último análisis disponible en su revisión horaria y comprueba si alguna zona con aviso toca el área urbana de Piura, Castilla y Veintiséis de Octubre.</li>
    <li id="n5"><strong>Pronóstico por día.</strong> 122 pronósticos del ECMWF (51), la NOAA de EE. UU. (31) y el servicio meteorológico alemán DWD (40), obtenidos de Open-Meteo en el momento en que se abre la página, para los cuatro puntos de su malla más cercanos, e interpolados al centro de Piura. Lluvia en un día: 1 mm o más entre las 0:00 y las 24:00; en cada parte del día: 0,5 mm o más en esas seis horas; «hoy» cuenta solo las horas que faltan. Los modelos ven la región en cuadros de unos 25 km y pueden fallar con tormentas pequeñas.</li>
    <li id="n6"><strong>Cantidad de lluvia.</strong> «Lo más probable» es el valor central de los pronósticos que dan lluvia; «en un día malo» es el valor que solo 1 de cada 10 pronósticos supera. 1 mm de lluvia es 1 litro por metro cuadrado. Las frases sobre charcos y calles anegadas son orientativas.</li>
-   <li id="n7"><strong>Caudal del río.</strong> Caudal medido por el SENAMHI en la ciudad de Piura (estación Puente Eguiguren) y, río arriba, en Tambogrande y en Chulucanas (estación Puente Ñácara), copiado a mano de su plataforma de monitoreo hidrológico, con sus umbrales amarillo, naranja y rojo. En las crecidas de diciembre de 2026, el agua tardó en llegar a la ciudad unas 5 a 6 horas desde Tambogrande y unas 10 a 18 horas desde Chulucanas; en Tambogrande el caudal suele ser mayor que en la ciudad, probablemente porque parte del agua se reparte por el valle y los canales de riego antes de llegar. El dato se oculta si tiene más de 24 horas.</li>
+   <li id="n7"><strong>Caudal del río.</strong> Caudal medido por el SENAMHI en la ciudad de Piura (estación Puente Eguiguren) y, río arriba, en Tambogrande y en Chulucanas (estación Puente Ñácara), consultado por su navegador al abrir la página (si el servicio no responde, se muestra una copia hecha a mano), con sus umbrales amarillo, naranja y rojo. En las crecidas de diciembre de 2026, el agua tardó en llegar a la ciudad unas 5 a 6 horas desde Tambogrande y unas 10 a 18 horas desde Chulucanas; en Tambogrande el caudal suele ser mayor que en la ciudad, probablemente porque parte del agua se reparte por el valle y los canales de riego antes de llegar. El dato se oculta si tiene más de 24 horas.</li>
    <li id="n8"><strong>Sierra.</strong> Probabilidad del ECMWF de que el promedio de la cuenca alta del río Piura reciba 20 mm o más en 24 horas, de 7:00 a 7:00 como el SENAMHI. Es la misma cifra del panel técnico.</li>
    <li id="n9"><strong>Nubes de tormenta.</strong> Satélite GOES-19 de la NOAA: proporción de la zona con topes de nube más fríos que −50 °C, que suelen asociarse a tormentas. El satélite no mide lluvia.</li>
   </ol>
@@ -450,6 +450,21 @@ function spark(serie, color) {
 }
 // stations are shown by their town; SENAMHI's warnings place Puente Ñácara in Chulucanas and Puente Eguiguren in Piura
 const PLACE = {eguiguren: "Ciudad de Piura", tambogrande: "Tambogrande, río arriba, entre Chulucanas y Piura", nacara: "Chulucanas, río arriba"};
+// the hourly flow, asked of SENAMHI by this browser; a station that does not answer keeps the reading copied to the site
+async function liveRiver(D) {
+  const R = D.senamhi && D.senamhi.rio; if (!R) return null;
+  const ask = async code => { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+    try { const r = await fetch(`https://servicios.senamhi.gob.pe/api/hydrology/stations/${code}/hydrogram?type=HOURLY&variable=FLOW`, {signal: ctl.signal, cache: "no-store"}); if (!r.ok) throw new Error("HTTP " + r.status);
+      const p = ((await r.json()).data.hourly || []).filter(x => x.value != null).map(x => [x.time.slice(0, 16), +x.value]); if (p.length < 3) throw new Error("sin datos"); return p; } finally { clearTimeout(tm); } };
+  const CODE = {eguiguren: "210503", nacara: "47E0415A"};
+  const est = await Promise.all(R.estaciones.map(async s => { if (!CODE[s.id]) return s;
+    try { const p = await ask(CODE[s.id]).catch(() => ask(CODE[s.id])); if (lima(p[p.length - 1][0]) < lima(s.serie[s.serie.length - 1][0])) return s;
+      const t1 = lima(p[p.length - 1][0]), pk = p.reduce((a, q) => q[1] > a[1] ? q : a);
+      return {...s, vivo: true, serie: p.filter(q => (t1 - lima(q[0])) / 36e5 <= 48), pico: {t: pk[0], q: pk[1]}}; } catch (e) { console.error(e); return s; } }));
+  const live = est.filter(s => s.vivo); if (!live.length) return null;
+  const last = live.map(s => s.serie[s.serie.length - 1][0]).sort().pop();
+  return {...D, senamhi: {...D.senamhi, rio: {...R, estaciones: est, leido_lima: last > R.leido_lima ? last : R.leido_lima, vivo: live.length}}};
+}
 function renderRiver(D, nowD) {
   const R = D.senamhi && D.senamhi.rio, H = (D.senamhi_open && D.senamhi_open.hidro) || [];
   const norm = s => (s || "").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\bPTE\.?\s/, "PUENTE ").trim();
@@ -476,7 +491,7 @@ function renderRiver(D, nowD) {
      ${spark(s.serie, "var(--s4)")}
      <p class="sub" style="font-size:13px">Últimas 48 horas. Máximo de los últimos días: ${nf(s.pico.q)} m³/s el ${esc(fT(pk, {weekday: "long", day: "numeric"}))} a las ${esc(hm(pk))}.</p>
     </div>`;
-  }).join("") + `<p class="sub" style="margin-top:12px">El agua tarda en llegar a la ciudad unas 5 a 6 horas desde Tambogrande y unas 10 a 18 horas desde Chulucanas (crecidas de diciembre de 2026). Datos copiados a mano de la web del SENAMHI ${esc(ago(age))}; pueden no ser los más recientes.</p>`;
+  }).join("") + `<p class="sub" style="margin-top:12px">El agua tarda en llegar a la ciudad unas 5 a 6 horas desde Tambogrande y unas 10 a 18 horas desde Chulucanas (crecidas de diciembre de 2026). ${R.vivo ? `Datos horarios del SENAMHI, consultados por su navegador a las ${esc(hm(nowD))}.${R.estaciones.some(s => !s.vivo && s.id !== "tambogrande") ? " Una estación no respondió y muestra la última copia del sitio." : ""}` : `El SENAMHI no respondió a su navegador: datos copiados a mano ${esc(ago(age))}; pueden no ser los más recientes.`}</p>`;
 }
 function renderBasin(D, nowD) {
   const rows = ((D.ecmwf && D.ecmwf.days) || []).filter(r => new Date(r.end_lima) > nowD);
@@ -498,6 +513,7 @@ function renderBasin(D, nowD) {
   try { renderWeek(D, nowD); } catch (e) { console.error(e); }
   try { renderNowcast(D, nowD); } catch (e) { console.error(e); }
   try { renderRiver(D, nowD); } catch (e) { console.error(e); }
+  liveRiver(D).then(L => { if (L) renderRiver(L, new Date()); }).catch(e => console.error(e));
   try { renderBasin(D, nowD); } catch (e) { console.error(e); }
   $("#foot").innerHTML = `Avisos y caudal: SENAMHI (servicios abiertos y plataforma de monitoreo). Pronóstico: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), con modelos del ECMWF, la NOAA y el DWD. Lluvia medida: aeropuerto de Piura (CORPAC), vía el Aviation Weather Center de la NOAA. Sierra: ECMWF. Satélite: GOES-19, NOAA. Mapa base: © OpenStreetMap.`;
   try {
