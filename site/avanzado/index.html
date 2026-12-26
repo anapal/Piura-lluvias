@@ -620,9 +620,15 @@ function lineChart(box, cfg) {
 const legend = (el, series) => { el.innerHTML = series.map(s => `<span><span class="sw" style="background:${s.color}"></span>${esc(s.name)}</span>`).join(""); };
 
 // ------------------------------------------------------------ semáforo
-function stationsInFlowOrder(R) {
+function stationsInFlowOrder(R, all) {
   const order = ["nacara", "tambogrande", "eguiguren"];
-  return order.map(id => R.estaciones.find(s => s.id === id)).filter(Boolean);
+  return order.map(id => R.estaciones.find(s => s.id === id)).filter(s => s && (all || !staleStation(R, s)));
+}
+// a station whose last reading is more than 24 h older than the river reading is named in a note, not drawn as current
+function staleStation(R, s) { const p = s.serie[s.serie.length - 1]; return !p || (lima(R.leido_lima) - lima(p[0])) / 36e5 > 24; }
+function staleNote(R) {
+  return R.estaciones.filter(s => staleStation(R, s)).map(s => { const p = s.serie[s.serie.length - 1], t = p && lima(p[0]);
+    return `<p class="note"><strong>${esc(s.nombre)}: sin lectura reciente.</strong> ${p ? `La última disponible es de las ${hm(t)} del ${esc(dayS(t))} (${q1(p[1])} m³/s) y no refleja la situación actual.` : ""}</p>`; }).join("");
 }
 const riverK = (q, U) => q >= U.rojo ? "r" : q >= U.naranja ? "o" : q >= U.amarillo ? "y" : "g";
 function rain24(D, nowD) {
@@ -633,7 +639,7 @@ function rain24(D, nowD) {
 function renderTL(D, nowD, R) {
   const items = [], notes = []; let have = false;
   if (R) {
-    for (const s of stationsInFlowOrder(R)) {
+    for (const s of stationsInFlowOrder(R, true)) {
       const p = s.serie[s.serie.length - 1], t = lima(p[0]), age = (nowD - t) / 36e5;
       if (age > 24) { notes.push(`${s.nombre}: el último dato es de ${ago(age)}; no entra en el nivel de alerta.`); continue; }
       have = true; items.push({kind: "rio", k: riverK(p[1], s.umbrales), name: s.nombre, v: p[1], t, src: R.api ? "SENAMHI, dato horario" : "lectura manual"});
@@ -701,7 +707,8 @@ const SSHORT = {nacara: "Ñácara", tambogrande: "Tambogrande", eguiguren: "Ciud
 function renderRiver(R, nowD) {
   if (!R) { $("#prof").innerHTML = `<p class="sub">No hay lecturas del río.</p>`; return; }
   const age = (nowD - lima(R.leido_lima)) / 36e5, S = stationsInFlowOrder(R);
-  const leg = [["5 a 8 h", "de Ñácara a Tambogrande"], ["5 a 6 h", "de Tambogrande a la ciudad"]];
+  const LEG = {"nacara>tambogrande": ["5 a 8 h", "de Ñácara a Tambogrande"], "tambogrande>eguiguren": ["5 a 6 h", "de Tambogrande a la ciudad"], "nacara>eguiguren": ["10 a 18 h", "de Ñácara a la ciudad"]};
+  const leg = S.slice(1).map((s, i) => LEG[S[i].id + ">" + s.id]);
   { const e = S.find(x => x.id === "eguiguren"); if (e) { const p = e.serie[e.serie.length - 1], t = lima(p[0]), ref = e.serie.slice().reverse().find(x => (t - lima(x[0])) / 36e5 >= 2), ch = ref ? (p[1] - ref[1]) / ref[1] : 0;
     setSum("s-rio", riverK(p[1], e.umbrales) === "g" ? "b" : riverK(p[1], e.umbrales), `${q1(p[1])} m³/s`, `${ch > 0.03 ? "subiendo" : ch < -0.03 ? "bajando" : "estable"} · ${hm(t)} · Puente Eguiguren`, sparkSVG(e.serie.map(x => [lima(x[0]).getTime(), x[1]]).filter(x => nowD - x[0] <= 48 * 36e5), "var(--c1)", 150, 28)); } }
   $("#prof").innerHTML = S.map((s, i) => {
@@ -717,6 +724,7 @@ function renderRiver(R, nowD) {
   $("#prof").insertAdjacentHTML("afterend", R.api
     ? `<p class="note">Datos horarios del SENAMHI (Observatorio), consultados por su navegador a las ${hm(nowD)}, con los umbrales de ese servicio. Tiempos de viaje medidos en las crecidas del 11 al 13 de diciembre.${fn(10)}</p>`
     : `<p class="note">El servicio del SENAMHI no respondió: se muestra la lectura copiada a mano de su plataforma ${esc(ago(age))}${age > 6 ? ", que puede no reflejar la situación actual" : ""}. Tiempos de viaje medidos en las crecidas del 11 al 13 de diciembre.${fn(2)}</p>`);
+  $("#prof").insertAdjacentHTML("afterend", staleNote(R));
   // map
   whenVisible("map", () => { try {
     if (typeof L === "undefined") throw new Error("Leaflet no cargó");
@@ -1289,12 +1297,17 @@ async function loadHydro() {
 function rioFromAPI(HY, D) {
   const ids = {nacara: "47E0415A", tambogrande: "47E0522C", eguiguren: "210503"}, man = (D.senamhi && D.senamhi.rio && D.senamhi.rio.estaciones) || [], est = [];
   for (const [id, code] of Object.entries(ids)) {
-    const h = HY && HY[code]; if (!h || h.pts.length < 2 || !h.thr || h.unit !== "m³/s") return null;
-    const m = man.find(x => x.id === id) || {}, pk = h.pts.reduce((a, p) => p[1] > a[1] ? p : a);
+    const h = HY && HY[code], m = man.find(x => x.id === id) || {};
+    if (!h || h.pts.length < 2 || !h.thr || h.unit !== "m³/s") {   // one station missing from the service does not discard the others
+      if (id === "eguiguren") return null;
+      if (m.serie) est.push({...m, code, copia: true});
+      continue;
+    }
+    const pk = h.pts.reduce((a, p) => p[1] > a[1] ? p : a);
     est.push({id, code, nombre: m.nombre || tcase(h.st.name), donde: m.donde || "", umbrales: {amarillo: h.thr.yellow, naranja: h.thr.orange, rojo: h.thr.red},
       serie: h.pts.map(p => [isoL(p[0]), p[1]]), pico: {t: isoL(pk[0]), q: pk[1]}});
   }
-  const last = Math.max(...est.map(e => lima(e.serie[e.serie.length - 1][0]).getTime()));
+  const last = Math.max(...est.filter(e => !e.copia).map(e => lima(e.serie[e.serie.length - 1][0]).getTime()));
   return {api: true, leido_lima: isoL(last), estaciones: est};
 }
 function renderHydro(HY, nowD) {
