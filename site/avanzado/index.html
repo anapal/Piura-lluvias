@@ -274,6 +274,12 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div class="legend" id="rio-leg"></div>
   <div class="chart" id="rio-chart"></div>
   <p class="note">«3 semanas»: máximo y promedio de cada día según el SENAMHI (el día de hoy, con los datos por hora disponibles); «4 días» y «1 día»: dato hora por hora. Un panel por estación, cada uno con su escala, sobre el mismo eje de tiempo. Las líneas de color son los umbrales amarillo, naranja y rojo del SENAMHI para esa estación. Tambogrande registra con frecuencia más caudal que la ciudad; una explicación posible es la derivación de agua hacia el valle y los canales de riego.</p>
+  <div id="proj-wrap"><h3 class="sp" id="proyeccion" style="scroll-margin-top:72px">Proyección indicativa del caudal en la ciudad de Piura</h3>
+  <p class="sub">El caudal de Chulucanas se desplaza 14 horas, punto medio de las 10 a 18 horas que tardó en llegar a la ciudad en las crecidas de diciembre. La proyección suma al último dato de Piura el cambio de esa serie desplazada. Las líneas de color son los tres umbrales del SENAMHI en la ciudad.<sup class="fn"><a href="#n16">16</a></sup></p>
+  <p class="note"><strong>Es una estimación de este sitio, no un pronóstico oficial.</strong> Siga los avisos del SENAMHI y las indicaciones de Defensa Civil (115).</p>
+  <div class="legend" id="proj-leg"></div><div class="chart" id="proj"></div>
+  <div class="kpi" id="proj-kpi"></div>
+  <p class="note">No incluye la lluvia nueva ni el agua que entra entre Chulucanas y la ciudad después del último dato, que pueden elevar el caudal por encima del rango. El rango refleja solo la duda sobre el tiempo de viaje.</p></div>
   <div id="wave-wrap"><h3 class="sp">Propagación del caudal entre estaciones</h3>
   <p class="sub">Caudal horario de las tres estaciones sobre un mismo eje, en el orden del flujo: Chulucanas, Tambogrande y Piura. Los triángulos indican el máximo de cada estación en el periodo.</p>
   <div class="legend" id="wave-leg"></div><div class="chart" id="wave"></div>
@@ -537,6 +543,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
    <li id="n13"><strong>Dengue.</strong> CDC-MINSA, Sala Situacional de Dengue, boletín semanal (PDF), leído con autorización cuando se publica uno nuevo. Casos confirmados y probables acumulados en el año hasta la semana epidemiológica indicada; las semanas van de domingo a sábado. El boletín sale con una o dos semanas de retraso, y las últimas semanas suben con notificaciones tardías. Las tablas por departamento del boletín son imágenes; para ese detalle se enlaza la sala. El gráfico por año usa la tabla del mismo boletín: años completos y, para el año en curso, hasta la semana del boletín.</li>
    <li id="n14"><strong>Evolución de las presas.</strong> Volumen útil de Poechos, San Lorenzo, Tinajones y Gallito Ciego según el servicio del Observatorio del SENAMHI, que lo toma del reporte de embalses de la Autoridad Nacional del Agua (ANA). Ese servicio no responde a los servidores que actualizan este sitio, así que su navegador le pide el volumen de un día de cada dos en las últimas 3 semanas, y de los cuatro últimos días, y guarda en este navegador los días pasados, que no cambian; para Poechos se usa primero el volumen diario del informe del GORE Piura, que es completo, y el del SENAMHI solo en los días que falten. Lluvia aguas arriba: para Poechos, promedio de las estaciones Puente Internacional (río Macará), Ardilla y El Ciruelo (río Chira) y Paraje Grande (río Quiroz) del informe del GORE; para San Lorenzo, que recibe agua del Quiroz, Paraje Grande. Para Tinajones y Gallito Ciego no hay pluviómetros en las fuentes del sitio y se muestra la lluvia diaria estimada por los modelos de Open-Meteo en dos puntos de la cuenca alta: es una estimación, no una medición. Una presa puede bajar aunque llueva, porque su volumen también depende del agua que se suelta. Los Ejidos y Sullana son presas derivadoras: no se publica su volumen, así que se muestra la cota de su embalse y el caudal aguas abajo (Puente Sánchez Cerro y río Chira en Sullana) del informe del GORE, con la lluvia de Puente Ñácara y Tambogrande para Los Ejidos y de la cuenca del Chira para Sullana.</li>
    <li id="n15"><strong>Índices de El Niño.</strong> NOAA, Centro de Predicción Climática (CPC), promedios semanales por región del análisis OISST.v2.1 (dominio público), archivo <a href="https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for" target="_blank" rel="noopener">wksst9120.for</a>, desde septiembre de 1981; anomalías respecto de 1991 a 2020. Niño 1+2: 0° a 10° S, 90° a 80° O. Niño 3.4: 5° N a 5° S, 170° a 120° O. Cada valor corresponde a la semana centrada en la fecha indicada. No equivalen al Índice Costero El Niño (ICEN) del ENFEN, que usa promedios de tres meses y otra climatología, por lo que aquí no se les asigna una categoría. Una anomalía alta favorece las lluvias en la costa norte, pero no determina la lluvia de un día. Mapa: promedio de los 7 días más recientes del análisis diario OISST v2.1 (los últimos días son preliminares y la NOAA puede corregirlos), menos el promedio de 1991 a 2020 que este sitio calculó con diez días de cada mes del mismo análisis. En ocho semanas de prueba entre 2023 y 2026, el promedio de cada región difirió en 0,1 °C o menos del índice del CPC. Resolución: 0,5° en el Pacífico y 0,25° (unos 28 km) en la costa; no muestra detalles junto a la orilla.</li>
+   <li id="n16"><strong>Proyección del caudal en Piura.</strong> Cálculo de este sitio con los datos horarios del SENAMHI en Puente Ñácara (Chulucanas) y Puente Eguiguren (Piura). Para cada hora futura se toma el último caudal de Piura y se le suma la diferencia entre el caudal de Chulucanas 14 horas antes de esa hora y 14 horas antes del último dato; el rango repite el cálculo con 10 a 18 horas. Llega hasta 10 horas después del último dato de Chulucanas. Aplicado a los datos del 7 al 26 de diciembre de 2026, en las horas de caudal alto el error medio fue de unos 130 m³/s a 9 horas y 150 m³/s a 12 horas; hasta 6 horas, suponer que el caudal no cambia dio un error menor. El tiempo de viaje cambia de una crecida a otra: la subida del 25 y 26 de diciembre se ajusta mejor a unas 6 horas, aunque la lluvia intensa sobre la ciudad en la noche del 25 puede explicarlo. No se dibuja si falta un dato de las últimas 6 horas en alguna de las dos estaciones.</li>
   </ol>
  </div>
 </section>
@@ -759,6 +766,7 @@ function renderRiver(R, nowD) {
       : {panels, xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 2 * 36e5, gapMs: 7 * 36e5, aria: `Caudal horario de las tres estaciones ${{"1d": "del último día", "4d": "de los últimos 4 días", "3w": "de los últimos días"}[r]}, con los umbrales de cada una`});
   };
   drawRio(); scaleSeg("rio-scale", drawRio); rangeSeg("rio-range", ["1d", "4d", "3w"], drawRio);
+  try { renderProj(S, nowD); } catch (e) { console.error(e); $("#proj-wrap").style.display = "none"; }
   try { renderWave(R, S); } catch (e) { console.error(e); }
   try { responsive($("#gauges"), w => riverBullets(S, w)); } catch (e) { console.error(e); }
 }
@@ -985,6 +993,40 @@ function renderRainCal(D) {
     RAINBINS.map(([t, c], k) => `<span><span class="sq" style="background:${c}"></span>${f1(t)}${RAINBINS[k + 1] ? " a " + f1(RAINBINS[k + 1][0]) : " o más"} mm</span>`).join("");
 }
 // the three river stations on one axis, with each one's highest hourly flow of these days
+// Piura's flow for the next hours: its last reading plus the change of Chulucanas's flow, moved by the travel time (see note 16)
+const PROJ = {mid: 14, min: 10, max: 18, fresh: 6};
+function projectFlow(up, city) {                             // [[ms, m³/s], ...] of Chulucanas and of Piura, in time order
+  const H = 36e5, now = city[city.length - 1][0], q0 = city[city.length - 1][1], lastUp = up[up.length - 1][0];
+  const at = t => { const i = up.findIndex(p => p[0] >= t); if (i < 0) return null; const b = up[i]; if (b[0] === t) return b[1]; const a = up[i - 1]; return !a || b[0] - a[0] > 3 * H ? null : a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); };
+  const run = lag => { const base = at(now - lag * H), o = []; if (base == null) return null;
+    for (let t = now; t <= lastUp + PROJ.min * H; t += H) { const v = at(t - lag * H); if (v == null) return null; o.push([t, Math.max(0, q0 + v - base)]); }
+    return o; };
+  const runs = []; for (let k = PROJ.min; k <= PROJ.max; k++) { const o = run(k); if (!o) return null; runs.push(o); }
+  const mid = runs[PROJ.mid - PROJ.min]; if (mid.length < 3) return null;
+  const top = o => o.reduce((a, p) => p[1] > a[1] ? p : a), tops = runs.map(top).sort((a, b) => a[1] - b[1]);
+  return {mid, band: mid.map((p, i) => { const v = runs.map(o => o[i][1]); return [p[0], Math.min(...v), Math.max(...v)]; }), peak: top(mid), least: tops[0], most: tops[tops.length - 1], now, q0};
+}
+function renderProj(S, nowD) {
+  const pts = id => { const s = S.find(x => x.id === id); return s ? s.serie.map(p => [lima(p[0]).getTime(), p[1]]) : []; }, up = pts("nacara"), city = pts("eguiguren"), H = 36e5;
+  const fresh = a => a.length > 2 && (nowD - a[a.length - 1][0]) / H <= PROJ.fresh, P = fresh(up) && fresh(city) ? projectFlow(up, city) : null;
+  $("#proj-leg").innerHTML = $("#proj-kpi").innerHTML = "";
+  if (!P) { $("#proj").innerHTML = `<p class="sub">No se puede calcular ahora: falta un dato reciente de Chulucanas o de la ciudad de Piura.</p>`; return; }
+  const U = S.find(x => x.id === "eguiguren").umbrales, c = "var(--c1)", cu = "var(--c3)", v = x => q1(x) + " m³/s", ten = x => n0(Math.round(x / 10) * 10), when = t => `${hm(new Date(t))} del ${esc(dayS(new Date(t)))}`;
+  const ln = (col, dash) => `<svg width="26" height="10" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" x2="25" y1="5" y2="5" style="stroke:${col};stroke-width:2.5${dash ? ";stroke-dasharray:6 4" : ""}"/></svg>`;
+  $("#proj-leg").innerHTML = `<span>${ln(c)}Piura, medido</span><span>${ln(cu)}Chulucanas, medido, ${PROJ.mid} h después</span><span>${ln(c, true)}Piura, proyectado (${PROJ.mid} h)</span><span><span class="sw" style="background:${c};opacity:.3"></span>Rango con ${PROJ.min} a ${PROJ.max} h</span>`;
+  const x0 = P.now - 30 * H, x1 = up[up.length - 1][0] + PROJ.mid * H;
+  tsChart($("#proj"), {x0, x1, vline: {t: P.now, label: "último dato"}, panels: [{title: "Caudal horario · m³/s", h: 300, thr: THR(U), fmtY: n0, fmtV: v, series: [
+      {name: "Rango de la proyección", kind: "band", color: c, pts: P.band, fmtV: (a, q) => `${ten(q[1])} a ${ten(q[2])} m³/s`},
+      {name: `Chulucanas, ${PROJ.mid} h después`, short: "Chulucanas", color: cu, pts: up.map(p => [p[0] + PROJ.mid * H, p[1]])},
+      {name: "Piura, proyectado", short: "proyección", color: c, dash: "6 4", pts: P.mid, fmtV: x => "unos " + ten(x) + " m³/s"},
+      {name: "Piura, medido", noEnd: true, color: c, width: 3, pts: city}]}],
+    xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 0.75 * H, gapMs: 7 * H,
+    aria: `Caudal medido en Piura, caudal de Chulucanas desplazado ${PROJ.mid} horas y proyección para Piura, con los umbrales amarillo, naranja y rojo. Máximo proyectado: unos ${ten(P.peak[1])} m³/s`});
+  const rises = P.peak[1] > P.q0 * 1.03;
+  $("#proj-kpi").innerHTML = `<span>Último dato en Piura: <b>${v(P.q0)}</b>, ${when(P.now)}</span>` +
+    (rises ? `<span>Máximo proyectado: <b>unos ${ten(P.peak[1])} m³/s</b>, hacia las ${when(P.peak[0])}</span>` : `<span>Con ${PROJ.mid} h de viaje, <b>no se proyecta un aumento</b> hasta las ${when(P.mid[P.mid.length - 1][0])}</span>`) +
+    `<span>Máximo según el tiempo de viaje: <b>de ${ten(P.least[1])} a ${ten(P.most[1])} m³/s</b></span>`;
+}
 function renderWave(R, S) {
   if (!R || !R.api) { $("#wave-wrap").style.display = "none"; return; }
   const W = S.map(s => ({s, pts: s.serie.map(p => [lima(p[0]).getTime(), p[1]])})).filter(w => w.pts.length > 1);
@@ -1617,11 +1659,12 @@ function tsChart(box, cfg) {
         for (const sg of segs) {
           const d = sg.map((q, i) => `${i ? "L" : "M"}${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join("");
           if (s.area && sg.length > 1) g += `<path d="M${X(sg[0][0]).toFixed(1)},${bot}${d.replace(/^M/, "L")}L${X(sg[sg.length - 1][0]).toFixed(1)},${bot}Z" style="fill:${s.color};opacity:.13"/>`;
-          g += sg.length > 1 ? `<path d="${d}" fill="none" style="stroke:${s.color};stroke-width:${s.width || 2};stroke-linejoin:round;stroke-linecap:round"/>` : `<circle cx="${X(sg[0][0])}" cy="${Y(sg[0][1])}" r="2.5" style="fill:${s.color}"/>`;
+          g += sg.length > 1 ? `<path d="${d}" fill="none" style="stroke:${s.color};stroke-width:${s.width || 2};stroke-linejoin:round;stroke-linecap:${s.dash ? `butt;stroke-dasharray:${s.dash}` : "round"}"/>` : `<circle cx="${X(sg[0][0])}" cy="${Y(sg[0][1])}" r="2.5" style="fill:${s.color}"/>`;
         }
         const e = pts[pts.length - 1];
         if (e && !s.noEnd) { g += `<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="3.5" style="fill:${s.color}"/>`; if (p.endLabels !== false) ends.push({y: Y(e[1]), x: X(e[0]), txt: p.series.length > 1 ? (s.short || s.name) : (s.fmtV || p.fmtV || n0)(e[1])}); }
       }
+      if (cfg.vline) g += `<line x1="${X(cfg.vline.t)}" x2="${X(cfg.vline.t)}" y1="${top}" y2="${bot}" style="stroke:var(--mute)"/><text class="thr" x="${X(cfg.vline.t) - 5}" y="${bot - 7}" text-anchor="end">${esc(cfg.vline.label)}</text>`;
       for (const nt of p.notes || []) g += `<text class="lab" style="font-size:11px" x="${X(nt.x)}" y="${Y(nt.v) - 6}" text-anchor="middle">${esc(nt.text)}</text>`;
       ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
       for (const e of ends) g += `<text class="lab" x="${e.x + 8}" y="${e.y + 4}">${esc(e.txt)}</text>`;
