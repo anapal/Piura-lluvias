@@ -273,7 +273,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div class="pick"><div class="seg" id="rio-range"></div><div class="seg" id="rio-scale"></div></div>
   <div class="legend" id="rio-leg"></div>
   <div class="chart" id="rio-chart"></div>
-  <p class="note">«3 semanas»: máximo y promedio de cada día según el SENAMHI; «4 días» y «1 día»: dato hora por hora. Un panel por estación, cada uno con su escala, sobre el mismo eje de tiempo. Las líneas de color son los umbrales amarillo, naranja y rojo del SENAMHI para esa estación. Tambogrande registra con frecuencia más caudal que la ciudad; una explicación posible es la derivación de agua hacia el valle y los canales de riego.</p>
+  <p class="note">«3 semanas»: máximo y promedio de cada día según el SENAMHI (el día de hoy, con los datos por hora disponibles); «4 días» y «1 día»: dato hora por hora. Un panel por estación, cada uno con su escala, sobre el mismo eje de tiempo. Las líneas de color son los umbrales amarillo, naranja y rojo del SENAMHI para esa estación. Tambogrande registra con frecuencia más caudal que la ciudad; una explicación posible es la derivación de agua hacia el valle y los canales de riego.</p>
   <div id="wave-wrap"><h3 class="sp">Propagación del caudal entre estaciones</h3>
   <p class="sub">Caudal horario de las tres estaciones sobre un mismo eje, en el orden del flujo: Puente Ñácara, Tambogrande y Puente Eguiguren. Los triángulos indican el máximo de cada estación en el periodo.</p>
   <div class="legend" id="wave-leg"></div><div class="chart" id="wave"></div>
@@ -1684,9 +1684,22 @@ function rangeSeg(id, opts, redraw) {
 // maximum, minimum and mean of each day of the hydrological year (SENAMHI's daily hydrogram), one request per station, kept for the visit
 const DAILY = {};
 function loadDaily(code, v) {
-  return DAILY[code] || (DAILY[code] = sen(`hydrology/stations/${encodeURIComponent(code)}/hydrogram?type=DAILY&variable=${v === "LEVEL" ? "LEVEL" : "FLOW"}`)
-    .then(h => (h.daily || []).filter(x => x.maximum != null || x.current != null).map(x => ({t: noon(x.date), mean: x.current, min: x.minimum, max: x.maximum ?? x.current})))
+  const q = t => sen(`hydrology/stations/${encodeURIComponent(code)}/hydrogram?type=${t}&variable=${v === "LEVEL" ? "LEVEL" : "FLOW"}`);
+  return DAILY[code] || (DAILY[code] = Promise.all([q("DAILY"), q("HOURLY").catch(() => null)])
+    .then(([h, hh]) => withHourly((h.daily || []).filter(x => x.maximum != null || x.current != null).map(x => ({t: noon(x.date), mean: x.current, min: x.minimum, max: x.maximum ?? x.current})), hh && hh.hourly))
     .catch(e => { console.error(e); return null; }));
+}
+// SENAMHI's figure for the current day covers only its first hours, so the days in the hourly series are completed with it
+function withHourly(days, hourly) {
+  const by = {}, out = new Map(days.map(d => [d.t, {...d}])), today = noon(limaISO(new Date()));
+  for (const p of hourly || []) if (p.value != null) (by[p.time.slice(0, 10)] ||= []).push(+p.value);
+  for (const [d, x] of Object.entries(by)) {
+    const t = noon(d), o = out.get(t) || {t, mean: null, min: null, max: null}, avg = x.reduce((a, b) => a + b, 0) / x.length;
+    o.max = Math.max(o.max ?? -Infinity, ...x); o.min = Math.min(o.min ?? Infinity, ...x);
+    if (t === today || x.length >= 20 || o.mean == null) o.mean = avg;      // the first day of the hourly series is partial: its published mean stays
+    out.set(t, o);
+  }
+  return [...out.values()].sort((a, b) => a.t - b.t);
 }
 const legMaxMean = `<span><span class="sw" style="background:var(--ink)"></span>máximo del día</span><span><span class="sw" style="background:${mixC("var(--ink)")}"></span>promedio del día</span>`;
 function miniBars(vals, color = "var(--c1)", w = 140, h = 26, floor = 1) {
