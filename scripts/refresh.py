@@ -695,7 +695,16 @@ def wfs(ws, layer, **kw):
          "outputFormat": "application/json", "srsName": "EPSG:4326"}
     q.update(kw)
     url = f"{IDESEP}/{ws}/ows?" + "&".join(f"{k}={urllib.parse.quote(str(v), safe=':,()-_.')}" for k, v in q.items())
-    return get_json(url, tries=3, timeout=60)
+    # after one timeout the other layers get a single short try: a full outage must not hold the update for ten minutes
+    slow = wfs.down
+    try:
+        return get_json(url, tries=1 if slow else 2, timeout=15 if slow else 40)
+    except Exception as e:
+        wfs.down = wfs.down or "timed out" in repr(e)
+        raise
+
+
+wfs.down = False
 
 
 def senamhi_open():
