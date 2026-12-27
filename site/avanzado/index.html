@@ -278,6 +278,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div id="proj-wrap"><h3 class="sp" id="proyeccion" style="scroll-margin-top:72px">Proyección indicativa del caudal en la ciudad de Piura</h3>
   <p class="sub">El caudal de Chulucanas se desplaza 14 horas, punto medio de las 10 a 18 horas que tardó en llegar a la ciudad en las crecidas de diciembre. La proyección suma al último dato de Piura el cambio de esa serie desplazada. Las líneas de color son los tres umbrales del SENAMHI en la ciudad.<sup class="fn"><a href="#n16">16</a></sup></p>
   <p class="note"><strong>Es una estimación de este sitio, no un pronóstico oficial.</strong> Siga los avisos del SENAMHI y las indicaciones de Defensa Civil (115).</p>
+  <div class="pick" id="proj-pick" style="display:none"><div class="seg" id="proj-range"></div></div>
   <div class="legend" id="proj-leg"></div><div class="chart" id="proj"></div>
   <div class="kpi" id="proj-kpi"></div>
   <p class="note" id="proj-src" role="status"></p>
@@ -717,9 +718,14 @@ const SSHORT = {nacara: "Chulucanas", tambogrande: "Tambogrande", eguiguren: "Pi
 // Tambogrande without readings: estimated from Chulucanas 7 h earlier and Piura 7 h later (note 17). The range runs from "all the water
 // that joins after Chulucanas enters below Tambogrande" to "all of it enters above". Never used for the alert level.
 const TAM = {c: 91, n: 0.87, e: 0.58, up: 200, lag: 7, hist: null, asked: false};
+function joined(R, id) {                                      // this site's hourly history completed with what the service sends now
+  const m = new Map(((TAM.hist && TAM.hist[id]) || []).map(p => [lima(p[0]).getTime(), p[1]])), x = R.estaciones.find(q => q.id === id);
+  if (x) x.serie.forEach(p => m.set(lima(p[0]).getTime(), p[1]));
+  return [...m].sort((a, b) => a[0] - b[0]);
+}
 function tamEstimate(R) {
   const H = 36e5, s = R && R.estaciones.find(x => x.id === "tambogrande"); if (!s || !TAM.hist || !staleStation(R, s)) return null;
-  const join = id => { const m = new Map((TAM.hist[id] || []).map(p => [lima(p[0]).getTime(), p[1]])), x = R.estaciones.find(q => q.id === id); if (x) x.serie.forEach(p => m.set(lima(p[0]).getTime(), p[1])); return [...m].sort((a, b) => a[0] - b[0]); };
+  const join = id => joined(R, id);
   const at = a => { let i = 0; return t => { while (i < a.length && a[i][0] < t) i++; const b = a[i], c = a[i - 1]; if (!b) return null; if (b[0] === t) return b[1]; return !c || b[0] - c[0] > 3 * H ? null : c[1] + (b[1] - c[1]) * (t - c[0]) / (b[0] - c[0]); }; };
   const T = join("tambogrande"), up = join("nacara"), city = join("eguiguren"); if (!T.length || !up.length || !city.length) return null;
   const fu = at(up), fc = at(city), pts = [], band = [];
@@ -749,7 +755,7 @@ function tamNote(M) {
     `Cuando la lluvia entra al río entre Tambogrande y la ciudad, el valor central puede ser muy alto: el 9 de diciembre habría dado cerca del doble de lo informado. No se usa para el nivel de alerta.${fn(17)}`;
   el.hidden = false;
 }
-const RIO = {S: null, map: false, pins: null};               // what the river map keeps between redraws
+const RIO = {S: null, R: null, map: false, pins: null};               // what the river map keeps between redraws
 function renderRiver(R, nowD) {
   if (!R) { $("#prof").innerHTML = `<p class="sub">No hay lecturas del río.</p>`; return; }
   const age = (nowD - lima(R.leido_lima)) / 36e5, S = stationsInFlowOrder(R);
@@ -813,7 +819,8 @@ function renderRiver(R, nowD) {
     tsChart($("#rio-chart"), daily ? {panels, x0: dayWin("3w"), x1: noon(limaISO(new Date())), xTicks: dayTicks, fmtX: fmtDay, fmtTip: fmtDayL, snap: 864e5 / 2, aria: "Caudal máximo y promedio de cada día en las tres estaciones en las últimas 3 semanas, con los umbrales de cada una"}
       : {panels, xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 2 * 36e5, gapMs: 7 * 36e5, aria: `Caudal horario de las tres estaciones ${{"1d": "del último día", "4d": "de los últimos 4 días", "3w": "de los últimos días"}[r]}, con los umbrales de cada una`});
   };
-  TAM.redraw = () => { drawRio(); renderWave(R, S); };
+  RIO.R = R;
+  TAM.redraw = () => { drawRio(); renderWave(R, S); renderProj(S, new Date()); };
   drawRio(); scaleSeg("rio-scale", drawRio); rangeSeg("rio-range", ["1d", "4d", "3w"], drawRio);
   try { renderProj(S, nowD); } catch (e) { console.error(e); $("#proj-wrap").style.display = "none"; }
   try { renderWave(R, S); } catch (e) { console.error(e); }
@@ -1110,21 +1117,37 @@ function renderProj(S, nowD, onlyIfStale) {
   const U = S.find(x => x.id === "eguiguren").umbrales, c = "var(--c1)", cu = "var(--c3)", v = x => q1(x) + " m³/s", ten = x => n0(Math.round(x / 10) * 10), when = t => `${hm(new Date(t))} del ${esc(dayS(new Date(t)))}`;
   const ln = (col, dash) => `<svg width="26" height="10" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" x2="25" y1="5" y2="5" style="stroke:${col};stroke-width:2.5${dash ? ";stroke-dasharray:6 4" : ""}"/></svg>`;
   $("#proj-leg").innerHTML = `<span>${ln(c)}Piura, medido</span><span>${ln(cu)}Chulucanas, medido, ${PROJ.mid} h después</span><span>${ln(c, true)}Piura, proyectado (${PROJ.mid} h)</span><span><span class="sw" style="background:${c};opacity:.3"></span>Rango con ${PROJ.min} a ${PROJ.max} h</span>`;
-  const x0 = P.now - 30 * H, x1 = up[up.length - 1][0] + PROJ.mid * H;
+  // Tambogrande as seen from the city: readings solid, estimate dashed, both 7 h later. Its last reading may be days old, so the chart
+  // opens from the day before it and a button returns to the last 30 hours.
+  const R = RIO.R, M = tamEstimate(R), sh = a => a.map(p => [p[0] + TAM.lag * H, ...p.slice(1)]), ct = SCOL.tambogrande;
+  const obs = R && (M || R.estaciones.some(x => x.id === "tambogrande" && !staleStation(R, x))) ? joined(R, "tambogrande") : [], tEnd = obs.length ? obs[obs.length - 1][0] + TAM.lag * H : 0;
+  const far = tEnd && tEnd < P.now - 30 * H, long = far && store.get("lp-proj") !== "30h", seg = $("#proj-range");
+  $("#proj-pick").style.display = far ? "" : "none";
+  if (far) {
+    seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Periodo de la proyección");
+    seg.innerHTML = [["obs", "Desde el último dato de Tambogrande"], ["30h", "Últimas 30 horas"]].map(([k, l]) => `<button type="button" data-p="${k}" aria-pressed="${(k === "obs") === long}">${l}</button>`).join("");
+    seg.onclick = ev => { const b = ev.target.closest("button"); if (b) { store.set("lp-proj", b.dataset.p); renderProj(S, new Date()); const n = seg.querySelector(`[data-p="${b.dataset.p}"]`); if (n) n.focus(); } };
+  }
+  const upL = R && TAM.hist ? joined(R, "nacara") : up, cityL = R && TAM.hist ? joined(R, "eguiguren") : city;
+  if (obs.length) $("#proj-leg").innerHTML += (far && !long ? "" : `<span>${ln(ct)}Tambogrande, medido, ${TAM.lag} h después</span>`) + (M ? `<span>${ln(ct, true)}Tambogrande, estimado, ${TAM.lag} h después</span>` : "");
+  const x0 = long ? tEnd - 24 * H : P.now - 30 * H, x1 = up[up.length - 1][0] + PROJ.mid * H;
   tsChart($("#proj"), {x0, x1, vline: {t: P.now, label: "último dato"}, panels: [{title: "Caudal horario · m³/s", h: 300, thr: THR(U), fmtY: n0, fmtV: v, series: [
       {name: "Rango de la proyección", kind: "band", color: c, pts: P.band, fmtV: (a, q) => `${ten(q[1])} a ${ten(q[2])} m³/s`},
-      {name: `Chulucanas, ${PROJ.mid} h después`, short: "Chulucanas", color: cu, pts: up.map(p => [p[0] + PROJ.mid * H, p[1]])},
+      {name: `Chulucanas, ${PROJ.mid} h después`, short: "Chulucanas", color: cu, pts: upL.map(p => [p[0] + PROJ.mid * H, p[1]])},
+      ...(obs.length ? [{name: `Tambogrande medido, ${TAM.lag} h después`, short: "Tambogrande", noEnd: far || !!M, color: ct, pts: sh(obs)}] : []),
+      ...(M ? [{name: `Tambogrande estimado, ${TAM.lag} h después`, noEnd: true, color: ct, dash: "3 4", pts: sh(M.pts), fmtV: x => "unos " + ten(x) + " m³/s"}] : []),
       {name: "Piura, proyectado", short: "proyección", color: c, dash: "6 4", pts: P.mid, fmtV: x => "unos " + ten(x) + " m³/s"},
-      {name: "Piura, medido", noEnd: true, color: c, width: 3, pts: city}]}],
+      {name: "Piura, medido", noEnd: true, color: c, width: 3, pts: cityL}]}],
     xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 0.75 * H, gapMs: 7 * H,
-    aria: `Caudal medido en Piura, caudal de Chulucanas desplazado ${PROJ.mid} horas y proyección para Piura, con los umbrales amarillo, naranja y rojo. Máximo proyectado: unos ${ten(P.peak[1])} m³/s`});
+    aria: `Caudal medido en Piura, caudal de Chulucanas desplazado ${PROJ.mid} horas, caudal de Tambogrande medido y estimado desplazado ${TAM.lag} horas y proyección para Piura, con los umbrales amarillo, naranja y rojo. Máximo proyectado: unos ${ten(P.peak[1])} m³/s`});
   const rises = P.peak[1] > P.q0 * 1.03;
   // the river is climbing faster than Chulucanas explains: say so rather than leave a reassuring figure alone
   const ref = city.slice().reverse().find(p => (P.now - p[0]) / H >= 3), up3 = ref && P.now - ref[0] <= 5 * H ? P.q0 - ref[1] : 0, mid3 = P.mid[Math.min(3, P.mid.length - 1)][1] - P.q0;
   const climb = up3 > P.q0 * 0.05 && mid3 < up3 / 2 ? `<span><b>Atención:</b> el caudal en Piura subió ${n0(up3)} m³/s desde las ${hm(new Date(ref[0]))}, más de lo que explica Chulucanas. Puede seguir subiendo por encima de esta proyección.</span>` : "";
   $("#proj-kpi").innerHTML = `<span>Último dato en Piura: <b>${v(P.q0)}</b>, ${when(P.now)}</span>` +
     (rises ? `<span>Máximo proyectado: <b>unos ${ten(P.peak[1])} m³/s</b>, hacia las ${when(P.peak[0])}</span>` : `<span>Con ${PROJ.mid} h de viaje, <b>no se proyecta un aumento</b> hasta las ${when(P.mid[P.mid.length - 1][0])}</span>`) +
-    `<span>Máximo según el tiempo de viaje: <b>de ${ten(P.least[1])} a ${ten(P.most[1])} m³/s</b></span>` + climb;
+    `<span>Máximo según el tiempo de viaje: <b>de ${ten(P.least[1])} a ${ten(P.most[1])} m³/s</b></span>` + climb +
+    (M ? (a => `<span>Tambogrande, estimado: unos ${ten(a[0][1])} m³/s a las ${when(a[0][0])}, con un rango posible de ${ten(a[1][1])} a ${ten(a[1][2])}. Último dato medido: ${when(obs[obs.length - 1][0])}. No entra en la proyección.${fn(17)}</span>`)([M.pts[M.pts.length - 1], M.band[M.band.length - 1]]) : "");
 }
 function renderWave(R, S) {
   if (!R || !R.api) { $("#wave-wrap").style.display = "none"; return; }
