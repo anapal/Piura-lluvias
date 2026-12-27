@@ -13,5 +13,8 @@ for e in d["rio"]["estaciones"]:
     e["serie"], e["pico"] = build(F[e["id"]]); print(e["id"], e["serie"][-1], e["pico"])
 d["rio"]["leido_lima"] = now
 json.dump(d, open(p, "w"), ensure_ascii=False, indent=2); open(p, "a").write("\n"); print("leido", now)
-H = {k: [x for x in json.load(open(f)) if x[0] >= "2026-12-05"] for k, f in F.items()}   # hourly history read by the advanced page
+# hourly history read by the advanced page, from 1 November; the part before our own files comes from the public repository
+# observatorio-rio-piura by Luis Valverde Ramos (SENAMHI data, CC BY 4.0)
+B = json.load(open("work_rio/hist_202611.json"))
+H = {k: B[k] + [x for x in json.load(open(f)) if not B[k] or x[0] > B[k][-1][0]] for k, f in F.items()}
 json.dump(H, open("site/avanzado/rio_hist.json", "w"), separators=(",", ":"))
