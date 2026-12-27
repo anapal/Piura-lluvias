@@ -1104,7 +1104,7 @@ function projStatus(R, t) {
 }
 function checkedText(R, t) {
   const p = lastOf(R, "eguiguren");
-  $("#checked").textContent = `Datos consultados a las ${hm(t)}` + (p ? ` · último caudal en Piura: ${hm(lima(p[0]))} del ${dayS(lima(p[0]))}${R.api ? "" : " (copia del sitio; el SENAMHI no respondió)"}` : "");
+  $("#checked").textContent = `Datos consultados a las ${hm(t)}` + (p ? ` · último caudal en Piura: ${hm(lima(p[0]))} del ${dayS(lima(p[0]))}${R.api ? "" : " (copia del sitio)"}` : "");
 }
 function followRiver(R, HY, D) {
   HY = HY || {};
@@ -2401,6 +2401,8 @@ function renderRadar(D) {
   loadTowns(nowD);
   loadVerification(D, nowD).catch(e => { console.error(e); $("#ver-msg").textContent = "No se pudo hacer la comprobación."; });
   try { renderTL(D, nowD, D.senamhi && D.senamhi.rio); } catch (e) { console.error(e); }   // provisional, until the hourly service answers
+  { const R0 = D.senamhi && D.senamhi.rio;                              // the river section and the projection too: an outage at SENAMHI can take a minute to give up
+    if (R0) { try { renderRiver(R0, nowD); checkedText(R0, nowD); $("#proj-src").textContent = "Lecturas copiadas en el sitio. Consultando las más recientes al SENAMHI…"; } catch (e) { console.error(e); } } }
   // river: SENAMHI's hourly service first, the manual reading if it does not answer
   const HWP = sen("hydrology/warnings").catch(() => null);
   let HY = null;
