@@ -13,3 +13,5 @@ for e in d["rio"]["estaciones"]:
     e["serie"], e["pico"] = build(F[e["id"]]); print(e["id"], e["serie"][-1], e["pico"])
 d["rio"]["leido_lima"] = now
 json.dump(d, open(p, "w"), ensure_ascii=False, indent=2); open(p, "a").write("\n"); print("leido", now)
+H = {k: [x for x in json.load(open(f)) if x[0] >= "2026-12-05"] for k, f in F.items()}   # hourly history read by the advanced page
+json.dump(H, open("site/avanzado/rio_hist.json", "w"), separators=(",", ":"))

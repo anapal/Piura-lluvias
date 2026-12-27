@@ -273,6 +273,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div class="pick"><div class="seg" id="rio-range"></div><div class="seg" id="rio-scale"></div></div>
   <div class="legend" id="rio-leg"></div>
   <div class="chart" id="rio-chart"></div>
+  <p class="note" id="tam-est" hidden></p>
   <p class="note">«3 semanas»: máximo y promedio de cada día según el SENAMHI (el día de hoy, con los datos por hora disponibles); «4 días» y «1 día»: dato hora por hora. Un panel por estación, cada uno con su escala, sobre el mismo eje de tiempo. Las líneas de color son los umbrales amarillo, naranja y rojo del SENAMHI para esa estación. Tambogrande registra con frecuencia más caudal que la ciudad; una explicación posible es la derivación de agua hacia el valle y los canales de riego.</p>
   <div id="proj-wrap"><h3 class="sp" id="proyeccion" style="scroll-margin-top:72px">Proyección indicativa del caudal en la ciudad de Piura</h3>
   <p class="sub">El caudal de Chulucanas se desplaza 14 horas, punto medio de las 10 a 18 horas que tardó en llegar a la ciudad en las crecidas de diciembre. La proyección suma al último dato de Piura el cambio de esa serie desplazada. Las líneas de color son los tres umbrales del SENAMHI en la ciudad.<sup class="fn"><a href="#n16">16</a></sup></p>
@@ -545,6 +546,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
    <li id="n14"><strong>Evolución de las presas.</strong> Volumen útil de Poechos, San Lorenzo, Tinajones y Gallito Ciego según el servicio del Observatorio del SENAMHI, que lo toma del reporte de embalses de la Autoridad Nacional del Agua (ANA). Ese servicio no responde a los servidores que actualizan este sitio, así que su navegador le pide el volumen de un día de cada dos en las últimas 3 semanas, y de los cuatro últimos días, y guarda en este navegador los días pasados, que no cambian; para Poechos se usa primero el volumen diario del informe del GORE Piura, que es completo, y el del SENAMHI solo en los días que falten. Lluvia aguas arriba: para Poechos, promedio de las estaciones Puente Internacional (río Macará), Ardilla y El Ciruelo (río Chira) y Paraje Grande (río Quiroz) del informe del GORE; para San Lorenzo, que recibe agua del Quiroz, Paraje Grande. Para Tinajones y Gallito Ciego no hay pluviómetros en las fuentes del sitio y se muestra la lluvia diaria estimada por los modelos de Open-Meteo en dos puntos de la cuenca alta: es una estimación, no una medición. Una presa puede bajar aunque llueva, porque su volumen también depende del agua que se suelta. Los Ejidos y Sullana son presas derivadoras: no se publica su volumen, así que se muestra la cota de su embalse y el caudal aguas abajo (Puente Sánchez Cerro y río Chira en Sullana) del informe del GORE, con la lluvia de Puente Ñácara y Tambogrande para Los Ejidos y de la cuenca del Chira para Sullana.</li>
    <li id="n15"><strong>Índices de El Niño.</strong> NOAA, Centro de Predicción Climática (CPC), promedios semanales por región del análisis OISST.v2.1 (dominio público), archivo <a href="https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for" target="_blank" rel="noopener">wksst9120.for</a>, desde septiembre de 1981; anomalías respecto de 1991 a 2020. Niño 1+2: 0° a 10° S, 90° a 80° O. Niño 3.4: 5° N a 5° S, 170° a 120° O. Cada valor corresponde a la semana centrada en la fecha indicada. No equivalen al Índice Costero El Niño (ICEN) del ENFEN, que usa promedios de tres meses y otra climatología, por lo que aquí no se les asigna una categoría. Una anomalía alta favorece las lluvias en la costa norte, pero no determina la lluvia de un día. Mapa: promedio de los 7 días más recientes del análisis diario OISST v2.1 (los últimos días son preliminares y la NOAA puede corregirlos), menos el promedio de 1991 a 2020 que este sitio calculó con diez días de cada mes del mismo análisis. En ocho semanas de prueba entre 2023 y 2026, el promedio de cada región difirió en 0,1 °C o menos del índice del CPC. Resolución: 0,5° en el Pacífico y 0,25° (unos 28 km) en la costa; no muestra detalles junto a la orilla.</li>
    <li id="n16"><strong>Proyección del caudal en Piura.</strong> Cálculo de este sitio con los datos horarios del SENAMHI en Puente Ñácara (Chulucanas) y Puente Eguiguren (Piura). Para cada hora futura se toma el último caudal de Piura y se le suma la diferencia entre el caudal de Chulucanas 14 horas antes de esa hora y 14 horas antes del último dato; el rango repite el cálculo con 10 a 18 horas. Llega hasta 10 horas después del último dato de Chulucanas. Aplicado a los datos del 7 al 26 de diciembre de 2026, en las horas de caudal alto el error medio fue de unos 130 m³/s a 9 horas y 150 m³/s a 12 horas; hasta 6 horas, suponer que el caudal no cambia dio un error menor. El tiempo de viaje cambia de una crecida a otra: la subida del 25 y 26 de diciembre se ajusta mejor a unas 6 horas, aunque la lluvia intensa sobre la ciudad en la noche del 25 puede explicarlo. Mientras la página está abierta se consulta a las dos estaciones cada 5 minutos y el cálculo se repite con cada lectura nueva de cualquiera de ellas; si una tiene una hora más que la otra, se usa el último dato de cada una. No se dibuja si falta un dato de las últimas 6 horas en alguna de las dos estaciones.</li>
+   <li id="n17"><strong>Caudal estimado en Tambogrande.</strong> El SENAMHI no publica esta estación desde el 22 de diciembre de 2026 a las 14:00. Estimación de este sitio: 91 + 0,87 × caudal de Chulucanas 7 horas antes + 0,58 × caudal de Piura 7 horas después, ajustada con 248 lecturas del 11 al 22 de diciembre. Al probarla en días no usados en el ajuste, el error medio fue de unos 21 m³/s, y de unos 47 cuando el caudal superaba 450. El rango va desde el caudal de Chulucanas (si toda el agua que se suma después entrara aguas abajo de Tambogrande) hasta el de Piura más 200 m³/s (si toda entrara aguas arriba); en ese periodo Tambogrande registró unos 160 m³/s más que la ciudad, y el 93 % de las lecturas quedó dentro. Dos límites importantes: el 9 y 10 de diciembre, con lluvia aguas abajo, la fórmula habría dado promedios de unos 960 y 920 m³/s frente a 470 y 660 en el informe del GORE; y desde el 26 de diciembre el caudal de Piura supera el máximo del periodo de ajuste (unos 790 m³/s). El agua de Poechos no se suma: sale casi toda por el río Chira, y el canal de derivación llevaba menos de 4 m³/s en Curumuy según el GORE (24 de diciembre).</li>
   </ol>
  </div>
 </section>
@@ -712,6 +714,41 @@ function renderTL(D, nowD, R) {
 const STXY = {eguiguren: [-5.18792, -80.625], tambogrande: [-4.9369, -80.3437], nacara: [-5.112894, -80.172974]};
 const SCOL = {nacara: "var(--c3)", tambogrande: "var(--c2)", eguiguren: "var(--c1)"};
 const SSHORT = {nacara: "Chulucanas", tambogrande: "Tambogrande", eguiguren: "Piura"};
+// Tambogrande without readings: estimated from Chulucanas 7 h earlier and Piura 7 h later (note 17). The range runs from "all the water
+// that joins after Chulucanas enters below Tambogrande" to "all of it enters above". Never used for the alert level.
+const TAM = {c: 91, n: 0.87, e: 0.58, up: 200, lag: 7, hist: null, asked: false};
+function tamEstimate(R) {
+  const H = 36e5, s = R && R.estaciones.find(x => x.id === "tambogrande"); if (!s || !TAM.hist || !staleStation(R, s)) return null;
+  const join = id => { const m = new Map((TAM.hist[id] || []).map(p => [lima(p[0]).getTime(), p[1]])), x = R.estaciones.find(q => q.id === id); if (x) x.serie.forEach(p => m.set(lima(p[0]).getTime(), p[1])); return [...m].sort((a, b) => a[0] - b[0]); };
+  const at = a => { let i = 0; return t => { while (i < a.length && a[i][0] < t) i++; const b = a[i], c = a[i - 1]; if (!b) return null; if (b[0] === t) return b[1]; return !c || b[0] - c[0] > 3 * H ? null : c[1] + (b[1] - c[1]) * (t - c[0]) / (b[0] - c[0]); }; };
+  const T = join("tambogrande"), up = join("nacara"), city = join("eguiguren"); if (!T.length || !up.length || !city.length) return null;
+  const fu = at(up), fc = at(city), pts = [], band = [];
+  for (let t = T[T.length - 1][0] + H; t <= city[city.length - 1][0] - TAM.lag * H; t += H) {
+    const n = fu(t - TAM.lag * H), e = fc(t + TAM.lag * H); if (n == null || e == null) continue;
+    const q = TAM.c + TAM.n * n + TAM.e * e; pts.push([t, q]); band.push([t, Math.min(n, q), Math.max(e + TAM.up, q)]);
+  }
+  return pts.length > 2 ? {T, pts, band, umbrales: s.umbrales} : null;
+}
+function tamPanel(M, r, x0) {                                 // hourly, or one point a day for the three weeks
+  const c = SCOL.tambogrande, base = {title: "Tambogrande · m³/s · línea discontinua: estimado", h: 118, thr: THR(M.umbrales), thrScale: store.get("lp-scale") || "all", fmtY: n0}, ten = v => n0(Math.round(v / 10) * 10);
+  const bf = (a, q) => `${ten(q[1])} a ${ten(q[2])} m³/s`, ef = v => `unos ${ten(v)} m³/s`, mf = v => q1(v) + " m³/s";
+  const day = (a, f) => { const by = new Map(); a.forEach(p => { const k = noon(limaISO(new Date(p[0]))); by.set(k, [...(by.get(k) || []), p]); }); return [...by].map(([k, v]) => [k, ...f(v)]); };
+  const avg = (v, i) => v.reduce((a, p) => a + p[i], 0) / v.length, max = v => [Math.max(...v.map(p => p[1]))];
+  const D = r === "3w", in0 = a => a.filter(p => p[0] >= x0), T = in0(M.T), P = in0(M.pts), B = in0(M.band);
+  const est = [{name: "Tambogrande, rango posible", kind: "band", color: c, pts: D ? day(B, v => [avg(v, 1), avg(v, 2)]) : B, fmtV: bf}];
+  if (D) est.push({name: "Tambogrande, promedio estimado del día", short: "estimado", color: c, dash: "6 4", pts: day(P, v => [avg(v, 1)]), fmtV: ef},
+    {name: "Tambogrande, máximo del día", noEnd: true, color: c, pts: day(T, max), fmtV: mf}, {name: "Tambogrande, promedio del día", noEnd: true, color: mixC(c), width: 1.5, pts: day(T, v => [avg(v, 1)]), fmtV: mf});
+  else { est.push({name: "Tambogrande, estimado", short: "estimado", color: c, dash: "6 4", pts: P, fmtV: ef}); if (T.length) est.push({name: "Tambogrande, medido", noEnd: true, color: c, pts: T, fmtV: mf}); }
+  return Object.assign(base, {series: est, fmtV: mf});
+}
+function tamNote(M) {
+  const el = $("#tam-est"); if (!M) { el.hidden = true; return; }
+  const a = M.pts[M.pts.length - 1], b = M.band[M.band.length - 1], ten = v => n0(Math.round(v / 10) * 10), when = t => `${hm(new Date(t))} del ${esc(dayS(new Date(t)))}`;
+  el.innerHTML = `<strong>Tambogrande, estimación de este sitio, no una medición:</strong> unos ${ten(a[1])} m³/s a las ${when(a[0])}, con un rango posible de ${ten(b[1])} a ${ten(b[2])} m³/s. ` +
+    `Se calcula con el caudal de Chulucanas 7 horas antes y el de Piura 7 horas después, por lo que termina 7 horas antes del último dato de Piura. ` +
+    `Cuando la lluvia entra al río entre Tambogrande y la ciudad, el valor central puede ser muy alto: el 9 de diciembre habría dado cerca del doble de lo informado. No se usa para el nivel de alerta.${fn(17)}`;
+  el.hidden = false;
+}
 const RIO = {S: null, map: false, pins: null};               // what the river map keeps between redraws
 function renderRiver(R, nowD) {
   if (!R) { $("#prof").innerHTML = `<p class="sub">No hay lecturas del río.</p>`; return; }
@@ -770,13 +807,20 @@ function renderRiver(R, nowD) {
       else { const all = s.serie.map(p => [lima(p[0]).getTime(), p[1]]), last = all.length ? all[all.length - 1][0] : +nowD; series = [{name: s.nombre, short: SSHORT[s.id], color: SCOL[s.id], area: true, pts: all.filter(p => p[0] >= last - (r === "1d" ? 1 : r === "4d" ? 4 : 21) * 864e5)}]; }
       return {title: `${s.nombre} · m³/s`, h: 118, series, thr: THR(s.umbrales), thrScale: store.get("lp-scale") || "all", fmtY: n0, fmtV: v => q1(v) + " m³/s"};
     });
+    const M = tamEstimate(R); tamNote(M);
+    if (M) { const i = S.findIndex(s => s.id === "eguiguren"), last = Math.max(...S.map(s => lima(s.serie[s.serie.length - 1][0]).getTime())); panels.splice(i < 0 ? panels.length : i, 0, tamPanel(M, daily ? "3w" : "h", daily ? dayWin("3w") : last - (r === "1d" ? 1 : r === "4d" ? 4 : 21) * 864e5)); }
     $("#rio-leg").innerHTML = daily ? legMaxMean : "";
     tsChart($("#rio-chart"), daily ? {panels, x0: dayWin("3w"), x1: noon(limaISO(new Date())), xTicks: dayTicks, fmtX: fmtDay, fmtTip: fmtDayL, snap: 864e5 / 2, aria: "Caudal máximo y promedio de cada día en las tres estaciones en las últimas 3 semanas, con los umbrales de cada una"}
       : {panels, xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 2 * 36e5, gapMs: 7 * 36e5, aria: `Caudal horario de las tres estaciones ${{"1d": "del último día", "4d": "de los últimos 4 días", "3w": "de los últimos días"}[r]}, con los umbrales de cada una`});
   };
+  TAM.redraw = () => { drawRio(); renderWave(R, S); };
   drawRio(); scaleSeg("rio-scale", drawRio); rangeSeg("rio-range", ["1d", "4d", "3w"], drawRio);
   try { renderProj(S, nowD); } catch (e) { console.error(e); $("#proj-wrap").style.display = "none"; }
   try { renderWave(R, S); } catch (e) { console.error(e); }
+  if (!TAM.asked) {                                           // hourly history of the three stations kept by this site
+    TAM.asked = true;
+    fetch("rio_hist.json?t=" + Date.now()).then(x => { if (!x.ok) throw new Error("HTTP " + x.status); return x.json(); }).then(h => { TAM.hist = h; if (TAM.redraw) TAM.redraw(); }).catch(e => console.error(e));
+  }
   try { responsive($("#gauges"), w => riverBullets(S, w)); } catch (e) { console.error(e); }
 }
 
@@ -1087,6 +1131,8 @@ function renderWave(R, S) {
   const W = S.map(s => ({s, pts: s.serie.map(p => [lima(p[0]).getTime(), p[1]])})).filter(w => w.pts.length > 1);
   const pk = W.map(w => { let b = null, bi = 0; w.pts.forEach((q, k) => { if (!b || q[1] > b[1]) { b = q; bi = k; } }); return {q: b, edge: bi < 3 || bi > w.pts.length - 3}; });
   const ser = W.map(w => ({name: w.s.nombre, short: SSHORT[w.s.id], color: SCOL[w.s.id], pts: w.pts}));
+  const M = tamEstimate(R), w0 = Math.min(...W.map(w => w.pts[0][0]));
+  if (M) ser.splice(1, 0, {name: "Tambogrande, estimado (línea discontinua)", short: "Tambogr. est.", color: SCOL.tambogrande, dash: "6 4", pts: M.pts.filter(p => p[0] >= w0), fmtV: v => `unos ${n0(Math.round(v / 10) * 10)} m³/s`});
   legend($("#wave-leg"), ser);
   tsChart($("#wave"), {panels: [{title: "Caudal horario · m³/s", h: 240, series: ser, notes: pk.map(o => o.q && {x: o.q[0], v: o.q[1], text: "▲"}).filter(Boolean), fmtY: n0, fmtV: v => q1(v) + " m³/s"}],
     xTicks: hourTicks, fmtX: fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 1.5 * 36e5, gapMs: 7 * 36e5, aria: "Caudal horario de Chulucanas, Tambogrande y Piura sobre el mismo eje, con el pico de cada una"});
