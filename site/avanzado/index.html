@@ -1135,7 +1135,8 @@ function followRiver(R, HY, D) {
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - LIVE.last > 6e4) ask(); });
 }
 function renderProj(S, nowD, onlyIfStale) {
-  const pts = id => { const s = S.find(x => x.id === id); return s ? s.serie.map(p => [lima(p[0]).getTime(), p[1]]) : []; }, up = pts("nacara"), city = pts("eguiguren"), H = 36e5;
+  const pts = id => { const s = S.find(x => x.id === id); return s ? s.serie.map(p => [lima(p[0]).getTime(), p[1]]) : []; }, H = 36e5,
+    all = id => RIO.R && TAM.hist && S.some(x => x.id === id) ? joined(RIO.R, id) : pts(id), up = all("nacara"), city = all("eguiguren");   // hourly history: the site's copy alone has a reading every 3 h
   const fresh = a => a.length > 2 && (nowD - a[a.length - 1][0]) / H <= PROJ.fresh, P = fresh(up) && fresh(city) ? projectFlow(up, city) : null;
   if (onlyIfStale && P) return;                               // same readings, still recent: the chart stays as it is
   $("#proj-leg").innerHTML = $("#proj-kpi").innerHTML = "";
