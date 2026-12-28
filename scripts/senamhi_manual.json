@@ -59,7 +59,7 @@
         "donde": "en la ciudad",
         "umbrales": {
           "amarillo": 900,
-          "naranja": 1290,
+          "naranja": 1300,
           "rojo": 1900
         },
         "pico": {
@@ -142,9 +142,9 @@
         "nombre": "Tambogrande",
         "donde": "río arriba, entre Ñácara y la ciudad",
         "umbrales": {
-          "amarillo": 760,
-          "naranja": 1100,
-          "rojo": 1600
+          "amarillo": 500,
+          "naranja": 700,
+          "rojo": 1200
         },
         "pico": {
           "t": "2026-12-20T08:00",
@@ -226,8 +226,8 @@
         "nombre": "Puente Ñácara",
         "donde": "río arriba",
         "umbrales": {
-          "amarillo": 647,
-          "naranja": 830,
+          "amarillo": 500,
+          "naranja": 800,
           "rojo": 1100
         },
         "pico": {
