@@ -1137,10 +1137,10 @@ function followRiver(R, HY, D) {
 function renderProj(S, nowD, onlyIfStale) {
   const pts = id => { const s = S.find(x => x.id === id); return s ? s.serie.map(p => [lima(p[0]).getTime(), p[1]]) : []; }, H = 36e5,
     all = id => RIO.R && TAM.hist && S.some(x => x.id === id) ? joined(RIO.R, id) : pts(id), up = all("nacara"), city = all("eguiguren");   // hourly history: the site's copy alone has a reading every 3 h
-  const fresh = a => a.length > 2 && (nowD - a[a.length - 1][0]) / H <= PROJ.fresh, P = fresh(up) && fresh(city) ? projectFlow(up, city) : null;
+  const fresh = a => a.length > 2 && (nowD - a[a.length - 1][0]) / H <= PROJ.fresh, P = up.length > 2 && fresh(city) ? projectFlow(up, city) : null;   // Chulucanas may lag Piura by up to hold + 2 h (see projectFlow)
   if (onlyIfStale && P) return;                               // same readings, still recent: the chart stays as it is
   $("#proj-leg").innerHTML = $("#proj-kpi").innerHTML = "";
-  if (!P) { $("#proj").innerHTML = `<p class="sub">No se calcula ahora: la última lectura de Chulucanas o de la ciudad de Piura tiene más de ${PROJ.fresh} horas. La proyección vuelve sola cuando el SENAMHI publique datos nuevos.</p>`; return; }
+  if (!P) { $("#proj").innerHTML = `<p class="sub">No se calcula ahora: la última lectura de la ciudad de Piura tiene más de ${PROJ.fresh} horas, o la de Chulucanas es más de ${PROJ.hold + 2} horas anterior a ella. La proyección vuelve sola cuando el SENAMHI publique datos nuevos.</p>`; return; }
   const U = S.find(x => x.id === "eguiguren").umbrales, c = "var(--c1)", cu = "var(--c3)", v = x => q1(x) + " m³/s", ten = x => n0(Math.round(x / 10) * 10), when = t => `${hm(new Date(t))} del ${esc(dayS(new Date(t)))}`;
   const ln = (col, dash) => `<svg width="26" height="10" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" x2="25" y1="5" y2="5" style="stroke:${col};stroke-width:2.5${dash ? ";stroke-dasharray:6 4" : ""}"/></svg>`;
   const BANDS = [{n: 8, c: "var(--p3)", o: .75}, {n: 5, c: "var(--p2)", o: .7}, {n: 2, c: "var(--p1)", o: .75}];   // widest first, as in P.bands
