@@ -554,6 +554,10 @@ function drawFlow(box) {
   </svg>`;
 }
 drawFlow($("#flow"));
+if (location.hash === "#rios") {                             // the bands above fill in after the jump: keep the section in place until the reader moves
+  const ro = new ResizeObserver(() => $("#rios").scrollIntoView()), stop = () => ro.disconnect();
+  ro.observe(document.body); ["wheel", "touchstart", "keydown", "pointerdown"].forEach(e => addEventListener(e, stop, {once: true, passive: true})); setTimeout(stop, 8000);
+}
 fetch("rios.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(G => drawGeo($("#geo"), G))
   .catch(e => { console.error(e); $("#geo").innerHTML = `<p class="sub" style="padding:14px">No se pudo cargar el mapa. El esquema de abajo explica lo mismo.</p>`; });
 
