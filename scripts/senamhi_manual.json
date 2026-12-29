@@ -51,7 +51,7 @@
   "_instrucciones_rio": "Bloque 'rio': caudal copiado a mano de https://www.senamhi.gob.pe/?p=monitoreo-hidrologico (Dirección Zonal 01 > estación (Puente Eguiguren, Tambogrande o Puente Ñácara) > 'Datos Horarios'). leido_lima = hora de Lima de la lectura (AAAA-MM-DDTHH:MM). serie = pares [hora de Lima, m3/s] de las últimas 48 horas, al menos uno cada 3 horas; el último par es el dato actual. pico = el máximo de la ventana que muestra el gráfico. La página oculta el bloque si leido_lima tiene más de 24 horas.",
   "rio": {
     "fuente": "SENAMHI, plataforma de monitoreo hidrológico (lectura manual)",
-    "leido_lima": "2026-12-28T17:10",
+    "leido_lima": "2026-12-28T19:53",
     "estaciones": [
       {
         "id": "eguiguren",
@@ -64,76 +64,76 @@
         },
         "pico": {
           "t": "2026-12-27T18:00",
-          "q": 1677.8
+          "q": 1368.2
         },
         "serie": [
           [
-            "2026-12-26T18:00",
-            1016.9
-          ],
-          [
             "2026-12-26T21:00",
-            1152.4
+            1025.3
           ],
           [
             "2026-12-27T00:00",
-            1257.9
+            1096.7
           ],
           [
             "2026-12-27T03:00",
-            1344.9
+            1154.5
           ],
           [
             "2026-12-27T06:00",
-            1436.4
+            1214.3
           ],
           [
             "2026-12-27T09:00",
-            1532.4
+            1276.2
           ],
           [
             "2026-12-27T12:00",
-            1567.8
+            1298.8
           ],
           [
             "2026-12-27T15:00",
-            1647.9
+            1349.5
           ],
           [
             "2026-12-27T18:00",
-            1677.8
+            1368.2
           ],
           [
             "2026-12-27T21:00",
-            1611.1
+            1326.3
           ],
           [
             "2026-12-28T00:00",
-            1596.6
+            1317.1
           ],
           [
             "2026-12-28T03:00",
-            1553.6
+            1289.7
           ],
           [
             "2026-12-28T06:00",
-            1490.7
+            1249.4
           ],
           [
             "2026-12-28T09:00",
-            1497.6
+            1253.9
           ],
           [
             "2026-12-28T12:00",
-            1370.6
+            1171.4
           ],
           [
             "2026-12-28T15:00",
-            1370.6
+            1171.4
           ],
           [
-            "2026-12-28T17:00",
-            1416.4
+            "2026-12-28T18:00",
+            1201.3
+          ],
+          [
+            "2026-12-28T19:00",
+            1223.1
           ]
         ]
       },
@@ -236,10 +236,6 @@
         },
         "serie": [
           [
-            "2026-12-26T18:00",
-            535.6
-          ],
-          [
             "2026-12-26T21:00",
             436.7
           ],
@@ -300,8 +296,12 @@
             847.4
           ],
           [
-            "2026-12-28T16:00",
-            774.6
+            "2026-12-28T18:00",
+            645.4
+          ],
+          [
+            "2026-12-28T19:00",
+            606.4
           ]
         ]
       }
