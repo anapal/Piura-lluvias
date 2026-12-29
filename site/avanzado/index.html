@@ -282,6 +282,7 @@ footer{padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute);border-t
   <div class="legend" id="rio-leg"></div>
   <div class="chart" id="rio-chart"></div>
   <p class="note"><strong>Cambio en las cifras del SENAMHI.</strong> En la noche del 28 de diciembre de 2026 el SENAMHI cambió los caudales por hora que publica para la ciudad de Piura, también los de días pasados (al menos desde el 12 de octubre). El río no bajó por ello. Con las cifras nuevas, el máximo del 27 de diciembre pasó de 1.678 a 1.368 m³/s; los caudales entre 300 y 600 subieron en su mayoría. Este sitio usa las cifras nuevas.<sup class="fn"><a href="#n2">2</a></sup></p>
+  <p class="note" id="rev-note" role="status" hidden></p>
   <p class="note" id="tam-est" hidden></p>
   <p class="note">«3 semanas»: máximo y promedio de cada día según el SENAMHI (el día de hoy, con los datos por hora disponibles); «4 días» y «1 día»: dato hora por hora. Un panel por estación, cada uno con su escala, sobre el mismo eje de tiempo. Las líneas de color son los umbrales amarillo, naranja y rojo del SENAMHI para esa estación. Tambogrande registra con frecuencia más caudal que la ciudad; una explicación posible es la derivación de agua hacia el valle y los canales de riego.</p>
   <div id="proj-wrap"><h3 class="sp" id="proyeccion" style="scroll-margin-top:72px">Proyección indicativa del caudal en la ciudad de Piura</h3>
@@ -768,6 +769,18 @@ function joined(R, id) {                                      // this site's hou
   if (x) x.serie.forEach(p => m.set(lima(p[0]).getTime(), p[1]));
   return [...m].sort((a, b) => a[0] - b[0]);
 }
+// SENAMHI can change figures it has already published (it did on 28 December 2026). The stored history is compared with what the service
+// sends now; if most of the shared hours differ, the page says so, because the older part of the chart would still use the former figures.
+const REV = {min: 12, tol: 0.03, name: {eguiguren: "Piura", nacara: "Chulucanas", tambogrande: "Tambogrande"}};
+function revised(R, id) {
+  const x = R && R.estaciones.find(q => q.id === id), old = new Map((TAM.hist && TAM.hist[id]) || []); if (!x) return null;
+  const d = x.serie.map(p => [old.get(p[0].slice(0, 16)), p[1]]).filter(p => p[0] > 0).map(p => p[1] / p[0] - 1);
+  return d.length >= REV.min && d.filter(v => Math.abs(v) > REV.tol).length > d.length / 2 ? d.sort((a, b) => a - b)[d.length >> 1] : null;
+}
+function revNote(R) {
+  const el = $("#rev-note"), L = Object.keys(REV.name).map(id => [REV.name[id], revised(R, id)]).filter(p => p[1] != null); el.hidden = !L.length;
+  if (L.length) el.innerHTML = "<strong>Las cifras del SENAMHI han cambiado otra vez.</strong> " + L.map(([n, v]) => `En ${n}, los caudales que publica ahora para las mismas horas son en general distintos de los guardados en este sitio (diferencia central: ${v > 0 ? "+" : "−"}${n0(Math.abs(v) * 100)} %).`).join(" ") + " Hasta que se actualice el historial, los días anteriores y la proyección pueden no ser comparables con los datos nuevos.";
+}
 function tamEstimate(R) {
   const H = 36e5, s = R && R.estaciones.find(x => x.id === "tambogrande"); if (!s || !TAM.hist || !staleStation(R, s)) return null;
   const join = id => joined(R, id);
@@ -867,7 +880,7 @@ function renderRiver(R, nowD) {
       : {panels, xTicks: r === "3w" ? dayTicks : hourTicks, fmtX: r === "3w" ? fmtDay : fmtHT, fmtTip: t => `${cap(dayS(new Date(t)))}, ${hm(new Date(t))}`, snap: 2 * 36e5, gapMs: 7 * 36e5, aria: `Caudal horario de las tres estaciones ${{"1d": "del último día", "4d": "de los últimos 4 días", "3w": "de los últimos días"}[r]}, con los umbrales de cada una`});
   };
   RIO.R = R; pecSwitch();
-  TAM.redraw = () => { drawRio(); renderWave(R, S); renderProj(S, new Date()); };
+  TAM.redraw = () => { drawRio(); renderWave(R, S); renderProj(S, new Date()); revNote(R); };
   drawRio(); scaleSeg("rio-scale", drawRio); rangeSeg("rio-range", ["1d", "4d", "3w"], drawRio);
   try { renderProj(S, nowD); } catch (e) { console.error(e); $("#proj-wrap").style.display = "none"; }
   try { renderWave(R, S); } catch (e) { console.error(e); }
@@ -1144,6 +1157,7 @@ function projectFlow(up, city) {                             // [[ms, m³/s], ..
 const LIVE = {codes: {eguiguren: "210503", nacara: "47E0415A"}, every: 5 * 6e4, last: 0, busy: false, failed: []};
 const lastOf = (R, id) => { const e = R && R.estaciones.find(x => x.id === id); return e && e.serie.length ? e.serie[e.serie.length - 1] : null; };
 function projStatus(R, t) {
+  revNote(R);
   const el = $("#proj-src"); if (!el || !R) return;
   const one = (id, name) => { const p = lastOf(R, id); return p ? `<b>${name}, ${hm(lima(p[0]))} del ${esc(dayS(lima(p[0])))}</b> (${q1(p[1])} m³/s)` : `${name}, sin dato`; };
   el.innerHTML = `Lecturas usadas: ${one("eguiguren", "Piura")} y ${one("nacara", "Chulucanas")}. Última consulta al SENAMHI: ${hm(t)}${LIVE.failed.length ? `; no respondió para ${esc(listES(LIVE.failed))}` : ""}. ` +
