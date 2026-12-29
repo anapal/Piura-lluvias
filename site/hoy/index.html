@@ -520,6 +520,17 @@ async function liveRiver(D) {
   const last = live.map(s => s.serie[s.serie.length - 1][0]).sort().pop();
   return {...D, senamhi: {...D.senamhi, rio: {...R, estaciones: est, leido_lima: last > R.leido_lima ? last : R.leido_lima, vivo: live.length}}};
 }
+// the other bridge of the city, measured by PECHP: a series of its own, with no alert level, since SENAMHI's thresholds are for Eguiguren
+function sanchezCard(R, read) {
+  const all = R.sanchezCerro || [], last = all[all.length - 1]; if (!last || (read - lima(last[0])) / 36e5 > 24) return "";
+  const t = lima(last[0]), P = all.filter(p => (t - lima(p[0])) / 36e5 <= 48), ref = P.slice().reverse().find(p => (t - lima(p[0])) / 36e5 >= 2), ch = ref ? (last[1] - ref[1]) / ref[1] : 0;
+  const pk = P.reduce((a, p) => p[1] > a[1] ? p : a), day = d => esc(fT(d, {weekday: "long", day: "numeric"}));
+  return `<div class="station" id="sanchez"><p class="sub" style="margin:0">Ciudad de Piura, puente Sánchez Cerro (medido por el PECHP)</p>
+     <p class="say" style="font-size:clamp(24px,4.4vw,30px)">${nf(last[1])} m³/s, ${ch > 0.03 ? "subiendo" : ch < -0.03 ? "bajando" : "estable"}</p>
+     <p class="sub">Dato de las ${esc(hm(t))} del ${day(t)}. Es otro puente y otra medición: no se compara con los umbrales del SENAMHI, que son para el puente Eguiguren.${fn(7)}</p>
+     ${spark(P, "var(--s4)")}
+     <p class="sub" style="font-size:13px">Últimas 48 horas. Máximo: ${nf(pk[1])} m³/s el ${day(lima(pk[0]))} a las ${esc(hm(lima(pk[0])))}.</p></div>`;
+}
 function renderRiver(D, nowD) {
   const R = D.senamhi && D.senamhi.rio, H = (D.senamhi_open && D.senamhi_open.hidro) || [];
   const norm = s => (s || "").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\bPTE\.?\s/, "PUENTE ").trim();
@@ -545,8 +556,8 @@ function renderRiver(D, nowD) {
      </div>
      ${spark(s.serie, "var(--s4)")}
      <p class="sub" style="font-size:13px">Últimas 48 horas. Máximo de los últimos días: ${nf(s.pico.q)} m³/s el ${esc(fT(pk, {weekday: "long", day: "numeric"}))} a las ${esc(hm(pk))}.</p>
-    </div>`;
-  }).join("") + ((a => a ? `<p class="sub" style="margin-top:12px"><b>Puente Sánchez Cerro, otro puente de la ciudad:</b> ${nf(a[1])} m³/s a las ${esc(hm(lima(a[0])))} del ${esc(fT(lima(a[0]), {weekday: "long", day: "numeric"}))}, medido por el PECHP.${fn(7)}</p>` : "")((R.sanchezCerro || []).slice().pop())) + `<p class="sub" style="margin-top:12px">El agua tarda en llegar a la ciudad unas 5 a 18 horas desde Tambogrande y unas 10 a 36 horas desde Chulucanas (crecidas de 2026). ${R.vivo ? `Datos horarios del SENAMHI, consultados por su navegador a las ${esc(hm(nowD))}.${R.estaciones.some(s => !s.vivo && s.id !== "tambogrande") ? " Una estación no respondió y muestra la última copia del sitio." : ""}` : `El SENAMHI no respondió a su navegador: datos copiados a mano ${esc(ago(age))}; pueden no ser los más recientes.`}</p>`;
+    </div>` + (s.id === "eguiguren" ? sanchezCard(R, read) : "");
+  }).join("") + `<p class="sub" style="margin-top:12px">El agua tarda en llegar a la ciudad unas 5 a 18 horas desde Tambogrande y unas 10 a 36 horas desde Chulucanas (crecidas de 2026). ${R.vivo ? `Datos horarios del SENAMHI, consultados por su navegador a las ${esc(hm(nowD))}.${R.estaciones.some(s => !s.vivo && s.id !== "tambogrande") ? " Una estación no respondió y muestra la última copia del sitio." : ""}` : `El SENAMHI no respondió a su navegador: datos copiados a mano ${esc(ago(age))}; pueden no ser los más recientes.`}</p>`;
 }
 function renderBasin(D, nowD) {
   const rows = ((D.ecmwf && D.ecmwf.days) || []).filter(r => new Date(r.end_lima) > nowD);
