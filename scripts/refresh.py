@@ -916,6 +916,32 @@ result["senamhi"] = json.load(open(man)) if os.path.exists(man) else None
 check("senamhi", "Bloque oficial", "ok" if result["senamhi"] else "fail",
       "verificado a mano; ver fecha de revisión" if result["senamhi"] else "archivo senamhi_manual.json ausente")
 
+# ------------------------------------------------------------ PECHP's two-hourly flows, as El Tiempo publishes them
+def pechp_auto():
+    """Readings of Tambogrande, Sánchez Cerro and Chulucanas by the Chira-Piura project, read from the tables of El Tiempo's
+    articles (public WordPress feed, one request per run) by the same code as the pages, site/hoy/pechp.js. What it cannot
+    read clearly is skipped. The readings of earlier runs are kept; figures copied by hand prevail when the page joins them."""
+    import subprocess
+    maybe_fail("pechp")
+    js = open(os.path.join(HERE, "..", "site", "hoy", "pechp.js"), encoding="utf-8").read()
+    posts = get_json(re.search(r'const FEED = "([^"]+)"', js).group(1), tries=2, timeout=40)
+    r = subprocess.run(["node", os.path.join(HERE, "pechp.js")], input=json.dumps({"posts": posts, "prev": pechp_prev}), capture_output=True, text=True, timeout=60)
+    if r.returncode:
+        raise RuntimeError(r.stderr[-200:])
+    r = json.loads(r.stdout)
+    last = max((x["t"] for x in r["ok"]), default="ninguna")
+    check("pechp", "Lecturas del PECHP publicadas por El Tiempo", "ok", f"{r['nuevas']} leídas en los artículos recientes, {len(r['no'])} descartadas; última: {last}")
+    return r["ok"]
+
+
+if result["senamhi"] and result["senamhi"].get("rio"):
+    pechp_prev = (((prev or {}).get("senamhi") or {}).get("rio") or {}).get("pechpAuto") or []
+    try:
+        result["senamhi"]["rio"]["pechpAuto"] = pechp_auto(); print("ok pechp")
+    except Exception as e:
+        result["senamhi"]["rio"]["pechpAuto"] = pechp_prev; print("FAIL pechp", repr(e)[:300])
+        check("pechp", "Lecturas del PECHP publicadas por El Tiempo", "warn", "El Tiempo no respondió; se conservan las lecturas anteriores")
+
 with open(os.path.join(OUT, "data.json"), "w") as f:
     json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
 print("wrote", os.path.join(OUT, "data.json"), os.path.getsize(os.path.join(OUT, "data.json")), "bytes;",
