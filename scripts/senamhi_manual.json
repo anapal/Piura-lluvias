@@ -51,7 +51,7 @@
   "_instrucciones_rio": "Bloque 'rio': caudal copiado a mano de https://www.senamhi.gob.pe/?p=monitoreo-hidrologico (Dirección Zonal 01 > estación (Puente Eguiguren, Tambogrande o Puente Ñácara) > 'Datos Horarios'). leido_lima = hora de Lima de la lectura (AAAA-MM-DDTHH:MM). serie = pares [hora de Lima, m3/s] de las últimas 48 horas, al menos uno cada 3 horas; el último par es el dato actual. pico = el máximo de la ventana que muestra el gráfico. La página oculta el bloque si leido_lima tiene más de 24 horas.",
   "rio": {
     "fuente": "SENAMHI, plataforma de monitoreo hidrológico (lectura manual)",
-    "leido_lima": "2026-12-29T11:26",
+    "leido_lima": "2026-12-29T12:06",
     "estaciones": [
       {
         "id": "eguiguren",
@@ -63,8 +63,8 @@
           "rojo": 1900
         },
         "pico": {
-          "t": "2026-12-29T10:00",
-          "q": 1612.4079
+          "t": "2026-12-29T12:00",
+          "q": 1687.2029
         },
         "serie": [
           [
@@ -132,8 +132,8 @@
             1591.456
           ],
           [
-            "2026-12-29T11:00",
-            1612.4079
+            "2026-12-29T12:00",
+            1687.2029
           ]
         ]
       },
@@ -278,6 +278,10 @@
           [
             "2026-12-29T10:00",
             1555
+          ],
+          [
+            "2026-12-29T11:00",
+            1480
           ]
         ],
         "serieSen": [
@@ -364,6 +368,10 @@
           [
             "2026-12-29T10:00",
             2599.2758
+          ],
+          [
+            "2026-12-29T11:00",
+            2504.0316
           ]
         ],
         "fuente": "PECHP",
@@ -448,8 +456,8 @@
             432.0431
           ],
           [
-            "2026-12-29T10:00",
-            427.3857
+            "2026-12-29T11:00",
+            418.115
           ]
         ]
       }
@@ -581,6 +589,10 @@
       ],
       [
         "2026-12-29T10:00",
+        1824
+      ],
+      [
+        "2026-12-29T11:00",
         1824
       ]
     ]
