@@ -11,10 +11,21 @@ def build(f):
 F = {"eguiguren": "work_rio/egu_20261210_rev.json", "tambogrande": "work_rio/tam_20261214.json", "nacara": "work_rio/nac_20261205.json"}
 for e in d["rio"]["estaciones"]:
     e["serie"], e["pico"] = build(F[e["id"]]); print(e["id"], e["serie"][-1], e["pico"])
+# Tambogrande and the Sánchez Cerro bridge as measured by the Chira-Piura project (PECHP), every two hours, copied by hand (at Enrique's request
+# Tambogrande uses these readings, not SENAMHI's, from the time in "desde"; SENAMHI's are kept in serieSen)
+X = json.load(open("work_rio/pechp_202612.json"))
+for e in d["rio"]["estaciones"]:
+    if e["id"] == "tambogrande":
+        e["serieSen"] = [x for x in json.load(open(F["tambogrande"])) if x[0] >= X["desde"]]
+        e["fuente"] = "PECHP"; e["desde"] = X["desde"]; e["serie"] = X["tambogrande"]
+        q = max(e["serie"], key=lambda x: x[1]); e["pico"] = {"t": q[0], "q": q[1]}
+d["rio"]["sanchezCerro"] = X["sanchez_cerro"]
 d["rio"]["leido_lima"] = now
 json.dump(d, open(p, "w"), ensure_ascii=False, indent=2); open(p, "a").write("\n"); print("leido", now)
 # hourly history read by the advanced page, from 1 November; the part before our own files comes from the public repository
 # observatorio-rio-piura by Luis Valverde Ramos (SENAMHI data, CC BY 4.0)
 B = json.load(open("work_rio/hist_202611.json"))
 H = {k: B[k] + [x for x in json.load(open(f)) if not B[k] or x[0] > B[k][-1][0]] for k, f in F.items()}
+H["tambogrande_sen"] = [x for x in H["tambogrande"] if x[0] >= X["desde"]]
+H["tambogrande"] = [x for x in H["tambogrande"] if x[0] < X["desde"]] + X["tambogrande"]
 json.dump(H, open("site/avanzado/rio_hist.json", "w"), separators=(",", ":"))
