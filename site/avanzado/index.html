@@ -1267,7 +1267,7 @@ function renderProj(S, nowD, onlyIfStale) {
   if (!P) { $("#proj").innerHTML = `<p class="sub">No se calcula ahora: la última lectura de la ciudad de Piura tiene más de ${PROJ.fresh} horas, o la de Chulucanas es más de ${PROJ.hold + 2} horas anterior a ella. La proyección vuelve sola cuando el SENAMHI publique datos nuevos.</p>`; return; }
   const U = S.find(x => x.id === "eguiguren").umbrales, c = "var(--c1)", cu = "var(--c3)", v = x => q1(x) + " m³/s", ten = x => n0(Math.round(x / 10) * 10), when = t => `${hm(new Date(t))} del ${esc(dayS(new Date(t)))}`;
   const ln = (col, dash) => `<svg width="26" height="10" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" x2="25" y1="5" y2="5" style="stroke:${col};stroke-width:2.5${dash ? ";stroke-dasharray:6 4" : ""}"/></svg>`;
-  const wn = $("#proj-warn"), big = a => a.reduce((m, p) => p[1] > m[1] ? p : m); wn.hidden = !(X && X.high);
+  const wn = $("#proj-warn"); wn.hidden = !(X && X.high);
   if (X && X.high) wn.innerHTML = `<strong>Para decidir, guíese por el pronóstico oficial, no por este gráfico.</strong> Tambogrande tenía ${v(X.last[1])} a las ${when(X.last[0])}, muy por encima del máximo de las crecidas con las que se calculó la proyección (unos ${n0(TAMX.seen)}). ` + (X.P
     ? "Los rangos y las posibilidades son por eso menos seguros que de costumbre, y el caudal puede quedar fuera de ellos."
     : "Falta una lectura reciente para incluirlo: la proyección no lo tiene en cuenta y puede resultar demasiado baja.");
@@ -1275,8 +1275,10 @@ function renderProj(S, nowD, onlyIfStale) {
   nt.innerHTML = `<button type="button">${store.get("lp-notam") === "1" ? "Ocultar" : "Mostrar"} proyección sin Tambogrande</button>`;
   nt.firstChild.onclick = () => { store.set("lp-notam", store.get("lp-notam") === "1" ? "0" : "1"); renderProj(S, new Date()); nt.firstChild.focus({preventScroll: true}); };
   const BANDS = [{n: 8, c: "var(--p3)", o: .75, in: "en toda la zona coloreada"}, {n: 5, c: "var(--p2)", o: .7, in: "en esta zona o la central"}, {n: 2, c: "var(--p1)", o: .75, in: "en la zona central"}];   // widest first, as in P.bands
+  const GREY = [.16, .3, .5];                                   // ranges of the projection without Tambogrande, widest first
   $("#proj-leg").innerHTML = `<span>${ln(c)}Piura, medido</span><span>${ln(cu)}Chulucanas, medido, ${PROJ.mid} h después</span><span>${ln("var(--ink)", true)}Piura, proyectado${X && X.P ? " con Tambogrande" : ""}</span>` + (alt ? `<span>${ln("var(--mute)", true)}Piura, proyectado sin Tambogrande</span>` : "") +
-    `<span style="order:1;flex-basis:100%"><b>El caudal se encuentra, aproximadamente:</b></span>` + BANDS.slice().reverse().map(b => `<span style="order:1"><span class="sw" style="background:${b.c};opacity:${b.o}"></span>${b.in} en el <b>${b.n * 10} %</b> de los casos</span>`).join("");
+    `<span style="order:1;flex-basis:100%"><b>El caudal se encuentra, aproximadamente:</b></span>` + BANDS.slice().reverse().map(b => `<span style="order:1"><span class="sw" style="background:${b.c};opacity:${b.o}"></span>${b.in} en el <b>${b.n * 10} %</b> de los casos</span>`).join("") +
+    (alt ? `<span style="order:2;flex-basis:100%"><b>Sin Tambogrande, en gris:</b> ${GREY.map((o, k) => `<span class="sw" style="background:var(--mute);opacity:${o};margin-left:8px"></span>${BANDS[k].n * 10} %`).reverse().join(" ")} de los casos, con las mismas zonas</span>` : "");
   $("#proj-leg").innerHTML += `<span><svg width="26" height="10" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" x2="25" y1="5" y2="5" style="stroke:var(--ink);stroke-width:1.5;stroke-dasharray:8 3 2 3"/></svg>Capacidad estimada del cauce (${n0(CAUCE)})</span>`;
   // Tambogrande as seen from the city: readings solid, estimate dashed, both 7 h later.
   const R = RIO.R, M = tamEstimate(R), sh = a => a.map(p => [p[0] + TAM.lag * H, ...p.slice(1)]), ct = SCOL.tambogrande;
@@ -1295,7 +1297,8 @@ function renderProj(S, nowD, onlyIfStale) {
   if (pec.length) $("#proj-leg").innerHTML += `<span><svg width="26" height="10" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><line x1="1" x2="25" y1="5" y2="5" style="stroke:${PEC.color};stroke-width:2"/><circle cx="13" cy="5" r="3.5" style="fill:${PEC.color}"/></svg>${pec[0].name}</span>`;
   const x1 = Math.max(up[up.length - 1][0] + PROJ.mid * H, P.mid[P.mid.length - 1][0]), days = x1 - x0 > 5 * 24 * H;
   tsChart($("#proj"), {x0, x1, vline: {t: P.now, label: "último dato"}, panels: [{title: "Caudal horario · m³/s", h: 300, thr: [...THR(U).map(t => t.label === "rojo" ? {...t, below: true} : t), {v: CAUCE, label: "capacidad estimada", color: "var(--ink)", dash: "8 3 2 3"}], fmtY: n0, fmtV: v, series: [
-      ...BANDS.map((b, k) => ({name: `En el ${b.n * 10} % de los casos, aprox.`, kind: "band", color: b.c, opacity: b.o, pts: P.bands[k], fmtV: (a, q) => `${ten(q[1])} a ${ten(q[2])} m³/s`})),
+      ...(alt ? GREY.map((o, k) => ({name: `Sin Tambogrande, en el ${BANDS[k].n * 10} % de los casos, aprox.`, kind: "band", color: "var(--mute)", opacity: o, pts: alt.bands[k], fmtV: (a, q) => `${ten(q[1])} a ${ten(q[2])} m³/s`})) : []),
+      ...BANDS.map((b, k) => ({name: `${alt ? "Con Tambogrande, en" : "En"} el ${b.n * 10} % de los casos, aprox.`, kind: "band", color: b.c, opacity: b.o, pts: P.bands[k], fmtV: (a, q) => `${ten(q[1])} a ${ten(q[2])} m³/s`})),
       {name: `Chulucanas, ${PROJ.mid} h después`, short: "Chulucanas", color: cu, pts: upL.map(p => [p[0] + PROJ.mid * H, p[1]])},
       ...(obs.length ? [{name: `Tambogrande medido por el SENAMHI, ${TAM.lag} h después`, short: "Tambogrande", noEnd: far || !!(M && M.stale), color: ct, pts: sh(obs)}] : []),
       ...(M ? [{name: `Tambogrande estimado, ${TAM.lag} h después`, noEnd: true, color: ct, dash: "3 4", pts: sh(M.line), fmtV: x => "unos " + ten(x) + " m³/s"}] : []),
@@ -1314,7 +1317,7 @@ function renderProj(S, nowD, onlyIfStale) {
     (rises ? `<span>Máximo proyectado en ${horiz} horas: <b>unos ${ten(P.peak[1])} m³/s</b>, hacia las ${when(P.peak[0])}</span>` : `<span><b>No se proyecta un aumento claro</b> hasta las ${when(P.mid[horiz][0])}</span>`) +
     `<span>Rango del máximo: <b>de ${ten(P.least)} a ${ten(P.most)} m³/s</b></span>` + odds +
     (F24 && !(X && X.high) ? `<span>Comprobación a 24 horas con los informes diarios de 2016 a 2026: máximo <b>de ${ten(F24.least)} a ${ten(F24.most)} m³/s</b> en 8 de cada 10 casos${fn(16)}</span>` : "") +
-    (X && X.P ? `<span>Tambogrande: <b>${v(X.last[1])}</b>, ${when(X.last[0])}</span>` : "") + (alt ? `<span>Sin Tambogrande, máximo: unos ${ten(big(alt.mid)[1])} m³/s</span>` : "") +
+    (X && X.P ? `<span>Tambogrande: <b>${v(X.last[1])}</b>, ${when(X.last[0])}</span>` : "") + (alt ? `<span>Sin Tambogrande, máximo: unos ${ten(alt.peak[1])} m³/s, con un rango de ${ten(alt.least)} a ${ten(alt.most)}</span>` : "") +
     (M && M.stale ? (a => `<span>Tambogrande, estimado: unos ${ten(a[0][1])} m³/s a las ${when(a[0][0])}, con un rango posible de ${ten(a[1][1])} a ${ten(a[1][2])}. Último dato del SENAMHI: ${when(obs[obs.length - 1][0])}${pecLast(". Tambogrande-PECHP: ")}. No entra en la proyección.${fn(17)}</span>`)([M.pts[M.pts.length - 1], M.band[M.band.length - 1]]) : "");
 }
 function renderWave(R, S) {
