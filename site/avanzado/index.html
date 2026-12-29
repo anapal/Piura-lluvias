@@ -826,7 +826,7 @@ function tamPanel(M, r, x0) {                                 // hourly, or one 
   const est = [{name: "Tambogrande, rango posible", kind: "band", color: c, pts: D ? day(B, v => [avg(v, 1), avg(v, 2)]) : B, fmtV: bf}];
   if (D) est.push({name: "Tambogrande, promedio del día, en parte estimado", short: "estimado", color: c, dash: "6 4", pts: near, fmtV: ef},
     {name: "Tambogrande, máximo del día", noEnd: true, color: c, gapMs: 1.5 * 864e5, pts: day(T, max), fmtV: mf}, {name: "Tambogrande, promedio del día", noEnd: true, color: mixC(c), width: 1.5, gapMs: 1.5 * 864e5, pts: day(T, v => [avg(v, 1)]), fmtV: mf});
-  else { est.push({name: "Tambogrande, estimado", short: "estimado", color: c, dash: "6 4", pts: P, fmtV: ef}); if (T.length) est.push({name: "Tambogrande, medido", noEnd: true, color: c, pts: T, fmtV: mf}); }
+  else { est.push({name: "Tambogrande, estimado", short: "estimado", color: c, dash: "6 4", pts: P, fmtV: ef}); if (T.length) est.push({name: "Tambogrande, medido", noEnd: true, color: c, gapMs: TAM.gap * 36e5, pts: T, fmtV: mf}); }
   est.push(...pecSeries(D ? tamPechp(x0, noon) : tamPechp(x0)), ...(D ? [] : senSeries(RIO.R, x0)));
   return Object.assign(base, {series: est, fmtV: mf});
 }
@@ -1324,7 +1324,7 @@ function renderProj(S, nowD, onlyIfStale) {
       ...(alt ? GREY.map((o, k) => ({name: `Sin Tambogrande, en el ${BANDS[k].n * 10} % de los casos, aprox.`, kind: "band", color: "var(--mute)", opacity: o, pts: alt.bands[k], fmtV: (a, q) => `${ten(q[1])} a ${ten(q[2])} m³/s`})) : []),
       ...BANDS.map((b, k) => ({name: `${alt ? "Con Tambogrande, en" : "En"} el ${b.n * 10} % de los casos, aprox.`, kind: "band", color: b.c, opacity: b.o, pts: P.bands[k], fmtV: (a, q) => `${ten(q[1])} a ${ten(q[2])} m³/s`})),
       {name: `Chulucanas, ${PROJ.mid} h después`, short: "Chulucanas", color: cu, pts: upL.map(p => [p[0] + PROJ.mid * H, p[1]])},
-      ...(obs.length ? [{name: `Tambogrande medido, ${TAM.lag} h después`, short: "Tambogrande", noEnd: far || !!(M && M.stale), color: ct, pts: sh(obs)}] : []),
+      ...(obs.length ? [{name: `Tambogrande medido, ${TAM.lag} h después`, short: "Tambogrande", noEnd: far || !!(M && M.stale), color: ct, gapMs: TAM.gap * 36e5, pts: sh(obs)}] : []),
       ...(M ? [{name: `Tambogrande estimado, ${TAM.lag} h después`, noEnd: true, color: ct, dash: "3 4", pts: sh(M.line), fmtV: x => "unos " + ten(x) + " m³/s"}] : []),
       ...pec, ...senSeries(R, x0 - TAM.lag * H, TAM.lag * H),
       ...(alt ? [{name: "Piura, proyectado sin Tambogrande", short: "sin Tamb.", color: "var(--mute)", dash: "6 4", pts: alt.mid, fmtV: x => "unos " + ten(x) + " m³/s"}] : []),
