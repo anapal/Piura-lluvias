@@ -51,7 +51,7 @@
   "_instrucciones_rio": "Bloque 'rio': caudal copiado a mano de https://www.senamhi.gob.pe/?p=monitoreo-hidrologico (Dirección Zonal 01 > estación (Puente Eguiguren, Tambogrande o Puente Ñácara) > 'Datos Horarios'). leido_lima = hora de Lima de la lectura (AAAA-MM-DDTHH:MM). serie = pares [hora de Lima, m3/s] de las últimas 48 horas, al menos uno cada 3 horas; el último par es el dato actual. pico = el máximo de la ventana que muestra el gráfico. La página oculta el bloque si leido_lima tiene más de 24 horas.",
   "rio": {
     "fuente": "SENAMHI, plataforma de monitoreo hidrológico (lectura manual)",
-    "leido_lima": "2026-12-29T16:28",
+    "leido_lima": "2026-12-29T20:28",
     "estaciones": [
       {
         "id": "eguiguren",
@@ -63,14 +63,10 @@
           "rojo": 1900
         },
         "pico": {
-          "t": "2026-12-29T16:00",
-          "q": 1786.7578
+          "t": "2026-12-29T20:00",
+          "q": 1919.6305
         },
         "serie": [
-          [
-            "2026-12-27T18:00",
-            1368.2
-          ],
           [
             "2026-12-27T21:00",
             1326.3
@@ -132,8 +128,12 @@
             1753.145
           ],
           [
-            "2026-12-29T16:00",
-            1786.7578
+            "2026-12-29T18:00",
+            1803.7259
+          ],
+          [
+            "2026-12-29T20:00",
+            1919.6305
           ]
         ]
       },
@@ -290,6 +290,10 @@
           [
             "2026-12-29T13:00",
             1266
+          ],
+          [
+            "2026-12-29T16:00",
+            1199
           ]
         ],
         "serieSen": [
@@ -396,6 +400,22 @@
           [
             "2026-12-29T15:00",
             1965.0831
+          ],
+          [
+            "2026-12-29T16:00",
+            1836.3002
+          ],
+          [
+            "2026-12-29T17:00",
+            1719.81
+          ],
+          [
+            "2026-12-29T18:00",
+            1627.5556
+          ],
+          [
+            "2026-12-29T19:00",
+            1513.7338
           ]
         ],
         "fuente": "PECHP",
@@ -415,14 +435,6 @@
           "q": 974.8
         },
         "serie": [
-          [
-            "2026-12-27T15:00",
-            503.6
-          ],
-          [
-            "2026-12-27T18:00",
-            406.6
-          ],
           [
             "2026-12-27T21:00",
             481.8
@@ -482,6 +494,14 @@
           [
             "2026-12-29T15:00",
             379.3827
+          ],
+          [
+            "2026-12-29T18:00",
+            361.539
+          ],
+          [
+            "2026-12-29T19:00",
+            354.9123
           ]
         ]
       }
@@ -630,6 +650,10 @@
       [
         "2026-12-29T14:00",
         1872
+      ],
+      [
+        "2026-12-29T16:00",
+        1900
       ]
     ]
   }
