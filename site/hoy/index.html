@@ -349,7 +349,12 @@ function renderWarnings(D, nowD) {
   // hydrological warnings in the department
   const H = O.hidro;
   if (!H) $("#hidro").innerHTML = `<p class="sub">No se pudo consultar los avisos de ríos.${fn(2)}</p>`;
-  else if (!H.length) $("#hidro").innerHTML = `<p class="sub">No hay avisos de crecida vigentes en los ríos del departamento de Piura.${fn(2)}</p>`;
+  else if (!H.length) {                                       // an empty list does not mean a low river: say so when the city is above a threshold
+    const e = D.senamhi && D.senamhi.rio && D.senamhi.rio.estaciones.find(s => s.id === "eguiguren"), p = e && e.serie[e.serie.length - 1],
+      k = p && (nowD - lima(p[0])) / 36e5 <= 12 && ["rojo", "naranja", "amarillo"].find(k => p[1] >= e.umbrales[k]);
+    $("#hidro").innerHTML = k ? `<p class="sub"><b>El río Piura supera el umbral ${k} en la ciudad</b> (${nf(p[1])} m³/s a las ${esc(hm(lima(p[0])))}), aunque el servicio de avisos del SENAMHI no muestra ahora ningún aviso de crecida vigente en el departamento. Que no aparezca un aviso no indica que el peligro haya pasado.${fn(2)}</p>`
+      : `<p class="sub">No hay avisos de crecida vigentes en los ríos del departamento de Piura.${fn(2)}</p>`;
+  }
   else $("#hidro").innerHTML = H.slice().sort((a, b) => b.nivel - a.nivel).map(h => {
     const lvl = {1: 2, 2: 3, 3: 4}[h.nivel] || 2, [lab, cls] = LV[lvl];
     const rio = (h.titulo || "").match(/R[ÍI]O\s+([A-ZÁÉÍÓÚÑ ]+?)\s+-/i), est = title((h.nom_estacion || "").replace(/\bPTE\.?\s/i, "puente "));
