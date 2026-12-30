@@ -527,7 +527,7 @@ function sanchezCard(R, read) {
   const t = lima(last[0]), P = all.filter(p => (t - lima(p[0])) / 36e5 <= 48), ref = P.slice().reverse().find(p => (t - lima(p[0])) / 36e5 >= 2), ch = ref ? (last[1] - ref[1]) / ref[1] : 0;
   const pk = P.reduce((a, p) => p[1] > a[1] ? p : a), day = d => esc(fT(d, {weekday: "long", day: "numeric"}));
   return `<div class="station" id="sanchez"><p class="sub" style="margin:0">Ciudad de Piura, puente Sánchez Cerro (medido por el PECHP)</p>
-     <p class="say" style="font-size:clamp(24px,4.4vw,30px)">${nf(last[1])} m³/s, ${ch > Math.min(.03, 20 / last[1]) ? "subiendo" : ch < -Math.min(.03, 20 / last[1]) ? "bajando" : "estable"}</p>
+     <p class="say" style="font-size:clamp(24px,4.4vw,30px)">${nf(last[1])} m³/s, ${ch > Math.min(.03, 10 / last[1]) ? "subiendo" : ch < -Math.min(.03, 10 / last[1]) ? "bajando" : "estable"}</p>
      <p class="sub">Dato de las ${esc(hm(t))} del ${day(t)}. Es otro puente y otra medición: no se compara con los umbrales del SENAMHI, que son para el puente Eguiguren.${fn(7)}</p>
      ${spark(P, "var(--s4)")}
      <p class="sub" style="font-size:13px">Últimas 48 horas. Máximo: ${nf(pk[1])} m³/s el ${day(lima(pk[0]))} a las ${esc(hm(lima(pk[0])))}.</p></div>`;
@@ -543,7 +543,7 @@ function renderRiver(D, nowD) {
     if ((read - t) / 36e5 > 24) return `<div class="station"><p class="sub" style="margin:0">${esc(PLACE[s.id] || s.nombre + ", " + s.donde)}</p>
      <p class="sub"><b>Sin lectura reciente.</b> La última disponible es de las ${esc(hm(t))} del ${esc(fT(t, {weekday: "long", day: "numeric"}))} (${nf(q)} m³/s) y no refleja la situación actual.${fn(7)}</p></div>`;
     const ref = s.serie.slice().reverse().find(p => (t - lima(p[0])) / 36e5 >= 2);   // trend over the last 2 to 3 hours
-    const ch = ref ? (q - ref[1]) / ref[1] : 0, trend = ch > Math.min(.03, 20 / q) ? "subiendo" : ch < -Math.min(.03, 20 / q) ? "bajando" : "estable";
+    const ch = ref ? (q - ref[1]) / ref[1] : 0, trend = ch > Math.min(.03, 10 / q) ? "subiendo" : ch < -Math.min(.03, 10 / q) ? "bajando" : "estable";
     const lvl = q >= U.rojo ? "por encima del umbral rojo del SENAMHI" : q >= U.naranja ? "por encima del umbral naranja del SENAMHI" : q >= U.amarillo ? "por encima del umbral amarillo del SENAMHI" : `por debajo de los umbrales de alerta del SENAMHI (el primero es ${nf(U.amarillo)} m³/s)`;
     const w = H.find(h => norm(h.nom_estacion) === norm(s.nombre));
     const top = U.rojo * 1.15, pct = x => Math.min(100, x / top * 100), pk = lima(s.pico.t);

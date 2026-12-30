@@ -875,11 +875,11 @@ function renderRiver(R, nowD) {
   const LEG = {"nacara>tambogrande": ["5 a 12 h", "de Chulucanas a Tambogrande"], "tambogrande>eguiguren": ["5 a 18 h", "de Tambogrande a Piura"], "nacara>eguiguren": ["10 a 36 h", "de Chulucanas a Piura"]};
   const leg = S.slice(1).map((s, i) => LEG[S[i].id + ">" + s.id]);
   { const e = S.find(x => x.id === "eguiguren"); if (e) { const p = e.serie[e.serie.length - 1], t = lima(p[0]), ref = e.serie.slice().reverse().find(x => (t - lima(x[0])) / 36e5 >= 2), ch = ref ? (p[1] - ref[1]) / ref[1] : 0;
-    setSum("s-rio", riverK(p[1], e.umbrales) === "g" ? "b" : riverK(p[1], e.umbrales), `${q1(p[1])} m³/s`, `${ch > Math.min(.03, 20 / p[1]) ? "subiendo" : ch < -Math.min(.03, 20 / p[1]) ? "bajando" : "estable"} · ${hm(t)} · ciudad de Piura`, sparkSVG(e.serie.map(x => [lima(x[0]).getTime(), x[1]]).filter(x => nowD - x[0] <= 48 * 36e5), "var(--c1)", 150, 28)); } }
+    setSum("s-rio", riverK(p[1], e.umbrales) === "g" ? "b" : riverK(p[1], e.umbrales), `${q1(p[1])} m³/s`, `${ch > Math.min(.03, 10 / p[1]) ? "subiendo" : ch < -Math.min(.03, 10 / p[1]) ? "bajando" : "estable"} · ${hm(t)} · ciudad de Piura`, sparkSVG(e.serie.map(x => [lima(x[0]).getTime(), x[1]]).filter(x => nowD - x[0] <= 48 * 36e5), "var(--c1)", 150, 28)); } }
   $("#prof").innerHTML = S.map((s, i) => {
     const p = s.serie[s.serie.length - 1], t = lima(p[0]), q = p[1], U = s.umbrales, k = riverK(q, U);
     const ref = s.serie.slice().reverse().find(x => (t - lima(x[0])) / 36e5 >= 2), ch = ref ? (q - ref[1]) / ref[1] : 0;
-    const trend = ch > Math.min(.03, 20 / q) ? "subiendo" : ch < -Math.min(.03, 20 / q) ? "bajando" : "estable", topv = U.rojo * 1.12, pct = x => Math.min(100, x / topv * 100);
+    const trend = ch > Math.min(.03, 10 / q) ? "subiendo" : ch < -Math.min(.03, 10 / q) ? "bajando" : "estable", topv = U.rojo * 1.12, pct = x => Math.min(100, x / topv * 100);
     const card = `<div class="st"><p class="sub"><span class="dot" style="background:${SCOL[s.id]}"></span> ${esc(s.nombre)}${s.id === "eguiguren" ? ", puente Eguiguren" : s.fuente ? ", medido por el PECHP" : ""}</p>
       <p class="big">${q1(q)} m³/s</p><p class="sub">${esc(trend)} · ${hm(t)} del ${esc(dayS(t))} · ${k === "g" ? `${n0(q / U.amarillo * 100)} % del umbral amarillo` : chip(k)}</p>
       <div class="gauge" role="img" aria-label="${q1(q)} m³/s; umbrales ${U.amarillo}, ${U.naranja} y ${U.rojo}"><i style="width:${pct(q)}%"></i>
@@ -1353,7 +1353,7 @@ function renderProj(S, nowD, onlyIfStale) {
   const names = ["amarillo", "naranja", "rojo"], lim = names.map(k => U[k]), next = lim.findIndex(u => P.q0 < u), ask = next < 0 ? [] : [...new Set([next, 2])];
   const odds = ask.length ? `<span>Posibilidad aproximada de llegar en ${horiz} horas al umbral ${ask.map(k => `${names[k]} (${n0(lim[k])}): <b>${pct(P.chance(lim[k]))}</b>`).join("; al ")}</span>` : `<span><b>El caudal ya supera el umbral rojo</b> (${n0(lim[2])} m³/s)</span>`;
   $("#proj-kpi").innerHTML = `<span>Último dato en Piura: <b>${v(P.q0)}</b>, ${when(P.now)}</span>` +
-    (rises ? `<span>Máximo proyectado en ${horiz} horas: <b>unos ${ten(P.peak[1])} m³/s</b>, hacia las ${when(P.peak[0])}</span>` : `<span><b>No se proyecta un aumento claro</b> hasta las ${when(P.mid[horiz][0])}</span>`) +
+    (rises ? `<span>Máximo proyectado en ${horiz} horas: <b>unos ${ten(P.peak[1])} m³/s</b>, hacia las ${when(P.peak[0])}</span>` : (ask.length ? `<span><b>No se proyecta un aumento claro</b> hasta las ${when(P.mid[horiz][0])}</span>` : `<span><b>El caudal puede seguir subiendo:</b> este cálculo no muestra un aumento claro hasta las ${when(P.mid[horiz][0])}, pero en caudales tan altos ha quedado varias veces por debajo de lo observado</span>`)) +
     `<span>Rango del máximo: <b>de ${ten(P.least)} a ${ten(P.most)} m³/s</b></span>` + odds +
     (F24 ? `<span>Puente Sánchez Cerro, según los informes diarios de 2016 a 2026: máximo en las 24 horas desde las 7:00 <b>de ${ten(F24.least)} a ${ten(F24.most)} m³/s</b> en 8 de cada 10 casos${fn(16)}</span>` : "") +
     (X && X.P ? `<span>Tambogrande: <b>${v(X.last[1])}</b>, ${when(X.last[0])}</span>` : "") + (alt ? `<span>Sin Tambogrande, máximo: unos ${ten(alt.peak[1])} m³/s, con un rango de ${ten(alt.least)} a ${ten(alt.most)}</span>` : "") +
@@ -1482,7 +1482,7 @@ function riverBullets(S, W) {
     g += band(0, U.amarillo, "var(--grid)", 1) + band(U.amarillo, U.naranja, "var(--yel)", .45) + band(U.naranja, U.rojo, "var(--ora)", .45) + band(U.rojo, top, "var(--red)", .4) +
       `<rect x="${x0}" y="${y + 7}" width="${Math.max(1, X(v) - x0).toFixed(1)}" height="8" style="fill:var(--c1)"/>`;
     for (const [x, lb] of [[0, "0"], [U.amarillo, n0(U.amarillo)], [U.naranja, n0(U.naranja)], [U.rojo, n0(U.rojo)], [top, n0(top)]]) g += `<line x1="${X(x)}" x2="${X(x)}" y1="${y + 22}" y2="${y + 26}" style="stroke:var(--mute)"/><text x="${X(x)}" y="${y + 37}" text-anchor="middle">${lb}</text>`;
-    const lab = `<tspan class="lab">${esc(s.nombre)}</tspan>`, val = `${q1(v)} m³/s · ${KLAB[k].toLowerCase()} · ${ch > Math.min(v * .03, 20) ? "en aumento" : ch < -Math.min(v * .03, 20) ? "en descenso" : "estable"} (${hm(t)})`;
+    const lab = `<tspan class="lab">${esc(s.nombre)}</tspan>`, val = `${q1(v)} m³/s · ${KLAB[k].toLowerCase()} · ${ch > Math.min(v * .03, 10) ? "en aumento" : ch < -Math.min(v * .03, 10) ? "en descenso" : "estable"} (${hm(t)})`;
     g += narrow ? `<text x="${x0}" y="${y - 7}">${lab} · ${esc(val)}</text>` : `<text x="${x0 - 10}" y="${y + 15}" text-anchor="end">${lab}</text><text x="${x1 + 10}" y="${y + 15}">${esc(val)}</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Caudal actual de cada estación frente a sus umbrales">${g}</svg>`;
@@ -1499,7 +1499,7 @@ function speedo(s) {
   for (const x of [U.amarillo, U.naranja, U.rojo]) { const [tx, ty] = P(r + 22, x); g += `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle">${n0(x)}</text>`; }
   g += `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" style="stroke:var(--ink);stroke-width:3;stroke-linecap:round"/><circle cx="${cx}" cy="${cy}" r="6" style="fill:var(--ink)"/>` +
     `<text x="${cx}" y="${cy + 30}" text-anchor="middle" class="v">${q1(v)} m³/s</text><text x="${cx}" y="${cy + 50}" text-anchor="middle" class="n">${esc(s.nombre)}</text>` +
-    `<text x="${cx}" y="${cy + 68}" text-anchor="middle">${esc(KLAB[k])} · ${ch > Math.min(v * .03, 20) ? "↑ subiendo" : ch < -Math.min(v * .03, 20) ? "↓ bajando" : "→ estable"} · ${hm(t)}</text>`;
+    `<text x="${cx}" y="${cy + 68}" text-anchor="middle">${esc(KLAB[k])} · ${ch > Math.min(v * .03, 10) ? "↑ subiendo" : ch < -Math.min(v * .03, 10) ? "↓ bajando" : "→ estable"} · ${hm(t)}</text>`;
   return `<div class="spd"><svg viewBox="-16 -6 272 202" role="img" aria-label="${esc(s.nombre)}: ${q1(v)} metros cúbicos por segundo, nivel ${esc(KLAB[k])}">${g}</svg></div>`;
 }
 
