@@ -732,7 +732,18 @@ def senamhi_open():
         check("senamhi_open", "Avisos hidrológicos (Piura)", "ok", f"{len(out['hidro'])} vigentes")
         okc += 1
     except Exception as e:
-        out["hidro"] = None; check("senamhi_open", "Avisos hidrológicos (Piura)", "fail", repr(e)[:120])
+        try:                                                # backup: the same warnings as copied by Observatorio Río Piura (CC BY 4.0), if under 3 h old
+            o = get_json("https://raw.githubusercontent.com/LuisEduardoValverdeRamos/observatorio-rio-piura/main/data/latest.json", tries=2, timeout=30)
+            old = (NOW - dt.datetime.fromisoformat(o["generated_at_utc"].replace("Z", "+00:00"))).total_seconds() / 3600
+            if old > 3 or o.get("hydro_warnings_unconfirmed"): raise ValueError(f"copia de hace {old:.1f} h o sin confirmar")
+            where = {"PUENTE EGUIGUREN": "PIURA", "PUENTE ÑACARA": "CHULUCANAS"}
+            out["hidro"] = [{"nom_estacion": w["station"], "nivel": {"amarillo": 1, "naranja": 2, "rojo": 3}[w["level"]], "color_text": w["level_text"],
+                             "fecha_hora": w["issued_utc"], "num_aviso": w["number"], "titulo": re.sub(r"\s+", " ", w["title"]), "peligro_nivel": w["danger"],
+                             "recomendacion_nivel": w["recommendation"], "nom_distrito": where.get(w["station"])}
+                            for w in o["hydro_warnings"] if "TUMBES" not in w["title"].upper()]
+            check("senamhi_open", "Avisos hidrológicos (Piura)", "warn", f"{len(out['hidro'])} vigentes, de la copia del Observatorio Río Piura"); okc += 1
+        except Exception as e2:
+            out["hidro"] = None; check("senamhi_open", "Avisos hidrológicos (Piura)", "fail", (repr(e)[:70] + "; copia: " + repr(e2)[:70]))
     # Very-short-term rain warning (nowcasting): newest run that has data anywhere in Peru,
     # then the strongest level touching the city now, in 1 h and in 2 h. Levels: 1 moderate, 2 heavy, 3 extreme.
     try:
