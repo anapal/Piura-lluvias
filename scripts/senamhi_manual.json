@@ -51,7 +51,7 @@
   "_instrucciones_rio": "Bloque 'rio': caudal copiado a mano de https://www.senamhi.gob.pe/?p=monitoreo-hidrologico (Dirección Zonal 01 > estación (Puente Eguiguren, Tambogrande o Puente Ñácara) > 'Datos Horarios'). leido_lima = hora de Lima de la lectura (AAAA-MM-DDTHH:MM). serie = pares [hora de Lima, m3/s] de las últimas 48 horas, al menos uno cada 3 horas; el último par es el dato actual. pico = el máximo de la ventana que muestra el gráfico. La página oculta el bloque si leido_lima tiene más de 24 horas.",
   "rio": {
     "fuente": "SENAMHI, plataforma de monitoreo hidrológico (lectura manual)",
-    "leido_lima": "2026-12-29T22:54",
+    "leido_lima": "2026-12-29T23:16",
     "estaciones": [
       {
         "id": "eguiguren",
@@ -63,8 +63,8 @@
           "rojo": 1900
         },
         "pico": {
-          "t": "2026-12-29T22:00",
-          "q": 2003.6833
+          "t": "2026-12-29T23:00",
+          "q": 2015.8896
         },
         "serie": [
           [
@@ -132,8 +132,8 @@
             1997.5988
           ],
           [
-            "2026-12-29T22:00",
-            2003.6833
+            "2026-12-29T23:00",
+            2015.8896
           ]
         ]
       },
@@ -294,6 +294,26 @@
           [
             "2026-12-29T16:00",
             1199
+          ],
+          [
+            "2026-12-29T17:00",
+            1199
+          ],
+          [
+            "2026-12-29T18:00",
+            1133
+          ],
+          [
+            "2026-12-29T20:00",
+            1007
+          ],
+          [
+            "2026-12-29T21:00",
+            947
+          ],
+          [
+            "2026-12-29T22:00",
+            889
           ]
         ],
         "serieSen": [
@@ -666,6 +686,26 @@
       [
         "2026-12-29T16:00",
         1900
+      ],
+      [
+        "2026-12-29T17:00",
+        1912
+      ],
+      [
+        "2026-12-29T18:00",
+        1943
+      ],
+      [
+        "2026-12-29T20:00",
+        1943
+      ],
+      [
+        "2026-12-29T21:00",
+        1969
+      ],
+      [
+        "2026-12-29T22:00",
+        2029
       ]
     ]
   }
