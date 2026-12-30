@@ -734,8 +734,8 @@ def senamhi_open():
     except Exception as e:
         try:                                                # backup: the same warnings as copied by Observatorio Río Piura (CC BY 4.0), if under 3 h old
             o = get_json("https://raw.githubusercontent.com/LuisEduardoValverdeRamos/observatorio-rio-piura/main/data/latest.json", tries=2, timeout=30)
-            old = (NOW - dt.datetime.fromisoformat(o["generated_at_utc"].replace("Z", "+00:00"))).total_seconds() / 3600
-            if old > 3 or o.get("hydro_warnings_unconfirmed"): raise ValueError(f"copia de hace {old:.1f} h o sin confirmar")
+            old = (NOW - dt.datetime.fromisoformat((o.get("hydro_warnings_confirmed_utc") or o["generated_at_utc"]).replace("Z", "+00:00"))).total_seconds() / 3600
+            if old > 3 or o.get("hydro_warnings_unconfirmed") or not o["hydro_warnings"]: raise ValueError(f"copia de hace {old:.1f} h, sin confirmar o vacía")
             where = {"PUENTE EGUIGUREN": "PIURA", "PUENTE ÑACARA": "CHULUCANAS"}
             out["hidro"] = [{"nom_estacion": w["station"], "nivel": {"amarillo": 1, "naranja": 2, "rojo": 3}[w["level"]], "color_text": w["level_text"],
                              "fecha_hora": w["issued_utc"], "num_aviso": w["number"], "titulo": re.sub(r"\s+", " ", w["title"]), "peligro_nivel": w["danger"],
