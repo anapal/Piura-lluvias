@@ -4,7 +4,7 @@ now = subprocess.check_output(["bash", "-c", "TZ=America/Lima date +%Y-%m-%dT%H:
 p = "scripts/senamhi_manual.json"; d = json.load(open(p), object_pairs_hook=collections.OrderedDict)
 def build(f):
     s = json.load(open(f)); last = dt.datetime.fromisoformat(s[-1][0]); t0 = last - dt.timedelta(hours=48)
-    ser = [[t, v] for t, v in s if dt.datetime.fromisoformat(t) >= t0 and dt.datetime.fromisoformat(t).hour % 3 == 0]
+    ser = [[t, v] for t, v in s if dt.datetime.fromisoformat(t) >= t0 and (dt.datetime.fromisoformat(t).hour % 3 == 0 or last - dt.datetime.fromisoformat(t) <= dt.timedelta(hours=6))]   # every hour in the last six, so that the trend is right
     if ser[-1][0] != s[-1][0]: ser.append(s[-1])
     win = [x for x in s if dt.datetime.fromisoformat(x[0]) >= last - dt.timedelta(hours=86)]
     pk = max(win, key=lambda x: x[1]); return ser, {"t": pk[0], "q": pk[1]}
