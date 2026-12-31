@@ -724,11 +724,14 @@ def senamhi_open():
     except Exception as e:
         out["aviso24h"] = None; check("senamhi_open", "Aviso de lluvias 24 h", "fail", repr(e)[:120])
     # Active hydrological warnings in the department of Piura (Piura and Chira basins)
+    # The service at times returns an empty list while warnings are in force (31 Dec 2026), so an empty list is checked against the backup copy
+    empty = False
     try:
         j = wfs("g_dbphisis", "aviso_hidro_pub", CQL_FILTER="nom_departamento='PIURA'")
         keep = ("nom_estacion", "nom_cuenca", "nivel", "color_text", "fecha_hora", "num_aviso", "titulo",
                 "peligro_nivel", "recomendacion_nivel", "nom_provincia", "nom_distrito")
         out["hidro"] = [{k: f["properties"].get(k) for k in keep} for f in j["features"]]
+        if not out["hidro"]: empty = True; raise ValueError("lista vacía")
         check("senamhi_open", "Avisos hidrológicos (Piura)", "ok", f"{len(out['hidro'])} vigentes")
         okc += 1
     except Exception as e:
@@ -743,7 +746,8 @@ def senamhi_open():
                             for w in o["hydro_warnings"] if "TUMBES" not in w["title"].upper()]
             check("senamhi_open", "Avisos hidrológicos (Piura)", "warn", f"{len(out['hidro'])} vigentes, de la copia del Observatorio Río Piura"); okc += 1
         except Exception as e2:
-            out["hidro"] = None; check("senamhi_open", "Avisos hidrológicos (Piura)", "fail", (repr(e)[:70] + "; copia: " + repr(e2)[:70]))
+            if empty: out["hidro"] = []; check("senamhi_open", "Avisos hidrológicos (Piura)", "ok", "0 vigentes; copia: " + repr(e2)[:70]); okc += 1
+            else: out["hidro"] = None; check("senamhi_open", "Avisos hidrológicos (Piura)", "fail", (repr(e)[:70] + "; copia: " + repr(e2)[:70]))
     # Very-short-term rain warning (nowcasting): newest run that has data anywhere in Peru,
     # then the strongest level touching the city now, in 1 h and in 2 h. Levels: 1 moderate, 2 heavy, 3 extreme.
     try:
