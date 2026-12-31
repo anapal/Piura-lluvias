@@ -17,6 +17,8 @@
     return v !== null && v >= 1 && v <= 6000 ? v : null;
   }
   const UNIT = String.raw`(?:m\s?[³3]\s?\/\s?s|metros c[úu]bicos por segundo)`, cell = s => { const m = s.match(new RegExp(String.raw`^([\d., ]+?)\s*${UNIT}\.?$`, "i")); return m ? num(m[1]) : null; };
+  // readings PECHP withdrew (COER's communiqué of 31 Dec 2026: debris at the gates and sediment in the sensor's well); older articles still carry them
+  const OUT = new Set(["2026-12-31T08:00", "2026-12-31T09:00", "2026-12-31T10:00"].map(t => "sanchez_cerro" + t));
   const p2 = n => String(n).padStart(2, "0"), iso = (y, m, d, h) => new Date(Date.UTC(y, m - 1, d, h)).toISOString().slice(0, 16);   // hour 24 becomes 00:00 of the next day
   const hour = s => { const m = s.match(/^(\d{1,2})[:.](\d{2})(?:\s*(?:horas|hrs?\.?|h))?$/i); return m && m[2] === "00" && +m[1] <= 24 ? +m[1] : null; };
   function when(s, day) {                                      // "06:00", "06:00 horas" or "28/12 - 18:00"; without a date, the day of publication
@@ -57,6 +59,7 @@
       for (const [st, t, q] of [...tables(c, day), ...sentences(c)]) {
         const age = (Date.parse(day + "T00:00Z") - Date.parse(t + "Z")) / 36e5;
         if (t > pub || age > 72) { no.push([st, t, q, "hora posterior a la publicación o demasiado antigua", url]); continue; }
+        if (OUT.has(st + t)) { no.push([st, t, q, "lectura retirada por el PECHP", url]); continue; }
         const k = st + t, a = got.get(k); if (!a) got.set(k, {st, t, q, url}); else if (a.q !== q) { a.bad = true; no.push([st, t, q, "dos artículos dan cifras distintas", url]); }
       }
     }
@@ -74,7 +77,7 @@
     return [...m].sort((a, b) => a[0] < b[0] ? -1 : 1);
   }
   // the readings kept so far and the new ones; for the same station and hour the new one stays
-  const union = (A, B) => { const m = new Map([...A, ...B].map(r => [r.st + r.t, r])); return [...m.values()].sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : a.st < b.st ? -1 : 1); };
+  const union = (A, B) => { const m = new Map([...A, ...B].filter(r => r && !OUT.has(r.st + r.t)).map(r => [r.st + r.t, r])); return [...m.values()].sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : a.st < b.st ? -1 : 1); };
   // puts the readings into the river block of data.json (or a copy of it); true if some series changed
   function apply(rio, R = []) {
     if (!rio) return false;
