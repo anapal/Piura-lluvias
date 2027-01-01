@@ -961,5 +961,12 @@ with open(os.path.join(OUT, "data.json"), "w") as f:
     json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
 print("wrote", os.path.join(OUT, "data.json"), os.path.getsize(os.path.join(OUT, "data.json")), "bytes;",
       "errors:", len(result["errors"]), "carried:", result["carried_over"])
+# the one file that the phone widget reads from this site; a failure here leaves the site as it is
+try:
+    import subprocess
+    r = subprocess.run(["node", os.path.join(HERE, "widget_file.js"), OUT], capture_output=True, text=True, timeout=90)
+    print(r.stdout.strip() or "FAIL widget_file", r.stderr.strip()[-300:])
+except Exception as e:
+    print("FAIL widget_file", repr(e)[:300])
 ok_core = any(result.get(k) for k in ("ecmwf", "river", "goes"))
 sys.exit(0 if ok_core else 2)
